@@ -34,17 +34,31 @@ export function WordCard({
   theme = 'arena',
   showNikud = true,
   big = false,
+  compact = false,
 }: {
   word: PracticeWord;
   theme?: 'arena' | 'garden';
   showNikud?: boolean;
   big?: boolean;
+  compact?: boolean; // one row: picture + word (leaves room for the avatar coach)
 }) {
   const display = showNikud && word.textWithNikud ? word.textWithNikud : word.text;
   const bg =
     theme === 'arena'
       ? 'bg-gradient-to-br from-arena-surface to-slate-800 text-white border border-white/10'
       : 'bg-gradient-to-br from-white to-amber-50 text-slate-900 border border-amber-100';
+  if (compact) {
+    return (
+      <div className={`flex items-center justify-center gap-3 rounded-3xl px-5 py-2 ${bg}`} data-testid="word-card">
+        <span className="text-4xl" aria-hidden="true">
+          {wordEmoji(word)}
+        </span>
+        <span className="text-4xl font-black leading-tight" lang="he" dir="rtl">
+          {display}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className={`flex flex-col items-center justify-center gap-3 rounded-3xl p-6 ${bg}`}

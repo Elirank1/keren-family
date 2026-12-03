@@ -1,5 +1,30 @@
 import { repo } from '@/db/repo';
 import type { AttemptRating, ChildId, RecordingAttempt, TargetSound } from './types';
+import { countProductions } from './practice-phase';
+
+// Evidence-informed weekly dose targets (productions = recorded + quick reps).
+// ~50 productions x 3 sessions for the school-age child; a gentler goal for
+// the pre-schooler, whose sessions are short and play-based.
+export const WEEKLY_TARGET: Record<ChildId, number> = { lavi: 150, niv: 45 };
+export const PROBE_INTERVAL_DAYS = 14;
+
+export function weeklyProductions(attempts: RecordingAttempt[], now: number = Date.now()): number {
+  const since = now - 7 * 86_400_000;
+  return countProductions(attempts.filter((a) => new Date(a.createdAt).getTime() >= since));
+}
+
+export function lastBaselineAt(attempts: RecordingAttempt[]): string | undefined {
+  return attempts
+    .filter((a) => a.baseline)
+    .map((a) => a.createdAt)
+    .sort()
+    .pop();
+}
+
+export function probeDue(attempts: RecordingAttempt[], now: number = Date.now()): boolean {
+  const last = lastBaselineAt(attempts);
+  return !last || now - new Date(last).getTime() > PROBE_INTERVAL_DAYS * 86_400_000;
+}
 
 export interface ChildStats {
   childId: ChildId;
@@ -9,6 +34,9 @@ export interface ChildStats {
   ratingCounts: Partial<Record<AttemptRating, number>>;
   topWords: { wordId: string; count: number }[];
   latestAttempts: RecordingAttempt[];
+  weeklyProductions: number;
+  lastBaselineAt?: string;
+  probeDue: boolean;
 }
 
 // Compute a child's dashboard summary. Deliberately keeps each child fully
@@ -51,5 +79,8 @@ export async function computeChildStats(childId: ChildId): Promise<ChildStats> {
     ratingCounts,
     topWords,
     latestAttempts,
+    weeklyProductions: weeklyProductions(attempts),
+    lastBaselineAt: lastBaselineAt(attempts),
+    probeDue: probeDue(attempts),
   };
 }

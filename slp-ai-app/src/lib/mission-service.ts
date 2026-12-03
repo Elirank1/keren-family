@@ -1,3 +1,4 @@
+import { computePracticePhase } from './practice-phase';
 import { repo } from '@/db/repo';
 import { generateMission } from './mission-engine';
 import { getMissionMeta } from '@/content';
@@ -56,7 +57,11 @@ export async function buildAndSaveMission(
     sound,
     ageBand: child.ageBand,
     stage: config?.currentStage ?? (childId === 'niv' ? 'listening' : 'word'),
-    maxItems: childId === 'lavi' ? 6 : 1,
+    // Dose: ~10 targets x reps for the school-age child (~40-50 productions a
+    // session, the evidence-based floor); two short targets for the preschooler.
+    maxItems: childId === 'lavi' ? 10 : 2,
+    repsPerWord: config?.maxRepetitions ?? 3,
+    phase: childId === 'lavi' ? await computePracticePhase(childId, sound) : 'acquisition',
     seed,
     words,
     sentences,

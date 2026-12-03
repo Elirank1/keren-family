@@ -20,6 +20,9 @@ import ClinicianArea from '@/features/parent/clinician/ClinicianArea';
 import ClinicianReport from '@/features/parent/clinician/ClinicianReport';
 import ExportScreen from '@/features/parent/ExportScreen';
 import { ParentGate } from '@/features/parent/ParentGate';
+import VoiceApproval from '@/features/parent/VoiceApproval';
+import Calibration from '@/features/parent/Calibration';
+import PrivacySettings from '@/features/parent/PrivacySettings';
 
 export const router = createHashRouter([
   {
@@ -49,6 +52,9 @@ export const router = createHashRouter([
           { path: '/parent/clinician', element: <ClinicianArea /> },
           { path: '/parent/clinician/report/:childId', element: <ClinicianReport /> },
           { path: '/parent/export', element: <ExportScreen /> },
+          { path: '/parent/voice', element: <VoiceApproval /> },
+          { path: '/parent/calibration', element: <Calibration /> },
+          { path: '/parent/privacy', element: <PrivacySettings /> },
         ],
       },
     ],

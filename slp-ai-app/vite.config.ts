@@ -37,7 +37,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'],
+        // Audio is precached too: the avatar voice and SFX must work offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,mp3}'],
         // Hash routing means navigations always hit the precached app shell.
         navigateFallback: `${base}index.html`,
       },

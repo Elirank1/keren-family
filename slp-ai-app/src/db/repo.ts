@@ -185,6 +185,9 @@ export const repo = {
   async setAttemptRating(id: string, rating: AttemptRating): Promise<void> {
     await db.attempts.update(id, { rating });
   },
+  async setAttemptExtraReps(id: string, extraReps: AttemptRating[]): Promise<void> {
+    await db.attempts.update(id, { extraReps });
+  },
   async setAttemptNote(id: string, parentNote: string): Promise<void> {
     await db.attempts.update(id, { parentNote });
   },

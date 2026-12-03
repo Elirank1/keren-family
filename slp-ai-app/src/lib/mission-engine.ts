@@ -1,4 +1,5 @@
 import type {
+  PracticePhase,
   AgeBand,
   ContrastItem,
   GeneratedMission,
@@ -35,6 +36,10 @@ export interface MissionEngineInput extends MissionRequest {
    * list is non-empty — so contrast work never activates on its own.
    */
   enabledContrastItems?: ContrastItem[];
+  /** Productions per target (clinician's maxRepetitions). Default 3. */
+  repsPerWord?: number;
+  /** Support level derived from recent parent ratings. Default acquisition. */
+  phase?: PracticePhase;
 }
 
 const POSITION_ORDER = ['initial', 'medial', 'final'] as const;
@@ -179,6 +184,7 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
   };
 
   const steps: MissionStep[] = [];
+  const reps = Math.max(1, Math.min(input.repsPerWord ?? 3, 8));
 
   if (input.childId === 'lavi') {
     // School-age arena: briefing → [focused listening] → warmup → words →
@@ -195,10 +201,10 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
     // motor_articulation and the neutral default keep the production warm-up;
     // a pure perception session leads with listening instead.
     if (mode !== 'speech_perception') {
-      steps.push({ id: uid('step'), kind: 'warmup', promptType: 'isolated_sound' });
+      steps.push({ id: uid('step'), kind: 'warmup', promptType: 'isolated_sound', reps: Math.max(3, reps + 1) });
     }
     for (const w of selected) {
-      steps.push({ id: uid('step'), kind: 'word', promptType: 'word', wordId: w.id });
+      steps.push({ id: uid('step'), kind: 'word', promptType: 'word', wordId: w.id, reps });
     }
     if (wantsContrast) {
       steps.push({ id: uid('step'), kind: 'contrast', contrastItemId: contrastPool[0].id });
@@ -210,6 +216,7 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
         kind: 'sentence',
         promptType: 'sentence',
         sentenceId: bossId,
+        reps: 2,
       });
     }
     steps.push({ id: uid('step'), kind: 'completion' });
@@ -252,12 +259,17 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
       if (wantsContrast) {
         steps.push({ id: uid('step'), kind: 'contrast', contrastItemId: contrastPool[0].id });
       }
-      steps.push({
-        id: uid('step'),
-        kind: 'say_three',
-        promptType: 'word',
-        wordId: target.id,
-      });
+      // "Say it three times": 1 recorded + 2 quick parent-tapped repetitions,
+      // for each of the (at most two) target words — short, playful, dosed.
+      for (const w of selected.slice(0, 2)) {
+        steps.push({
+          id: uid('step'),
+          kind: 'say_three',
+          promptType: 'word',
+          wordId: w.id,
+          reps: 3,
+        });
+      }
     }
     steps.push({ id: uid('step'), kind: 'completion' });
   }
@@ -270,9 +282,10 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
       input.childId === 'lavi'
         ? input.laviMeta?.title ?? 'משימה'
         : input.nivMeta?.title ?? 'גן הצלילים',
-    estimatedMinutes: input.childId === 'lavi' ? 6 : 3,
+    estimatedMinutes: input.childId === 'lavi' ? 8 : 3,
     steps,
     rewardId: input.rewardId,
     createdAt: nowIso(),
+    phase: input.phase ?? 'acquisition',
   };
 }

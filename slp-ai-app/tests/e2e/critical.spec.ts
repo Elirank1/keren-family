@@ -17,7 +17,7 @@ test.describe('SLP-AI critical flows', () => {
 
     // Skip the remaining word rounds + boss to reach completion. Wait for the
     // step to settle between clicks so we never click a re-rendering button.
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 25; i++) {
       if (await page.getByTestId('real-world-mission').isVisible().catch(() => false)) break;
       const skip = page.getByTestId('skip-step');
       if (!(await skip.isVisible().catch(() => false))) break;
@@ -46,8 +46,12 @@ test.describe('SLP-AI critical flows', () => {
     const choice = page.locator('[data-testid^="niv-choice-"][data-correct="true"]');
     await choice.click();
 
-    // say_three → skip to completion.
-    await page.getByTestId('skip-step').click();
+    // say_three (one or two words) → skip to completion.
+    for (let i = 0; i < 3; i++) {
+      if (await page.getByTestId('niv-star').isVisible().catch(() => false)) break;
+      await page.getByTestId('skip-step').click();
+      await page.waitForTimeout(250);
+    }
     await expect(page.getByTestId('niv-star')).toBeVisible();
 
     // No banned negative words anywhere in the Niv flow.
@@ -170,7 +174,7 @@ test.describe('SLP-AI critical flows', () => {
     await recordAndSave(page);
     await page.getByTestId('rating-independent').click();
     await page.getByTestId('continue-step').click();
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 25; i++) {
       if (await page.getByTestId('real-world-mission').isVisible().catch(() => false)) break;
       const skip = page.getByTestId('skip-step');
       if (!(await skip.isVisible().catch(() => false))) break;
@@ -440,3 +444,127 @@ test.describe('3D child worlds', () => {
     await expect(page.getByTestId('world-start')).toHaveCount(0);
   });
 });
+
+test.describe('Avatar coach + dose', () => {
+  test('20. The avatar models, then quick repetitions are parent-rated and stored', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('briefing-start').click();
+
+    // Warm-up: the lion coach is on screen with the articulation cue for ס.
+    await expect(page.getByTestId('avatar-coach')).toBeVisible();
+    await expect(page.getByTestId('avatar-face')).toHaveAttribute('data-viseme', /.+/);
+    await expect(page.getByTestId('avatar-cue')).toContainText('שיניים');
+
+    await recordAndSave(page);
+    await page.getByTestId('rating-independent').click();
+    // Quick reps: tap until done; each tap is a production, not a recording.
+    const quick = page.getByTestId('quick-reps');
+    await expect(quick).toBeVisible();
+    let taps = 0;
+    while (await quick.isVisible().catch(() => false)) {
+      await page.getByTestId('quick-rep-independent').click();
+      taps++;
+      if (taps > 10) break;
+    }
+    await expect(page.getByTestId('reps-done')).toBeVisible();
+    expect(taps).toBeGreaterThanOrEqual(2);
+
+    const attempts = await readStore<{ extraReps?: string[]; promptType: string }>(page, 'attempts');
+    const warm = attempts.find((a) => a.promptType === 'isolated_sound');
+    expect(warm?.extraReps?.length).toBe(taps);
+  });
+  async function openParentArea(page: import('@playwright/test').Page) {
+    await page.getByTestId('open-parent').click();
+    await page.getByTestId('pin-input').fill('2468');
+    await page.getByTestId('pin-submit').click();
+  }
+
+  test('21. Parent tools: probe reminder, weekly dose, ear calibration quiz, privacy', async ({ page }) => {
+    await freshHome(page);
+    await openParentArea(page);
+    // No baseline yet → the biweekly progress probe is due; dose meter starts at 0.
+    await expect(page.getByTestId('probe-due')).toBeVisible();
+    await expect(page.getByTestId('weekly-lavi')).toContainText('0');
+
+    // Voice approval with no generated clips shows an honest empty state.
+    await page.getByTestId('nav-voice').click();
+    await expect(page.getByTestId('voice-empty')).toBeVisible();
+    await page.goto('/#/parent');
+
+    // Calibration: quiz is locked until the clinician recorded both kinds.
+    await page.getByTestId('nav-calibration').click();
+    await expect(page.getByTestId('calibration-quiz-tab')).toBeDisabled();
+    await page.getByTestId('cal-kind-correct').click();
+    await page.getByTestId('cal-label').fill('סוס — נכון');
+    await recordAndSave(page);
+    await page.getByTestId('cal-kind-error').click();
+    await page.getByTestId('cal-label').fill('סוס — בין השיניים');
+    await recordAndSave(page);
+    await expect(page.getByTestId('calibration-list').locator('li')).toHaveCount(2);
+    await page.getByTestId('calibration-quiz-tab').click();
+    for (let i = 0; i < 2; i++) {
+      await page.getByTestId('quiz-play').click();
+      await page.getByTestId('quiz-correct').click();
+      await expect(page.getByTestId('quiz-feedback')).toBeVisible();
+      await page.getByTestId('quiz-next').click();
+    }
+    // One right, one wrong → 50% agreement, and the result is stored.
+    await expect(page.getByTestId('calibration-result')).toContainText('50%');
+    const settings = await readStore<{ calibrationHistory?: { correct: number; total: number }[] }>(page, 'settings');
+    expect(settings[0].calibrationHistory).toEqual([{ correct: 1, total: 2, at: expect.any(String) }]);
+
+    // Privacy: retention setting persists; delete-all needs the typed word.
+    await page.goto('/#/parent/privacy');
+    await page.getByTestId('retention-30').click();
+    await expect(page.getByTestId('privacy-message')).toBeVisible();
+    await expect(page.getByTestId('delete-all-recordings')).toBeDisabled();
+    const s2 = await readStore<{ recordingRetentionDays?: number }>(page, 'settings');
+    expect(s2[0].recordingRetentionDays).toBe(30);
+  });
+
+  test('22. A generated voice clip is used by the avatar only after the parent listened and approved', async ({ page }) => {
+    await page.route('**/generated/voice/manifest.json', (route) =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          schemaVersion: 1,
+          clips: {
+            'sound:s': {
+              key: 'sound:s', file: 'generated/audio/lavi_mission_start.mp3', text: 'סססס', kind: 'sound',
+              sound: 's', voice: 'test', model: 'test', hash: 'h1',
+            },
+          },
+        }),
+      }),
+    );
+    await freshHome(page);
+    // Before approval the avatar does not use the generated clip.
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('briefing-start').click();
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'none');
+
+    await page.goto('/#/');
+    await openParentArea(page);
+    await page.getByTestId('nav-voice').click();
+    const row = page.getByTestId('voice-clip-sound:s');
+    await expect(row.getByTestId('voice-approve')).toBeDisabled();
+    await row.getByTestId('voice-play').click();
+    await row.getByTestId('voice-approve').click();
+    await expect(row).toHaveAttribute('data-decision', 'approved');
+    const settings = await readStore<{ voiceApprovals?: Record<string, string> }>(page, 'settings');
+    expect(settings[0].voiceApprovals).toEqual({ 'sound:s#h1': 'approved' });
+
+    await page.goto('/#/');
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('briefing-start').click();
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
+  });
+});
+

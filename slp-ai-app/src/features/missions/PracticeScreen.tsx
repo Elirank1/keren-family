@@ -9,6 +9,7 @@ import type {
   ContrastItem,
   GeneratedMission,
   MissionStep,
+  PracticePhase,
   PracticeSentence,
   PracticeWord,
   PromptType,
@@ -27,8 +28,12 @@ import {
 } from '@/components/RatingPicker';
 import { SoundBadge, soundDisplayName } from '@/components/SoundBadge';
 import { MuteToggle } from '@/components/MuteToggle';
-import { playClip } from '@/lib/media';
 import { getMissionMeta } from '@/content';
+import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
+import { AvatarFace, type AvatarMood } from '@/avatar/AvatarFace';
+import { useLipSync } from '@/avatar/useLipSync';
+import { resolveModelAudio } from '@/voice/voice';
+import { isMuted, playClip } from '@/lib/media';
 
 interface MissionData {
   mission: GeneratedMission;
@@ -328,19 +333,29 @@ function NivGreeting({ mission, onAdvance }: StepViewProps) {
   );
 }
 
-// A reusable "record → rate → continue" block for Lavi steps.
+// The practice turn: the avatar models → the child says it (recorded once) →
+// a rating → then quick extra repetitions, each one parent-tapped, not recorded.
+// Dose (productions per session) is the strongest lever in home practice.
 function RecordRateBlock({
+  childId,
   promptType,
   refs,
   sound,
+  targetText,
+  reps = 1,
+  phase = 'acquisition',
   onRecord,
   onAdvance,
   ratingTheme,
   ratingOptions,
 }: {
+  childId: ChildId;
   promptType: PromptType;
   refs: { wordId?: string; sentenceId?: string };
   sound: GeneratedMission['sound'];
+  targetText?: string;
+  reps?: number;
+  phase?: PracticePhase;
   onRecord: StepViewProps['onRecord'];
   onAdvance: () => void;
   ratingTheme: 'arena' | 'garden';
@@ -348,6 +363,20 @@ function RecordRateBlock({
 }) {
   const [attempt, setAttempt] = useState<RecordingAttempt | null>(null);
   const [rating, setRating] = useState<AttemptRating | undefined>(undefined);
+  const [extra, setExtra] = useState<AttemptRating[]>([]);
+  const [mood, setMood] = useState<AvatarMood>('idle');
+  const coach = useRef<AvatarCoachHandle>(null);
+  const cheerTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(cheerTimer.current), []);
+
+  // Faded support: in consolidation the child tries first; the model is on request.
+  const autoModel = phase === 'acquisition' || promptType === 'isolated_sound';
+
+  const cheer = () => {
+    setMood('happy');
+    clearTimeout(cheerTimer.current);
+    cheerTimer.current = setTimeout(() => setMood('idle'), 1200);
+  };
 
   const handleSave = async (result: RecordingResult) => {
     const saved = await onRecord(result, promptType, refs);
@@ -356,18 +385,44 @@ function RecordRateBlock({
 
   const handleRating = async (r: AttemptRating) => {
     setRating(r);
+    cheer();
+    if (r !== 'skipped') void coach.current?.say(r === 'independent' ? 'great' : 'great_try');
     if (attempt) await repo.setAttemptRating(attempt.id, r);
   };
 
+  const handleQuickRep = async (r: AttemptRating) => {
+    if (!attempt) return;
+    const next = [...extra, r];
+    setExtra(next);
+    cheer();
+    await repo.setAttemptExtraReps(attempt.id, next);
+    // Acquisition: model again before the next repetition; consolidation: just cue.
+    const more = next.length < reps - 1;
+    if (more && autoModel) setTimeout(() => void coach.current?.model(), 700);
+    else if (more) void coach.current?.say('again');
+    else void coach.current?.say('reps_done');
+  };
+
+  const done = 1 + extra.length;
+  const repsLeft = attempt && rating ? reps - done : 0;
+
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ModelPlayback
+    <div className="flex w-full flex-col items-center gap-4">
+      <AvatarCoach
+        ref={coach}
+        childId={childId}
         sound={sound}
         promptType={promptType}
         wordId={refs.wordId}
         sentenceId={refs.sentenceId}
-        theme={ratingTheme}
+        targetText={targetText}
+        mood={mood}
+        autoModel={autoModel}
+        compact={!!attempt}
       />
+      {reps > 1 && (
+        <RepCounter total={reps} done={attempt && rating ? done : 0} theme={ratingTheme} />
+      )}
       {!attempt ? (
         <>
           <AudioRecorder promptType={promptType} onSave={handleSave} theme={ratingTheme} />
@@ -380,25 +435,106 @@ function RecordRateBlock({
           </button>
         </>
       ) : (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex w-full flex-col items-center gap-3">
           {/* Self-monitoring: school-age children listen back to themselves next
               to the model before judging — a core articulation-carryover skill. */}
-          {ratingTheme === 'arena' && (
+          {ratingTheme === 'arena' && !rating && (
             <SelfCompare attempt={attempt} sound={sound} promptType={promptType} refs={refs} />
           )}
-          <p className="font-bold">{ratingTheme === 'arena' ? 'בחר איך זה הרגיש לך' : 'איך היה?'}</p>
-          <RatingPicker
-            options={ratingOptions}
-            value={rating}
-            onChange={handleRating}
-            theme={ratingTheme}
-          />
-          <RatingLegend options={ratingOptions} />
+          {!rating ? (
+            <>
+              <p className="font-bold">{ratingTheme === 'arena' ? 'בחר איך זה הרגיש לך' : 'איך היה?'}</p>
+              <RatingPicker
+                options={ratingOptions}
+                value={rating}
+                onChange={handleRating}
+                theme={ratingTheme}
+              />
+              <RatingLegend options={ratingOptions} />
+            </>
+          ) : repsLeft > 0 ? (
+            <QuickReps
+              index={done + 1}
+              total={reps}
+              options={ratingOptions}
+              theme={ratingTheme}
+              onRate={handleQuickRep}
+            />
+          ) : (
+            <p className="text-xl font-black" data-testid="reps-done">
+              {reps > 1 ? (ratingTheme === 'arena' ? `⚡ ${reps} חזרות — כוח!` : `🌟 ${reps} פעמים — כל הכבוד!`) : '⭐'}
+            </p>
+          )}
           <Button variant={ratingTheme} onClick={onAdvance} data-testid="continue-step">
             {ratingTheme === 'arena' ? 'עוברים לאתגר הבא' : 'הלאה'}
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+function RepCounter({ total, done, theme }: { total: number; done: number; theme: 'arena' | 'garden' }) {
+  return (
+    <div className="flex items-center gap-1.5" aria-label={`חזרה ${Math.min(done + 1, total)} מתוך ${total}`} data-testid="rep-counter" data-done={done}>
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black transition ${
+            i < done
+              ? theme === 'arena'
+                ? 'bg-cyan-400 text-slate-950 scale-110'
+                : 'bg-amber-400 text-white scale-110'
+              : theme === 'arena'
+                ? 'bg-slate-700 text-slate-400'
+                : 'bg-amber-100 text-amber-400'
+          }`}
+        >
+          {i < done ? '✓' : i + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// One more time, said aloud with the parent listening; the parent taps how it
+// sounded. No recording — fast, so the child gets many productions per minute.
+function QuickReps({
+  index,
+  total,
+  options,
+  theme,
+  onRate,
+}: {
+  index: number;
+  total: number;
+  options: { value: AttemptRating; label: string }[];
+  theme: 'arena' | 'garden';
+  onRate: (r: AttemptRating) => void;
+}) {
+  return (
+    <div
+      className={`flex w-full flex-col items-center gap-2 rounded-3xl p-4 ${theme === 'arena' ? 'bg-arena-surface' : 'bg-white shadow'}`}
+      data-testid="quick-reps"
+    >
+      <p className="text-lg font-black">
+        עוד פעם בקול! ({index}/{total})
+      </p>
+      <p className="text-xs opacity-70">ההורה מקשיב ומסמן — בלי הקלטה</p>
+      <div className="flex w-full gap-2">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            onClick={() => onRate(o.value)}
+            data-testid={`quick-rep-${o.value}`}
+            className={`min-h-touch flex-1 rounded-2xl px-2 py-3 text-base font-black transition active:scale-95 ${
+              theme === 'arena' ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-amber-50 text-slate-700 hover:bg-amber-100'
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -459,13 +595,16 @@ function SelfCompare({
   );
 }
 
-function WarmupStep({ mission, onRecord, onAdvance }: StepViewProps) {
+function WarmupStep({ step, childId, mission, onRecord, onAdvance }: StepViewProps) {
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-      <h2 className="text-2xl font-black">חימום כוח</h2>
-      <p className="text-slate-300">נפיק את הצליל לבד, ארוך וברור.</p>
-      <SoundBadge sound={mission.sound} size="lg" showName />
+      <h2 className="flex items-center gap-2 text-2xl font-black">
+        <SoundBadge sound={mission.sound} size="sm" /> חימום כוח: ארוך וברור
+      </h2>
       <RecordRateBlock
+        childId={childId}
+        reps={step.reps}
+        phase={mission.phase}
         promptType="isolated_sound"
         refs={{}}
         sound={mission.sound}
@@ -478,16 +617,20 @@ function WarmupStep({ mission, onRecord, onAdvance }: StepViewProps) {
   );
 }
 
-function WordStep({ step, words, mission, onRecord, onAdvance }: StepViewProps) {
+function WordStep({ step, childId, words, mission, onRecord, onAdvance }: StepViewProps) {
   const word = step.wordId ? words[step.wordId] : undefined;
   if (!word) {
     onAdvance();
     return null;
   }
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5">
-      <WordCard word={word} theme="arena" />
+    <section className="flex flex-1 flex-col items-center justify-center gap-3">
+      <WordCard word={word} theme="arena" compact />
       <RecordRateBlock
+        childId={childId}
+        reps={step.reps}
+        phase={mission.phase}
+        targetText={word.textWithNikud ?? word.text}
         promptType="word"
         refs={{ wordId: word.id }}
         sound={mission.sound}
@@ -500,7 +643,7 @@ function WordStep({ step, words, mission, onRecord, onAdvance }: StepViewProps) 
   );
 }
 
-function SentenceStep({ step, sentences, mission, onRecord, onAdvance }: StepViewProps) {
+function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }: StepViewProps) {
   const sentence = step.sentenceId ? sentences[step.sentenceId] : undefined;
   // Boss arrival cue (game audio only).
   useEffect(() => {
@@ -520,6 +663,9 @@ function SentenceStep({ step, sentences, mission, onRecord, onAdvance }: StepVie
         {sentence.textWithNikud ?? sentence.text}
       </p>
       <RecordRateBlock
+        childId={childId}
+        reps={step.reps}
+        phase={mission.phase}
         promptType="sentence"
         refs={{ sentenceId: sentence.id }}
         sound={mission.sound}
@@ -539,56 +685,65 @@ function SentenceStep({ step, sentences, mission, onRecord, onAdvance }: StepVie
 // is passive input, kept as a NEUTRAL default rather than a method-specific
 // technique. Plays clinician-recorded model audio when it exists; the word
 // cards always show so a parent can voice them if no model is recorded.
-function FocusedListeningStep({ step, words, mission, onAdvance }: StepViewProps) {
+function FocusedListeningStep({ step, childId, words, mission, onAdvance }: StepViewProps) {
   const ids = step.wordIds ?? [];
   const items = ids.map((id) => words[id]).filter(Boolean) as PracticeWord[];
   const [playing, setPlaying] = useState(false);
   const [heard, setHeard] = useState(false);
+  const [current, setCurrent] = useState<string | null>(null);
+  const lip = useLipSync(mission.sound);
 
   useEffect(() => {
     if (items.length === 0) onAdvance();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The avatar says each word in turn (human model > approved generated voice);
+  // with no audio it shows the mouth pose and the parent says the word.
   const playSequence = async () => {
     if (playing) return;
     setPlaying(true);
-    const urls: string[] = [];
     try {
       for (const w of items) {
-        const model = await repo.findModelAudio(mission.sound, 'word', w.id);
-        if (!model) continue;
-        const rec = await repo.getAudioBlob(model.blobId);
-        if (rec) urls.push(URL.createObjectURL(rec.blob));
-      }
-      for (const url of urls) {
-        await new Promise<void>((resolve) => {
-          const audio = new Audio(url);
-          audio.onended = () => resolve();
-          audio.onerror = () => resolve();
-          void audio.play().catch(() => resolve());
-        });
+        setCurrent(w.id);
+        const src = await resolveModelAudio(mission.sound, 'word', w.id);
+        if (src.kind !== 'none' && !isMuted()) {
+          await lip.speak(src.url);
+          src.revoke();
+        } else {
+          await lip.demonstrate(1100);
+        }
         await new Promise((r) => setTimeout(r, 350));
       }
     } finally {
-      urls.forEach((u) => URL.revokeObjectURL(u));
+      setCurrent(null);
       setPlaying(false);
       setHeard(true);
     }
   };
 
   if (items.length === 0) return null;
+  const garden = childId === 'niv';
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+    <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <h2 className="text-2xl font-black">בוא נקשיב לצליל {soundDisplayName(mission.sound)}</h2>
-      <p className="text-slate-700">רק מקשיבים — לא צריך להגיד עדיין.</p>
+      <AvatarFace
+        character={garden ? 'turtle' : 'lion'}
+        viseme={lip.viseme}
+        air={lip.air}
+        mood={lip.speaking ? 'speaking' : heard ? 'happy' : 'idle'}
+        size={160}
+      />
+      <p className={garden ? 'text-slate-700' : 'text-slate-300'}>רק מקשיבים ומסתכלים על הפה — לא צריך להגיד עדיין.</p>
       <div className="grid w-full grid-cols-2 gap-3">
         {items.map((w) => (
           <div
             key={w.id}
             data-testid={`focused-listening-word-${w.id}`}
-            className="flex flex-col items-center gap-1 rounded-3xl bg-white p-4 text-slate-900 shadow-sm"
+            className={`flex flex-col items-center gap-1 rounded-3xl bg-white p-4 text-slate-900 shadow-sm transition ${
+              current === w.id ? 'scale-105 ring-4 ring-amber-400' : ''
+            }`}
           >
             <span className="text-5xl" aria-hidden="true">
               {wordEmoji(w)}
@@ -605,7 +760,7 @@ function FocusedListeningStep({ step, words, mission, onAdvance }: StepViewProps
       >
         {playing ? '🔊 מקשיבים…' : '🔊 שמע'}
       </button>
-      <Button variant="garden" onClick={onAdvance} data-testid="focused-listening-continue">
+      <Button variant={garden ? 'garden' : 'arena'} onClick={onAdvance} data-testid="focused-listening-continue">
         {heard ? '▶️ קדימה' : 'אפשר להמשיך'}
       </Button>
     </section>
@@ -738,7 +893,7 @@ function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
   );
 }
 
-function SayThreeStep({ step, words, mission, onRecord, onAdvance }: StepViewProps) {
+function SayThreeStep({ step, childId, words, mission, onRecord, onAdvance }: StepViewProps) {
   const word = step.wordId ? words[step.wordId] : undefined;
   // "say it together" cue (game audio only).
   useEffect(() => {
@@ -750,14 +905,12 @@ function SayThreeStep({ step, words, mission, onRecord, onAdvance }: StepViewPro
   }
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-      <h2 className="text-2xl font-black">נגיד שלוש פעמים: {word.text}</h2>
-      <div className="flex items-center justify-center gap-4 text-5xl font-black" aria-hidden="true">
-        <span>1️⃣</span>
-        <span>2️⃣</span>
-        <span>3️⃣</span>
-      </div>
-      <WordCard word={word} theme="garden" />
+      <h2 className="text-xl font-black">נגיד ביחד, שלוש פעמים</h2>
+      <WordCard word={word} theme="garden" compact />
       <RecordRateBlock
+        childId={childId}
+        reps={step.reps ?? 3}
+        targetText={word.textWithNikud ?? word.text}
         promptType="word"
         refs={{ wordId: word.id }}
         sound={mission.sound}

@@ -146,4 +146,35 @@ Fiber), built on patterns from p89 (spatial "memory palace" workspace):
 - Bundle: three.js lives in a lazy `WorldScene` chunk (236 KB gzip), precached
   for offline; the main bundle grew ~3 KB gzip.
 - Validation: typecheck, lint, 64 unit, 19 e2e (incl. new 3D world test) — full
-  suite green twice in a row. Rollback tag: `slp-ai-pre-world`.
+  suite green twice in a row. Rollback: main `ad277c9`, gh-pages `86c3528`
+  (tag push was refused by the network proxy).
+
+## 2026-12-03 — P5: avatar coach, practice dose, parent tools, Google voice
+
+Driven by the home-practice research (see the parent's report):
+- **Avatar coach** (`src/avatar/`): an illustrated lion (Lavi) / turtle (Niv) says the
+  target, then hands the turn to the child. 5 visemes (rest/open/smile ס/round ש/
+  tap for צ צ׳) + airflow; lip-sync from a WebAudio analyser (loudness opens the
+  mouth, high-frequency share snaps to the sound's pose). With no audio it
+  demonstrates the mouth only. It never judges — models, waits, cheers.
+- **Model audio priority**: human recording → generated clip the parent approved
+  → none. Approval is bound to the clip's content hash, so a regenerated clip has
+  to be heard and approved again (`/parent/voice`; approve unlocks only after play).
+- **Dose**: one recorded production + parent-tapped quick reps (no recording) per
+  target; default 3 per word, Lavi up to 10 items (~50 productions/session).
+- **Faded support**: `acquisition` = model before every rep; `consolidation`
+  (≥15 of last 20 productions, ≥80% parent-rated independent) = model on request.
+  Parent ratings only — no automatic scoring.
+- **Parent tools**: weekly productions meter (Lavi 150, Niv 45); biweekly
+  progress-probe reminder (baseline missing or >14 days); ear calibration with
+  the clinician (exemplars correct/error + blind quiz with agreement score);
+  privacy (auto-delete practice audio after 30/60/90 days, delete-all with typed
+  confirmation — audio only, ratings and baselines kept).
+- **Google voice**: `npm run media:voice -- --env "/path/to/.env"` generates 67
+  Hebrew clips (4 sounds, 51 words, 5 sentences, 7 coach lines) with Gemini TTS,
+  trims edge silence, normalises loudness, writes `public/generated/voice/` +
+  manifest. Key read locally from .env, sent as a header, never printed. Not yet
+  run: the key lives on the parent's Mac.
+- Audio (mp3) is now precached for offline.
+- Validation: typecheck, lint, 73 unit, 22 e2e (new: parent tools; generated
+  voice used only after approval) — full suite green twice in a row.

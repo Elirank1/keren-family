@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
-import { computeChildStats, type ChildStats } from '@/lib/stats';
+import { computeChildStats, WEEKLY_TARGET, type ChildStats } from '@/lib/stats';
 import { Spinner } from '@/components/ui';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { SoundBadge } from '@/components/SoundBadge';
@@ -22,9 +22,12 @@ const NAV = [
   { to: '/parent/baseline/lavi', label: 'תמונת פתיחה — לביא', icon: '📸' },
   { to: '/parent/baseline/niv', label: 'תמונת פתיחה — ניב', icon: '📸' },
   { to: '/parent/model-audio', label: 'הקלטות דוגמה', icon: '🎙️' },
+  { to: '/parent/voice', label: 'אישור קול האווטר', icon: '🗣️' },
+  { to: '/parent/calibration', label: 'כיול אוזן (עם הקלינאית)', icon: '👂' },
   { to: '/parent/content', label: 'עריכת תוכן', icon: '✏️' },
   { to: '/parent/clinician', label: 'אזור קלינאי.ת', icon: '🩺' },
   { to: '/parent/export', label: 'ייצוא נתונים', icon: '📤' },
+  { to: '/parent/privacy', label: 'פרטיות והקלטות', icon: '🔐' },
 ];
 
 export default function ParentDashboard() {
@@ -74,6 +77,25 @@ export default function ParentDashboard() {
         <span className="text-2xl" aria-hidden="true">←</span>
       </Link>
 
+      {data.children.some((c) => data.stats[c.id].probeDue) && (
+        <Link
+          to="/parent/tonight/baseline"
+          data-testid="probe-due"
+          className="flex items-center gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900"
+        >
+          <span className="text-3xl" aria-hidden="true">📏</span>
+          <span className="flex-1 text-sm">
+            <b className="block text-base">הגיע הזמן לבדיקת התקדמות</b>
+            {data.children
+              .filter((c) => data.stats[c.id].probeDue)
+              .map((c) => c.displayName)
+              .join(' ו')}{' '}
+            — 3 דקות, בלי עזרה ובלי דוגמה, פעם בשבועיים. כך רואים התקדמות אמיתית.
+          </span>
+          <span aria-hidden="true">←</span>
+        </Link>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {data.children.map((child) => {
           const s = data.stats[child.id];
@@ -89,6 +111,7 @@ export default function ParentDashboard() {
                 </span>
                 <h2 className="text-xl font-black">{child.displayName}</h2>
               </div>
+              <WeeklyMeter value={s.weeklyProductions} target={WEEKLY_TARGET[child.id]} childId={child.id} />
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <dt className="text-slate-500">סשנים שהושלמו</dt>
@@ -159,5 +182,22 @@ export default function ParentDashboard() {
         אחסון הדפדפן אינו גיבוי. כדאי לייצא את הנתונים מדי פעם.
       </p>
     </main>
+  );
+}
+
+function WeeklyMeter({ value, target, childId }: { value: number; target: number; childId: string }) {
+  const pct = Math.min(100, Math.round((value / target) * 100));
+  return (
+    <div data-testid={`weekly-${childId}`}>
+      <div className="mb-1 flex items-baseline justify-between text-sm">
+        <span className="text-slate-500">הפקות השבוע</span>
+        <span className="font-black">
+          {value} <span className="font-normal text-slate-400">/ {target}</span>
+        </span>
+      </div>
+      <div className="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={value} aria-valuemax={target}>
+        <div className={`h-full rounded-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }

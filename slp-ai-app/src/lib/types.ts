@@ -234,6 +234,9 @@ export interface MissionStep {
   // reframes this step clinically as "auditory bombardment".
   wordIds?: string[];
   title?: string;
+  // How many productions of this target the child makes (1 recorded + quick
+  // parent-rated repetitions). Dose is the strongest lever in home practice.
+  reps?: number;
 }
 
 export interface GeneratedMission {
@@ -245,7 +248,13 @@ export interface GeneratedMission {
   steps: MissionStep[];
   rewardId: string;
   createdAt: string;
+  // acquisition: the avatar models before every repetition (blocked, full
+  // support). consolidation: the child tries first and the model is on request
+  // (faded support) — set from recent parent ratings, never from audio analysis.
+  phase?: PracticePhase;
 }
+
+export type PracticePhase = 'acquisition' | 'consolidation';
 
 export interface MissionRequest {
   childId: ChildId;
@@ -274,6 +283,9 @@ export interface RecordingAttempt {
   // Tags a baseline snapshot attempt so it is distinguishable from practice.
   baseline?: boolean;
   sessionId?: string;
+  // Extra productions of the same target after the recorded one, each rated by
+  // the parent with a quick tap (not recorded). productions = 1 + extraReps.length.
+  extraReps?: AttemptRating[];
 }
 
 export interface AudioBlobRecord {
@@ -342,4 +354,24 @@ export interface AppSettings {
   reducedMotionOverride?: boolean;
   // Clinician's weekly focus per child (set in the clinician area).
   weeklyFocus?: Partial<Record<ChildId, WeeklyFocus>>;
+  // Parent's per-clip decision on generated avatar voice clips (key -> decision).
+  voiceApprovals?: Record<string, 'approved' | 'rejected'>;
+  // Auto-delete practice recordings older than this many days (undefined = keep).
+  recordingRetentionDays?: number;
+  // Parent ear-calibration exemplars recorded by the clinician.
+  calibrationClips?: CalibrationClip[];
+  // Parent ear-training quiz results (agreement with the clinician's labels).
+  calibrationHistory?: { at: string; correct: number; total: number }[];
+}
+
+// A clinician-recorded exemplar used to train the parent's ear: the same word
+// said correctly and with a typical error, so parent ratings become reliable.
+export interface CalibrationClip {
+  id: string;
+  sound: TargetSound;
+  kind: 'correct' | 'error';
+  label: string; // e.g. "סוס — נכון" / "סוס — לשון בין השיניים"
+  blobId: string;
+  mimeType: string;
+  createdAt: string;
 }

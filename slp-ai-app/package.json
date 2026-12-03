@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "e2e:install": "playwright install"
+    "e2e:install": "playwright install",
+    "media:voice": "node scripts/media-pipeline/generate-voice.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

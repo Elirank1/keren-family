@@ -1,0 +1,220 @@
+// Generate the avatar's Hebrew voice with Google Gemini TTS. Build-time only.
+//
+//   node scripts/media-pipeline/generate-voice.mjs --env "/path/to/.env"
+//
+// Flags: --env <file>   .env holding GEMINI_API_KEY (default: ./.env, ../.env)
+//        --dry-run      list what would be generated; no key needed
+//        --limit <n>    generate at most n clips
+//        --only <kind>  sound | word | sentence | line
+//        --voice <name> Gemini prebuilt voice (default Sulafat — warm)
+//        --model <id>   TTS model (default gemini-2.5-pro-preview-tts)
+//        --force        regenerate even when cached
+//
+// Output: public/generated/voice/*.mp3 (or .wav without ffmpeg) + manifest.json
+// matching src/voice/voice.ts. Each clip carries a content hash: the app binds a
+// parent's approval to that hash, so a regenerated clip must be approved again.
+// The key is read from the environment only, sent in a header, never logged.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { GENERATED_DIR, ROOT, promptHash } from './lib.mjs';
+
+const VOICE_DIR = join(GENERATED_DIR, 'voice');
+const MANIFEST = join(VOICE_DIR, 'manifest.json');
+const API = 'https://generativelanguage.googleapis.com/v1beta/models';
+const FALLBACK_MODEL = 'gemini-2.5-flash-preview-tts';
+
+function parse(argv = process.argv.slice(2)) {
+  const a = { dryRun: false, force: false, limit: Infinity, only: null, env: null, voice: 'Sulafat', model: 'gemini-2.5-pro-preview-tts', delay: 1500 };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i];
+    if (k === '--dry-run') a.dryRun = true;
+    else if (k === '--force') a.force = true;
+    else if (k === '--limit') a.limit = Number(argv[++i]);
+    else if (k === '--only') a.only = argv[++i];
+    else if (k === '--env') a.env = argv[++i];
+    else if (k === '--voice') a.voice = argv[++i];
+    else if (k === '--model') a.model = argv[++i];
+    else if (k === '--delay') a.delay = Number(argv[++i]);
+  }
+  return a;
+}
+
+function loadEnv(explicit) {
+  const candidates = explicit ? [resolve(explicit)] : [join(ROOT, '.env'), join(ROOT, '..', '.env')];
+  for (const f of candidates) {
+    if (!existsSync(f)) continue;
+    // Parse KEY=VALUE lines without echoing anything.
+    for (const line of readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (!m || process.env[m[1]]) continue;
+      process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    }
+    return f;
+  }
+  if (explicit) throw new Error(`.env not found at ${explicit}`);
+  return null;
+}
+
+// Director's notes. Gemini TTS follows natural-language style instructions.
+const STYLE = {
+  sound:
+    'You are a warm Israeli speech therapist modelling a speech sound for a young child. ' +
+    'Produce ONLY the consonant sound described, very clearly, with no vowel before or after it.',
+  word:
+    'You are a warm Israeli speech therapist. Say this single Hebrew word slowly and very clearly, ' +
+    'in standard Israeli pronunciation, so a child can copy it. Say it once, nothing else:',
+  sentence:
+    'You are a warm Israeli speech therapist. Read this Hebrew sentence slowly and clearly, ' +
+    'in standard Israeli pronunciation, for a child to repeat:',
+  line: 'You are a cheerful, warm coach for a young Israeli child. Say this in Hebrew, with energy and a smile:',
+};
+
+const SOUND_PROMPTS = {
+  s: 'Prolong a crisp, voiceless hissing /s/ (Hebrew ס, like a snake) for about two seconds: ססססססס',
+  sh: 'Prolong a soft, voiceless /ʃ/ (Hebrew שׁ, like "shh" for quiet) for about two seconds: שׁשׁשׁשׁשׁשׁ',
+  ts: 'Say the affricate /ts/ (Hebrew צ) three times with a short pause between: צ... צ... צ',
+  ch: 'Say the affricate /tʃ/ (Hebrew צ׳, like "ch" in chips) three times with a short pause between: צ׳... צ׳... צ׳',
+};
+const SOUND_LABEL = { s: 'סססס', sh: 'שששש', ts: 'צ… צ… צ', ch: 'צ׳… צ׳… צ׳' };
+
+function buildJobs() {
+  const words = JSON.parse(readFileSync(join(ROOT, 'src/content/words.json'), 'utf8'));
+  const sentences = JSON.parse(readFileSync(join(ROOT, 'src/content/sentences.json'), 'utf8'));
+  const lines = JSON.parse(readFileSync(join(ROOT, 'src/voice/lines.json'), 'utf8'));
+  const jobs = [];
+  for (const s of Object.keys(SOUND_PROMPTS)) {
+    jobs.push({ key: `sound:${s}`, kind: 'sound', sound: s, text: SOUND_LABEL[s], prompt: `${STYLE.sound} ${SOUND_PROMPTS[s]}` });
+  }
+  for (const w of words) {
+    const say = w.textWithNikud || w.text;
+    jobs.push({ key: `word:${w.id}`, kind: 'word', sound: w.sound, text: w.text, prompt: `${STYLE.word} ${say}` });
+  }
+  for (const s of sentences) {
+    const say = s.textWithNikud || s.text;
+    jobs.push({ key: `sentence:${s.id}`, kind: 'sentence', sound: s.sound, text: s.text, prompt: `${STYLE.sentence} ${say}` });
+  }
+  for (const [id, l] of Object.entries(lines)) {
+    jobs.push({ key: `line:${id}`, kind: 'line', text: l.text, prompt: `${STYLE.line} ${l.speak}` });
+  }
+  return jobs;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function tts({ apiKey, model, voice, prompt }) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const res = await fetch(`${API}/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+        },
+      }),
+    });
+    if (res.status === 429 || res.status >= 500) {
+      const wait = 4000 * 2 ** attempt;
+      console.warn(`  … ${res.status}, retrying in ${wait / 1000}s`);
+      await sleep(wait);
+      continue;
+    }
+    if (!res.ok) {
+      const err = new Error(`Gemini TTS ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+    if (!part) throw new Error(`Gemini TTS: no audio in response: ${JSON.stringify(data).slice(0, 200)}`);
+    const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType ?? '')?.[1] ?? 24000);
+    return { pcm: Buffer.from(part.inlineData.data, 'base64'), rate };
+  }
+  throw new Error('Gemini TTS: too many retries (rate limit)');
+}
+
+function wav(pcm, rate) {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
+
+const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
+
+function writeClip(base, pcm, rate) {
+  const wavPath = join(VOICE_DIR, `${base}.wav`);
+  writeFileSync(wavPath, wav(pcm, rate));
+  if (!hasFfmpeg) return `${base}.wav`;
+  // Trim leading/trailing silence only (inner pauses kept), normalise loudness, encode small mono mp3.
+  const mp3Path = join(VOICE_DIR, `${base}.mp3`);
+  const r = spawnSync('ffmpeg', [
+    '-y', '-loglevel', 'error', '-i', wavPath,
+    '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5',
+    '-ac', '1', '-ar', '24000', '-b:a', '64k', mp3Path,
+  ]);
+  if (r.status !== 0) return `${base}.wav`;
+  rmSync(wavPath);
+  return `${base}.mp3`;
+}
+
+export async function generateVoice(args = parse()) {
+  const envFile = loadEnv(args.env);
+  const jobs = buildJobs().filter((j) => !args.only || j.kind === args.only);
+  const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { schemaVersion: 1, clips: {} };
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey && !args.dryRun) {
+    console.error('✗ GEMINI_API_KEY not found. Pass --env "/path/to/.env" (the file is read locally; the key is never printed).');
+    process.exit(2);
+  }
+  console.log(`voice: ${jobs.length} clips · voice=${args.voice} · model=${args.model} · ${hasFfmpeg ? 'mp3' : 'wav'}${envFile ? ` · env=${envFile}` : ''}`);
+  mkdirSync(VOICE_DIR, { recursive: true });
+
+  let model = args.model;
+  let made = 0, cached = 0, failed = 0;
+  for (const job of jobs) {
+    if (made >= args.limit) break;
+    const hash = promptHash({ p: job.prompt, v: args.voice, m: model });
+    const prev = manifest.clips[job.key];
+    if (!args.force && prev?.hash === hash && existsSync(join(GENERATED_DIR, '..', prev.file))) { cached++; continue; }
+    console.log(`🗣  ${job.key}  ${job.text}${args.dryRun ? '  [dry-run]' : ''}`);
+    if (args.dryRun) { made++; continue; }
+    try {
+      let out;
+      try {
+        out = await tts({ apiKey, model, voice: args.voice, prompt: job.prompt });
+      } catch (e) {
+        if (e.status === 404 && model !== FALLBACK_MODEL) {
+          console.warn(`  model ${model} unavailable → ${FALLBACK_MODEL}`);
+          model = FALLBACK_MODEL;
+          out = await tts({ apiKey, model, voice: args.voice, prompt: job.prompt });
+        } else throw e;
+      }
+      const base = job.key.replace(/[^a-zA-Z0-9_-]/g, '-');
+      const file = writeClip(base, out.pcm, out.rate);
+      manifest.clips[job.key] = {
+        key: job.key, file: `generated/voice/${file}`, text: job.text, kind: job.kind,
+        ...(job.sound ? { sound: job.sound } : {}),
+        voice: args.voice, model, hash: promptHash({ p: job.prompt, v: args.voice, m: model }),
+      };
+      writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
+      made++;
+      await sleep(args.delay);
+    } catch (e) {
+      failed++;
+      console.error(`  ✗ ${job.key}: ${e.message}`);
+      if (e.status === 400 || e.status === 401 || e.status === 403) break; // bad key/request: stop early
+    }
+  }
+  console.log(`✓ voice: ${made} generated, ${cached} cached, ${failed} failed → ${VOICE_DIR}`);
+  if (!args.dryRun && made) console.log('Next: the parent listens and approves each clip in the app (אזור הורים → אישור קול האווטר).');
+  return { made, cached, failed };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  generateVoice().catch((e) => { console.error(e.message); process.exit(1); });
+}
