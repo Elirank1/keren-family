@@ -1,0 +1,16 @@
+{
+  "format": "slp-world",
+  "schemaVersion": 1,
+  "id": "slp.worlds.lavi-arena",
+  "childId": "lavi",
+  "name": "זירת הצלילים",
+  "theme": "arena",
+  "entry": "core",
+  "nodes": [
+    { "id": "core", "kind": "hub", "renderer": "arena.core", "label": "ליבת הכוח", "radius": 3.2 },
+    { "id": "chamber-s", "kind": "place", "renderer": "arena.chamber", "label": "תא כוח האוויר", "sound": "s", "connectsTo": "core", "radius": 2.4, "config": { "color": "#22d3ee", "letter": "ס", "glyph": "wind" } },
+    { "id": "chamber-sh", "kind": "place", "renderer": "arena.chamber", "label": "תא כוח השקט", "sound": "sh", "connectsTo": "core", "radius": 2.4, "config": { "color": "#a78bfa", "letter": "שׁ", "glyph": "wave" } },
+    { "id": "chamber-ts", "kind": "place", "renderer": "arena.chamber", "label": "תא כוח הניצוץ", "sound": "ts", "connectsTo": "core", "radius": 2.4, "config": { "color": "#f59e0b", "letter": "צ", "glyph": "spark" } },
+    { "id": "chamber-ch", "kind": "place", "renderer": "arena.chamber", "label": "תא כוח הפיצוץ", "sound": "ch", "connectsTo": "core", "radius": 2.4, "config": { "color": "#fb7185", "letter": "צ׳", "glyph": "burst" } }
+  ]
+}

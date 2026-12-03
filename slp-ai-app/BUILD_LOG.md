@@ -122,3 +122,28 @@
   `node scripts/media-pipeline/generate-images.mjs`. App degrades gracefully
   (emoji + CSS) so no live regression — enrichment deferred, not blocking.
 - ▶️ Proceeding with Remotion completion moments (no external API) meanwhile.
+
+## 2026-12-03 — P4: 3D child worlds (p89-inspired)
+
+The child "today" screens are now walkable 3D worlds (three.js + React Three
+Fiber), built on patterns from p89 (spatial "memory palace" workspace):
+- **Declarative world manifests** (`src/world/manifests/*.json`, hsc-like): a hub +
+  one place per target sound, wired by `connectsTo`. No hand-written coordinates.
+- **Layout engine** (`src/world/layout.ts`): deterministic ring placement with
+  clearance; unit-tested for zero footprint overlaps.
+- **Renderer registry** (`src/world/renderers/registry.ts`): manifests name a
+  renderer id; only registered components can render (render trust is a list).
+- **Host owns the camera**: places never move it. Tap a place → camera flies there.
+- **The place reflects state**: Lavi's power chambers light one energy ring per
+  level; Niv's habitats bloom a pair of flowers per level and the animal gets
+  happier. A level that rose since the last visit auto-focuses with a pulse.
+- Lavi: dark tactical arena, hex pods, power crystal hub. Niv: floating garden
+  island, big tree hub, primitive-built turtle/sheep/bird/cheetah (no model files).
+- Recording/practice screens are unchanged — the world is the hub and reward
+  layer, never inside a trial.
+- Fallbacks: no WebGL or a scene crash → the classic 2D screen; reduced motion →
+  static scene, camera jumps instead of flying.
+- Bundle: three.js lives in a lazy `WorldScene` chunk (236 KB gzip), precached
+  for offline; the main bundle grew ~3 KB gzip.
+- Validation: typecheck, lint, 64 unit, 19 e2e (incl. new 3D world test) — full
+  suite green twice in a row. Rollback tag: `slp-ai-pre-world`.

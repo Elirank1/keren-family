@@ -1,0 +1,16 @@
+{
+  "format": "slp-world",
+  "schemaVersion": 1,
+  "id": "slp.worlds.niv-garden",
+  "childId": "niv",
+  "name": "הגן של ניב",
+  "theme": "garden",
+  "entry": "meadow",
+  "nodes": [
+    { "id": "meadow", "kind": "hub", "renderer": "garden.meadow", "label": "הגן", "radius": 3 },
+    { "id": "pond", "kind": "place", "renderer": "garden.habitat", "label": "הבריכה של הצב", "sound": "s", "connectsTo": "meadow", "radius": 2.4, "config": { "animal": "turtle", "ground": "#7dd3c0", "accent": "#34d399" } },
+    { "id": "field", "kind": "place", "renderer": "garden.habitat", "label": "השדה של הכבשה", "sound": "sh", "connectsTo": "meadow", "radius": 2.4, "config": { "animal": "sheep", "ground": "#bae6fd", "accent": "#7dd3fc" } },
+    { "id": "nest", "kind": "place", "renderer": "garden.habitat", "label": "הקן של הציפור", "sound": "ts", "connectsTo": "meadow", "radius": 2.4, "config": { "animal": "bird", "ground": "#fde68a", "accent": "#fbbf24" } },
+    { "id": "rocks", "kind": "place", "renderer": "garden.habitat", "label": "הסלעים של הצ׳יטה", "sound": "ch", "connectsTo": "meadow", "radius": 2.4, "config": { "animal": "cheetah", "ground": "#fecdd3", "accent": "#fb7185" } }
+  ]
+}

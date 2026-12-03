@@ -19,9 +19,14 @@ export default defineConfig({
         ...devices['Pixel 5'],
         // Fake media so getUserMedia resolves without hardware.
         launchOptions: {
+          // Sandboxed CI images ship one pinned Chromium; let them point at it.
+          executablePath: process.env.PW_CHROMIUM_PATH || undefined,
           args: [
             '--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream',
+            // Software WebGL so the 3D child worlds render headless.
+            '--use-angle=swiftshader',
+            '--enable-unsafe-swiftshader',
           ],
         },
       },

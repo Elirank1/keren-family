@@ -6,6 +6,7 @@ test.describe('SLP-AI critical flows', () => {
     await freshHome(page);
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
     await expect(page.getByTestId('briefing-start')).toBeVisible();
     await page.getByTestId('briefing-start').click();
 
@@ -35,6 +36,7 @@ test.describe('SLP-AI critical flows', () => {
     await freshHome(page);
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
+    await page.getByTestId('world-start').click();
     await page.getByTestId('niv-greeting-start').click();
 
     // Focused listening (passive) precedes producing.
@@ -162,6 +164,7 @@ test.describe('SLP-AI critical flows', () => {
 
     // Drive a non-/s/ sound end to end to prove activation is real.
     await page.getByTestId('lavi-sound-sh').click();
+    await page.getByTestId('world-start').click();
     await expect(page.getByTestId('briefing-start')).toBeVisible();
     await page.getByTestId('briefing-start').click();
     await recordAndSave(page);
@@ -262,6 +265,7 @@ test.describe('SLP-AI critical flows', () => {
     // Record one attempt inside a Lavi mission (do NOT finish the mission).
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
     await page.getByTestId('briefing-start').click();
     await recordAndSave(page); // warmup isolated sound
     await expect(page.getByTestId('rating-legend')).toBeVisible(); // plain-language ratings shown
@@ -285,6 +289,7 @@ test.describe('SLP-AI critical flows', () => {
     await freshHome(page);
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
+    await page.getByTestId('world-start').click();
     await page.getByTestId('niv-greeting-start').click();
     await page.getByTestId('focused-listening-continue').click();
     await page.locator('[data-testid^="niv-choice-"][data-correct="true"]').click();
@@ -334,6 +339,7 @@ test.describe('SLP-AI critical flows', () => {
     await freshHome(page);
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
+    await page.getByTestId('world-start').click();
     await page.getByTestId('niv-greeting-start').click();
 
     // Passive listening step: the listen button and at least one word are shown.
@@ -351,6 +357,7 @@ test.describe('SLP-AI critical flows', () => {
     await freshHome(page);
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
     await page.getByTestId('briefing-start').click();
 
     await recordAndSave(page); // warm-up attempt
@@ -412,5 +419,24 @@ test.describe('SLP-AI critical flows', () => {
         return Boolean(it?.enabled && it?.clinicianApproved);
       })
       .toBe(true);
+  });
+});
+
+test.describe('3D child worlds', () => {
+  test('19. Lavi and Niv open into their 3D worlds and a place can be chosen', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await expect(page.getByTestId('world-lavi')).toBeVisible();
+    await expect(page.getByTestId('world-lavi').locator('canvas')).toBeVisible();
+    await expect(page.getByTestId('world-start')).toHaveCount(0); // nothing chosen yet
+    await page.getByTestId('lavi-sound-ts').click();
+    await expect(page.getByTestId('lavi-sound-ts')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('world-start')).toBeVisible();
+
+    await page.getByTestId('back-home').click();
+    await page.getByTestId('select-niv').click();
+    await expect(page.getByTestId('world-niv').locator('canvas')).toBeVisible();
+    // Switching child never carries the previous child's selection over.
+    await expect(page.getByTestId('world-start')).toHaveCount(0);
   });
 });

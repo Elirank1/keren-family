@@ -2,8 +2,7 @@ import { createHashRouter } from 'react-router-dom';
 import { RootLayout, rootLoader } from './RootLayout';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import ProfileSelection from '@/features/profile-selection/ProfileSelection';
-import LaviToday from '@/features/missions/LaviToday';
-import NivToday from '@/features/missions/NivToday';
+import ChildWorld from '@/world/ChildWorld';
 import SiblingsToday from '@/features/sibling-mode/SiblingsToday';
 import PracticeScreen from '@/features/missions/PracticeScreen';
 import CompleteScreen from '@/features/missions/CompleteScreen';
@@ -29,8 +28,8 @@ export const router = createHashRouter([
     errorElement: <ErrorScreen />,
     children: [
       { path: '/', element: <ProfileSelection /> },
-      { path: '/lavi/today', element: <LaviToday /> },
-      { path: '/niv/today', element: <NivToday /> },
+      { path: '/lavi/today', element: <ChildWorld childId="lavi" /> },
+      { path: '/niv/today', element: <ChildWorld childId="niv" /> },
       { path: '/siblings/today', element: <SiblingsToday /> },
       { path: '/practice/:childId/:missionId', element: <PracticeScreen /> },
       { path: '/complete/:childId/:sessionId', element: <CompleteScreen /> },
