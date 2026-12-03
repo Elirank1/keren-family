@@ -8,7 +8,7 @@ import { AvatarFace } from '../AvatarFace';
 import type { Viseme } from '../visemes';
 import { MouthCutaway, type AirKind, type Highlight } from './MouthCutaway';
 import type { PoseId } from './geometry';
-import { playHiss } from './hiss';
+import { playHiss, unlockAudio } from './hiss';
 import LESSONS from './lessons.json';
 
 export interface LessonStep {
@@ -62,39 +62,61 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
   };
 
   // Play the current step: move the mouth, then (if any) release + air + hiss.
-  const play = useCallback(() => {
-    clear();
-    const s = steps[i];
-    setPose(s.pose);
-    setAir('none');
-    const at = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
-    if (s.release) {
-      at(900, () => {
-        setPose(s.release!);
-        if (s.air) setAir(s.air);
-        if (s.hiss) playHiss(s.hiss, 1100, s.onset);
-      });
-    } else if (s.air) {
-      at(700, () => {
-        setAir(s.air!);
-        if (s.hiss) playHiss(s.hiss, 1500);
-      });
-    }
-    // Narration (Gemini voice line), when it has been generated.
-    if (!isMuted()) {
-      void lineUrl(`tip_${childId}_${sound}_${i + 1}`).then((url) => {
-        if (!url) return;
-        const a = new Audio(url);
-        audio.current = a;
-        void a.play().catch(() => {});
-      });
-    }
-  }, [childId, i, sound, steps]);
+  // On a replay the mouth first returns to where it came from (previous step's
+  // pose, or rest), so the movement is always visible again.
+  const play = useCallback(
+    (replay: boolean) => {
+      clear();
+      const s = steps[i];
+      const at = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+      const prev = i > 0 ? steps[i - 1].pose : 'rest';
+      const leadIn: PoseId = replay ? (prev !== s.pose ? prev : 'rest') : s.pose;
+      const t0 = leadIn === s.pose ? 0 : 750;
+      setAir('none');
+      setPose(leadIn);
+      if (t0) at(t0, () => setPose(s.pose));
+      if (s.release) {
+        at(t0 + 900, () => {
+          setPose(s.release!);
+          if (s.air) setAir(s.air);
+          if (s.hiss) playHiss(s.hiss, 1100, s.onset);
+        });
+      } else if (s.air) {
+        at(t0 + 700, () => {
+          setAir(s.air!);
+          if (s.hiss) playHiss(s.hiss, 1500);
+        });
+      }
+      // Narration (Gemini voice line), when it has been generated.
+      if (!isMuted()) {
+        void lineUrl(`tip_${childId}_${sound}_${i + 1}`).then((url) => {
+          if (!url) return;
+          const a = new Audio(url);
+          audio.current = a;
+          void a.play().catch(() => {});
+        });
+      }
+    },
+    [childId, i, sound, steps],
+  );
 
+  const lastStep = useRef(-1);
   useEffect(() => {
-    play();
+    const replay = lastStep.current === i;
+    lastStep.current = i;
+    play(replay);
     return clear;
-  }, [play, run]);
+  }, [play, i, run]);
+
+  // iOS only lets audio start inside a tap: unlock on every control press.
+  const go = (k: number) => {
+    unlockAudio();
+    setI(k);
+  };
+  const replayNow = () => {
+    unlockAudio();
+    setRun((r) => r + 1);
+  };
 
   useEffect(() => {
     if (last) {
@@ -166,7 +188,7 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
 
       <div className="mt-1 flex items-center" aria-label={`שלב ${i + 1} מתוך ${steps.length}`}>
         {steps.map((s, k) => (
-          <button key={k} onClick={() => setI(k)} aria-label={`שלב ${k + 1}`} className="flex items-center justify-center">
+          <button key={k} onClick={() => go(k)} aria-label={`שלב ${k + 1}`} className="flex items-center justify-center">
             <span
               className={`block h-2.5 rounded-full transition-all duration-300 ${k === i ? 'w-7' : 'w-2.5'} ${
                 s.avoid
@@ -186,7 +208,7 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
 
       <div className="mt-1 flex w-full max-w-md gap-3">
         <button
-          onClick={() => setRun((r) => r + 1)}
+          onClick={replayNow}
           data-testid="secret-replay"
           className={`flex-1 rounded-2xl py-3.5 text-lg font-black active:scale-[0.98] ${arena ? 'bg-white/10 ring-1 ring-white/20' : 'bg-white shadow'}`}
         >
@@ -204,7 +226,7 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
           </button>
         ) : (
           <button
-            onClick={() => setI(i + 1)}
+            onClick={() => go(i + 1)}
             data-testid="secret-next"
             className={`flex-[2] rounded-2xl py-3.5 text-lg font-black text-white shadow-lg active:scale-[0.98] ${
               arena ? 'bg-gradient-to-l from-indigo-500 to-cyan-500' : 'bg-emerald-500'
@@ -232,7 +254,10 @@ export function SecretButton({ childId, sound, variant }: { childId: ChildId; so
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          unlockAudio();
+          setOpen(true);
+        }}
         data-testid="secret-open"
         className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-black transition active:scale-95 ${cls}`}
       >

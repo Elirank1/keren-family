@@ -578,7 +578,15 @@ test.describe('Avatar coach + dose', () => {
     for (let i = 0; i < 2; i++) await page.getByTestId('secret-next').click();
     // Step 3: the tongue goes home (tip up, behind the teeth).
     await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 's');
+    // "Again" replays the movement: back to the previous pose, then home again.
+    await page.getByTestId('secret-replay').click();
+    await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 'teeth');
+    await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 's', { timeout: 3000 });
     await page.getByTestId('secret-next').click();
+    // Replaying an air step hides the air, then blows it again.
+    await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
+    await page.getByTestId('secret-replay').click();
+    await expect(page.getByTestId('mouth-air')).toBeHidden();
     await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
     while (await page.getByTestId('secret-next').isVisible().catch(() => false)) await page.getByTestId('secret-next').click();
     await page.getByTestId('secret-done').click();
