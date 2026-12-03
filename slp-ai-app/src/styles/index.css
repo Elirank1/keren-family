@@ -96,3 +96,6 @@ a[role='button'],
   from { transform: translateY(0) scale(0.9); opacity: 0.9; }
   to { transform: translateY(10px) scale(1.15); opacity: 0.15; }
 }
+@keyframes air-flow {
+  to { stroke-dashoffset: -30; }
+}

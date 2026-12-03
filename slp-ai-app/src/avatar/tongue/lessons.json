@@ -1,0 +1,54 @@
+{
+  "s": {
+    "lavi": [
+      { "pose": "smile", "viseme": "smile", "highlight": "lips", "title": "חיוך גדול 😁", "text": "מושכים את השפתיים לצדדים, כמו בצילום." },
+      { "pose": "teeth", "viseme": "smile", "highlight": "teeth", "title": "שיניים כמעט נוגעות", "text": "סוגרים את השיניים ומשאירים רווח קטנטן, דק כמו דף." },
+      { "pose": "s", "viseme": "smile", "highlight": "hill", "title": "הלשון הולכת הביתה 🏠", "text": "קצה הלשון עולה ומתחבא מאחורי השיניים העליונות, ממש מתחת לגבעה. לא נוגע, ולא יוצא החוצה." },
+      { "pose": "s", "viseme": "smile", "air": "thin", "hiss": "s", "title": "אוויר דק מהאמצע 💨", "text": "נושפים חוט אוויר דק וחזק, שעובר מעל הלשון ויוצא בין השיניים: סססס" },
+      { "pose": "oops", "viseme": "open", "avoid": true, "title": "ככה לא 🙃", "text": "אם הלשון בורחת החוצה בין השיניים, הס׳ נשמע מעורבב. מחזירים אותה הביתה!" },
+      { "pose": "s", "viseme": "smile", "air": "thin", "hiss": "s", "check": true, "title": "בדיקה ✋", "text": "שים יד מול הפה ותגיד סססס. מרגיש חוט אוויר קר ודק? מעולה!" }
+    ],
+    "niv": [
+      { "pose": "smile", "viseme": "smile", "highlight": "lips", "title": "הנחש מחייך 😁" },
+      { "pose": "teeth", "viseme": "smile", "highlight": "teeth", "title": "סוגרים את השיניים" },
+      { "pose": "s", "viseme": "smile", "highlight": "hill", "title": "הלשון הולכת לבית שלה 🏠" },
+      { "pose": "s", "viseme": "smile", "air": "thin", "hiss": "s", "title": "הנחש לוחש: סססס 🐍" }
+    ]
+  },
+  "sh": {
+    "lavi": [
+      { "pose": "round", "viseme": "round", "highlight": "lips", "title": "שפתיים של דג 🐟", "text": "מעגלים את השפתיים ודוחפים אותן קדימה, כמו נשיקה." },
+      { "pose": "sh", "viseme": "round", "highlight": "hill", "title": "הלשון זזה קצת אחורה", "text": "הלשון עולה, אבל עומדת קצת מאחורי הגבעה, ונהיית רחבה." },
+      { "pose": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "title": "רוח רחבה וחמה 🌬️", "text": "נושפים רוח רחבה ורכה: שששש" },
+      { "pose": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "check": true, "title": "בדיקה ✋", "text": "שים יד מול הפה: הרוח של ש׳ רחבה וחמה יותר מהרוח של ס׳." }
+    ],
+    "niv": [
+      { "pose": "round", "viseme": "round", "highlight": "lips", "title": "פה של דג 🐟" },
+      { "pose": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "title": "שששש... התינוק ישן 👶" }
+    ]
+  },
+  "ts": {
+    "lavi": [
+      { "pose": "teeth", "viseme": "smile", "highlight": "teeth", "title": "חיוך, שיניים כמעט נוגעות", "text": "בדיוק כמו בהתחלה של ס׳." },
+      { "pose": "ts_tap", "viseme": "tap", "highlight": "hill", "title": "הלשון נוגעת בגבעה 👆", "text": "קצה הלשון נצמד לגבעה, כמו כשאומרים ט׳." },
+      { "pose": "ts_tap", "release": "s", "viseme": "smile", "air": "thin", "hiss": "s", "onset": true, "title": "טיק... ססס! ⚡", "text": "הלשון קופצת מהגבעה, ומיד יוצא אוויר דק של ס׳. ביחד: צ!" },
+      { "pose": "ts_tap", "release": "s", "viseme": "smile", "air": "thin", "hiss": "s", "onset": true, "check": true, "title": "בדיקה ✋", "text": "תגיד צ צ צ. מרגיש את הקפיצה הקטנה של הלשון?" }
+    ],
+    "niv": [
+      { "pose": "ts_tap", "viseme": "tap", "highlight": "hill", "title": "הלשון על הגבעה 👆" },
+      { "pose": "ts_tap", "release": "s", "viseme": "smile", "air": "thin", "hiss": "s", "onset": true, "title": "קופצת! צ! צ! צ!" }
+    ]
+  },
+  "ch": {
+    "lavi": [
+      { "pose": "round", "viseme": "round", "highlight": "lips", "title": "שפתיים של דג 🐟", "text": "כמו בש׳: מעגלים את השפתיים קדימה." },
+      { "pose": "ch_tap", "viseme": "tap", "highlight": "hill", "title": "הלשון נוגעת, קצת יותר אחורה 👆", "text": "קצה הלשון נצמד ממש מאחורי הגבעה." },
+      { "pose": "ch_tap", "release": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "onset": true, "title": "טיק... שששש! 🚂", "text": "הלשון קופצת, ומיד יוצאת רוח רחבה של ש׳: צ׳" },
+      { "pose": "ch_tap", "release": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "onset": true, "check": true, "title": "בדיקה ✋", "text": "תגיד צ׳יפס! מרגיש קפיצה ואחריה רוח רחבה?" }
+    ],
+    "niv": [
+      { "pose": "round", "viseme": "round", "highlight": "lips", "title": "פה של דג 🐟" },
+      { "pose": "ch_tap", "release": "sh", "viseme": "round", "air": "wide", "hiss": "sh", "onset": true, "title": "הרכבת: צ׳ו-צ׳ו! 🚂" }
+    ]
+  }
+}

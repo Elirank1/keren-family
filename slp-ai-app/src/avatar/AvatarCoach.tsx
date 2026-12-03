@@ -6,6 +6,7 @@ import { AvatarFace, type AvatarMood } from './AvatarFace';
 import { SOUND_CUE } from './visemes';
 import { useLipSync } from './useLipSync';
 import LINES from '@/voice/lines.json';
+import { SecretButton } from './tongue/SoundSecret';
 
 export type LineId = keyof typeof LINES;
 
@@ -106,6 +107,7 @@ export const AvatarCoach = forwardRef<
           <AvatarFace character={character} viseme={lip.viseme} air={lip.air} mood={mood} size={compact ? 120 : 160} />
         </div>
       </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
       <button
         onClick={() => void model()}
         disabled={lip.speaking}
@@ -116,6 +118,8 @@ export const AvatarCoach = forwardRef<
       >
         👄 תראה ותשמע שוב
       </button>
+      {!compact && <SecretButton childId={childId} sound={sound} variant={arena ? 'arena' : 'garden'} />}
+      </div>
       {!compact && (
         <details className={`max-w-sm text-center text-sm ${arena ? 'text-slate-300' : 'text-slate-500'}`}>
           <summary className="cursor-pointer font-bold opacity-80">💡 איך עושים את הצליל?</summary>

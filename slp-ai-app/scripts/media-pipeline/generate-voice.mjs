@@ -68,6 +68,9 @@ const STYLE = {
     'You are a warm Israeli speech therapist. Read this Hebrew sentence slowly and clearly, ' +
     'in standard Israeli pronunciation, for a child to repeat:',
   line: 'You are a cheerful, warm coach for a young Israeli child. Say this in Hebrew, with energy and a smile:',
+  tip:
+    'You are a warm, playful Israeli speech therapist explaining to a child where the tongue goes. ' +
+    'Say this in Hebrew, slowly, clearly and kindly. Where a speech sound is written repeated (like סססס or שששש), produce that sound itself:',
 };
 
 const SOUND_PROMPTS = {
@@ -96,6 +99,17 @@ function buildJobs() {
   }
   for (const [id, l] of Object.entries(lines)) {
     jobs.push({ key: `line:${id}`, kind: 'line', text: l.text, prompt: `${STYLE.line} ${l.speak}` });
+  }
+  // "The secret of the sound" narration: one line per lesson step, per child.
+  const lessons = JSON.parse(readFileSync(join(ROOT, 'src/avatar/tongue/lessons.json'), 'utf8'));
+  const strip = (t) => t.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+  for (const [sound, byChild] of Object.entries(lessons)) {
+    for (const [child, steps] of Object.entries(byChild)) {
+      steps.forEach((st, i) => {
+        const say = [st.title, st.text].filter(Boolean).map(strip).join('. ');
+        jobs.push({ key: `line:tip_${child}_${sound}_${i + 1}`, kind: 'line', text: say, prompt: `${STYLE.tip} ${say}` });
+      });
+    }
   }
   return jobs;
 }

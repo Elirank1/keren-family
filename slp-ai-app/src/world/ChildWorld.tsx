@@ -15,6 +15,7 @@ import { WORLDS } from './index';
 import { loadWorldState, markWorldSeen } from './state';
 import { hasWebGL, prefersReducedMotion } from './webgl';
 import { MAX_LEVEL, type PlaceState } from './types';
+import { SecretButton } from '@/avatar/tongue/SoundSecret';
 
 // three.js + the scene live in their own chunk, fetched only when a child
 // opens their world (and precached by the service worker for offline use).
@@ -187,6 +188,9 @@ function ArenaCard({ place, onStart, busy }: { place: PlaceState; onStart: () =>
           </p>
         </div>
       </div>
+      <div className="mt-2 flex justify-center">
+        <SecretButton childId="lavi" sound={place.sound} variant="arena" />
+      </div>
       <button
         onClick={onStart}
         disabled={busy}
@@ -210,6 +214,7 @@ function GardenCard({ place, onStart, busy }: { place: PlaceState; onStart: () =
           {'★'.repeat(place.level)}
           <span className="text-slate-300">{'★'.repeat(MAX_LEVEL - place.level)}</span>
         </p>
+        <SecretButton childId="niv" sound={place.sound} variant="chip" />
       </div>
       <button
         onClick={onStart}

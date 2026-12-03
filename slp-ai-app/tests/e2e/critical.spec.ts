@@ -566,5 +566,35 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('briefing-start').click();
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
   });
+  test('23. "The secret of the sound": step through where the tongue lives, for both children', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('secret-open').click();
+    const secret = page.getByTestId('sound-secret');
+    await expect(secret).toBeVisible();
+    await expect(page.getByTestId('mouth-cutaway')).toBeVisible();
+    await expect(page.getByTestId('secret-title')).toContainText('חיוך');
+    for (let i = 0; i < 2; i++) await page.getByTestId('secret-next').click();
+    // Step 3: the tongue goes home (tip up, behind the teeth).
+    await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 's');
+    await page.getByTestId('secret-next').click();
+    await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
+    while (await page.getByTestId('secret-next').isVisible().catch(() => false)) await page.getByTestId('secret-next').click();
+    await page.getByTestId('secret-done').click();
+    await expect(secret).toBeHidden();
+    // The "new" badge is gone once the secret was seen to the end.
+    await expect(page.getByTestId('secret-open')).not.toContainText('חדש');
+
+    // Niv: short picture-and-voice version, no reading needed.
+    await page.goto('/#/');
+    await page.getByTestId('select-niv').click();
+    await page.getByTestId('niv-sound-sh').click();
+    await page.getByTestId('secret-open').click();
+    await expect(page.getByTestId('secret-text')).toHaveCount(0);
+    await page.getByTestId('secret-next').click();
+    await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
+    await page.getByTestId('secret-done').click();
+  });
 });
 
