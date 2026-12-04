@@ -895,6 +895,16 @@
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
       "hash": "5b5ab61d7f4dd9d3"
+    },
+    "word:s_kufsa": {
+      "key": "word:s_kufsa",
+      "file": "generated/voice/word-s_kufsa.mp3",
+      "text": "קופסה",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "fd45d134e3e3cf04"
     }
   }
 }
