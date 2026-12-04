@@ -648,5 +648,29 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('practice-home').click();
     await expect(page.getByTestId('select-lavi')).toBeVisible();
   });
+  test('25. Niv listening: pictures are tappable, and all its words are approved together after listening', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-niv').click();
+    await page.getByTestId('niv-sound-ts').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('niv-greeting-start').click();
+    const bar = page.getByTestId('inline-approval');
+    await expect(bar).toBeVisible();
+    const count = Number(await bar.getAttribute('data-count'));
+    expect(count).toBeGreaterThan(1);
+    await expect(page.getByTestId('inline-approval-approve')).toBeDisabled();
+    await page.getByTestId('inline-approval-play').click();
+    await expect(page.getByTestId('inline-approval-approve')).toBeEnabled({ timeout: 20000 });
+    await page.getByTestId('inline-approval-approve').click();
+    await expect(bar).toBeHidden();
+    const settings = await readStore<{ voiceApprovals?: Record<string, string> }>(page, 'settings');
+    const approved = Object.entries(settings[0].voiceApprovals ?? {}).filter(([k, v]) => k.startsWith('word:') && v === 'approved');
+    expect(approved).toHaveLength(count);
+    // Each picture is a button that says its word.
+    const tile = page.locator('[data-testid^="focused-listening-word-"]').first();
+    await expect(tile).toBeEnabled({ timeout: 20000 });
+    await tile.click();
+    await expect(tile).toHaveClass(/ring-amber-400/);
+  });
 });
 

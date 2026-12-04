@@ -37,6 +37,7 @@ import { useLipSync } from '@/avatar/useLipSync';
 import { resolveModelAudio, voiceKey } from '@/voice/voice';
 import { lineUrls, narrate, voiceIdle, type LineId } from '@/voice/narrator';
 import { InlineApproval } from '@/voice/InlineApproval';
+import { unlockAudio } from '@/lib/audio';
 import { isMuted, playClip } from '@/lib/media';
 
 interface MissionData {
@@ -776,6 +777,23 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids.join('|'), lip, mission.sound]);
 
+  // Tap a picture: the coach says just that word.
+  const sayOne = async (w: PracticeWord) => {
+    if (busy.current) return;
+    busy.current = true;
+    setCurrent(w.id);
+    try {
+      const src = await resolveModelAudio(mission.sound, 'word', w.id);
+      if (src.kind !== 'none' && !isMuted()) {
+        await lip.speak(src.url);
+        src.revoke();
+      } else await lip.demonstrate(1100);
+    } finally {
+      busy.current = false;
+      if (alive.current) setCurrent(null);
+    }
+  };
+
   // On entry: "Let's listen, and watch my mouth" (EN → HE), then the words.
   useEffect(() => {
     alive.current = true;
@@ -815,14 +833,22 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
       <InlineApproval
         keys={items.map((w) => voiceKey('word', mission.sound, w.id))}
         theme={garden ? 'garden' : 'arena'}
-        onDecided={() => {}}
+        onPlaying={(k) => setCurrent(k ? k.replace(/^word:/, '') : null)}
+        onComplete={() => void playSequence()}
       />
+      <p className={`text-sm font-bold ${garden ? 'text-slate-500' : 'text-slate-300'}`}>👆 לוחצים על תמונה ושומעים אותה</p>
       <div className="grid w-full grid-cols-2 gap-3">
         {items.map((w) => (
-          <div
+          <button
             key={w.id}
+            onClick={() => {
+              unlockAudio();
+              void sayOne(w);
+            }}
+            disabled={playing}
             data-testid={`focused-listening-word-${w.id}`}
-            className={`flex flex-col items-center gap-1 rounded-3xl bg-white p-3 text-slate-900 shadow-sm transition ${
+            aria-label={`שומעים: ${w.text}`}
+            className={`flex flex-col items-center gap-1 rounded-3xl bg-white p-3 text-slate-900 shadow-sm transition active:scale-95 ${
               current === w.id ? 'scale-105 ring-4 ring-amber-400' : ''
             }`}
           >
@@ -830,11 +856,14 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
               {wordEmoji(w)}
             </span>
             <span className="text-xl font-black">{w.text}</span>
-          </div>
+          </button>
         ))}
       </div>
       <button
-        onClick={() => void playSequence()}
+        onClick={() => {
+          unlockAudio();
+          void playSequence();
+        }}
         disabled={playing}
         data-testid="focused-listening-play"
         className="rounded-full bg-garden-accent px-10 py-4 text-2xl font-black text-white shadow-xl disabled:opacity-60"
