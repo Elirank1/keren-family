@@ -519,7 +519,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "ecb7177d0a3249e0"
+      "hash": "ecb7177d0a3249e0",
+      "fastFile": "generated/voice/line-your_turn-fast.mp3",
+      "fastOf": "ecb7177d0a3249e0@1.2"
     },
     "line:again": {
       "key": "line:again",
@@ -528,7 +530,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "af2b25cfdfec4571"
+      "hash": "af2b25cfdfec4571",
+      "fastFile": "generated/voice/line-again-fast.mp3",
+      "fastOf": "af2b25cfdfec4571@1.2"
     },
     "line:great": {
       "key": "line:great",
@@ -537,7 +541,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "f78c8b41b199bf03"
+      "hash": "f78c8b41b199bf03",
+      "fastFile": "generated/voice/line-great-fast.mp3",
+      "fastOf": "f78c8b41b199bf03@1.2"
     },
     "line:great_try": {
       "key": "line:great_try",
@@ -546,16 +552,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "51edf09cfeeb11ab"
-    },
-    "line:reps_done": {
-      "key": "line:reps_done",
-      "file": "generated/voice/line-reps_done.mp3",
-      "text": "אלוף! סיימנו את החזרות 🏆",
-      "kind": "line",
-      "voice": "Sulafat",
-      "model": "gemini-2.5-pro-preview-tts",
-      "hash": "60f5b83cbf9aeab1"
+      "hash": "51edf09cfeeb11ab",
+      "fastFile": "generated/voice/line-great_try-fast.mp3",
+      "fastOf": "51edf09cfeeb11ab@1.2"
     },
     "line:hello_lavi": {
       "key": "line:hello_lavi",
@@ -564,7 +563,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "9e8283a3cd75eee6"
+      "hash": "9e8283a3cd75eee6",
+      "fastFile": "generated/voice/line-hello_lavi-fast.mp3",
+      "fastOf": "9e8283a3cd75eee6@1.2"
     },
     "line:hello_niv": {
       "key": "line:hello_niv",
@@ -573,7 +574,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "752c0924f1c85b9d"
+      "hash": "752c0924f1c85b9d",
+      "fastFile": "generated/voice/line-hello_niv-fast.mp3",
+      "fastOf": "752c0924f1c85b9d@1.2"
     },
     "line:tip_lavi_s_1": {
       "key": "line:tip_lavi_s_1",
@@ -582,7 +585,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "1c307a8a139594e5"
+      "hash": "1c307a8a139594e5",
+      "fastFile": "generated/voice/line-tip_lavi_s_1-fast.mp3",
+      "fastOf": "1c307a8a139594e5@1.2"
     },
     "line:tip_lavi_s_2": {
       "key": "line:tip_lavi_s_2",
@@ -591,7 +596,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "c63749ab074ec6b6"
+      "hash": "c63749ab074ec6b6",
+      "fastFile": "generated/voice/line-tip_lavi_s_2-fast.mp3",
+      "fastOf": "c63749ab074ec6b6@1.2"
     },
     "line:tip_lavi_s_3": {
       "key": "line:tip_lavi_s_3",
@@ -600,7 +607,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "516ba01dcef401d7"
+      "hash": "516ba01dcef401d7",
+      "fastFile": "generated/voice/line-tip_lavi_s_3-fast.mp3",
+      "fastOf": "516ba01dcef401d7@1.2"
     },
     "line:tip_lavi_s_4": {
       "key": "line:tip_lavi_s_4",
@@ -609,7 +618,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "031ca4e4de4b4763"
+      "hash": "031ca4e4de4b4763",
+      "fastFile": "generated/voice/line-tip_lavi_s_4-fast.mp3",
+      "fastOf": "031ca4e4de4b4763@1.2"
     },
     "line:tip_lavi_s_5": {
       "key": "line:tip_lavi_s_5",
@@ -618,7 +629,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "a1777dcb5d1a2661"
+      "hash": "a1777dcb5d1a2661",
+      "fastFile": "generated/voice/line-tip_lavi_s_5-fast.mp3",
+      "fastOf": "a1777dcb5d1a2661@1.2"
     },
     "line:tip_lavi_s_6": {
       "key": "line:tip_lavi_s_6",
@@ -627,7 +640,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "36233c0363e44ffe"
+      "hash": "36233c0363e44ffe",
+      "fastFile": "generated/voice/line-tip_lavi_s_6-fast.mp3",
+      "fastOf": "36233c0363e44ffe@1.2"
     },
     "line:tip_niv_s_1": {
       "key": "line:tip_niv_s_1",
@@ -672,7 +687,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "7faf6dadd73cb2e3"
+      "hash": "7faf6dadd73cb2e3",
+      "fastFile": "generated/voice/line-tip_lavi_sh_1-fast.mp3",
+      "fastOf": "7faf6dadd73cb2e3@1.2"
     },
     "line:tip_lavi_sh_2": {
       "key": "line:tip_lavi_sh_2",
@@ -681,7 +698,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "e09726a7312fd790"
+      "hash": "e09726a7312fd790",
+      "fastFile": "generated/voice/line-tip_lavi_sh_2-fast.mp3",
+      "fastOf": "e09726a7312fd790@1.2"
     },
     "line:tip_lavi_sh_3": {
       "key": "line:tip_lavi_sh_3",
@@ -690,7 +709,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "bd421ec462f41284"
+      "hash": "bd421ec462f41284",
+      "fastFile": "generated/voice/line-tip_lavi_sh_3-fast.mp3",
+      "fastOf": "bd421ec462f41284@1.2"
     },
     "line:tip_lavi_sh_4": {
       "key": "line:tip_lavi_sh_4",
@@ -699,7 +720,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "477bbcb7cfe2b23f"
+      "hash": "477bbcb7cfe2b23f",
+      "fastFile": "generated/voice/line-tip_lavi_sh_4-fast.mp3",
+      "fastOf": "477bbcb7cfe2b23f@1.2"
     },
     "line:tip_niv_sh_1": {
       "key": "line:tip_niv_sh_1",
@@ -726,7 +749,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "bfe0b7745d9c5fb1"
+      "hash": "bfe0b7745d9c5fb1",
+      "fastFile": "generated/voice/line-tip_lavi_ts_1-fast.mp3",
+      "fastOf": "bfe0b7745d9c5fb1@1.2"
     },
     "line:tip_lavi_ts_2": {
       "key": "line:tip_lavi_ts_2",
@@ -735,7 +760,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "0212f09d9376245f"
+      "hash": "0212f09d9376245f",
+      "fastFile": "generated/voice/line-tip_lavi_ts_2-fast.mp3",
+      "fastOf": "0212f09d9376245f@1.2"
     },
     "line:tip_lavi_ts_3": {
       "key": "line:tip_lavi_ts_3",
@@ -744,7 +771,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "521ecd1d77c354bc"
+      "hash": "521ecd1d77c354bc",
+      "fastFile": "generated/voice/line-tip_lavi_ts_3-fast.mp3",
+      "fastOf": "521ecd1d77c354bc@1.2"
     },
     "line:tip_niv_ts_1": {
       "key": "line:tip_niv_ts_1",
@@ -771,7 +800,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "76167b61a3ddc837"
+      "hash": "76167b61a3ddc837",
+      "fastFile": "generated/voice/line-tip_lavi_ch_1-fast.mp3",
+      "fastOf": "76167b61a3ddc837@1.2"
     },
     "line:tip_lavi_ch_2": {
       "key": "line:tip_lavi_ch_2",
@@ -780,7 +811,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "3a67b98bb454c8f2"
+      "hash": "3a67b98bb454c8f2",
+      "fastFile": "generated/voice/line-tip_lavi_ch_2-fast.mp3",
+      "fastOf": "3a67b98bb454c8f2@1.2"
     },
     "line:tip_lavi_ch_3": {
       "key": "line:tip_lavi_ch_3",
@@ -789,7 +822,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "fd2d7dda253bd1fa"
+      "hash": "fd2d7dda253bd1fa",
+      "fastFile": "generated/voice/line-tip_lavi_ch_3-fast.mp3",
+      "fastOf": "fd2d7dda253bd1fa@1.2"
     },
     "line:tip_lavi_ch_4": {
       "key": "line:tip_lavi_ch_4",
@@ -798,7 +833,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "bf9bc36e255b0f74"
+      "hash": "bf9bc36e255b0f74",
+      "fastFile": "generated/voice/line-tip_lavi_ch_4-fast.mp3",
+      "fastOf": "bf9bc36e255b0f74@1.2"
     },
     "line:tip_niv_ch_1": {
       "key": "line:tip_niv_ch_1",
@@ -886,7 +923,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "5b5ab61d7f4dd9d3"
+      "hash": "5b5ab61d7f4dd9d3",
+      "fastFile": "generated/voice/line-tip_lavi_ts_4-fast.mp3",
+      "fastOf": "5b5ab61d7f4dd9d3@1.2"
     },
     "word:s_kufsa": {
       "key": "word:s_kufsa",
@@ -915,7 +954,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "9f532a96813a7233"
+      "hash": "9f532a96813a7233",
+      "fastFile": "generated/voice/line-your_turn-en-fast.mp3",
+      "fastOf": "9f532a96813a7233@1.2"
     },
     "line:again@en": {
       "key": "line:again@en",
@@ -924,7 +965,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "6545b378fdb4d073"
+      "hash": "6545b378fdb4d073",
+      "fastFile": "generated/voice/line-again-en-fast.mp3",
+      "fastOf": "6545b378fdb4d073@1.2"
     },
     "line:great@en": {
       "key": "line:great@en",
@@ -933,7 +976,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "8910bdf38df5d08d"
+      "hash": "8910bdf38df5d08d",
+      "fastFile": "generated/voice/line-great-en-fast.mp3",
+      "fastOf": "8910bdf38df5d08d@1.2"
     },
     "line:great_try@en": {
       "key": "line:great_try@en",
@@ -942,7 +987,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "ecd497e5c1295180"
+      "hash": "ecd497e5c1295180",
+      "fastFile": "generated/voice/line-great_try-en-fast.mp3",
+      "fastOf": "ecd497e5c1295180@1.2"
     },
     "line:reps_done@en": {
       "key": "line:reps_done@en",
@@ -951,7 +998,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "71e6cd7b1da34899"
+      "hash": "71e6cd7b1da34899",
+      "fastFile": "generated/voice/line-reps_done-en-fast.mp3",
+      "fastOf": "71e6cd7b1da34899@1.2"
     },
     "line:hello_lavi@en": {
       "key": "line:hello_lavi@en",
@@ -960,7 +1009,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "a5dfad7e9f725609"
+      "hash": "a5dfad7e9f725609",
+      "fastFile": "generated/voice/line-hello_lavi-en-fast.mp3",
+      "fastOf": "a5dfad7e9f725609@1.2"
     },
     "line:hello_niv@en": {
       "key": "line:hello_niv@en",
@@ -969,7 +1020,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "d8c6f5660868e10c"
+      "hash": "d8c6f5660868e10c",
+      "fastFile": "generated/voice/line-hello_niv-en-fast.mp3",
+      "fastOf": "d8c6f5660868e10c@1.2"
     },
     "line:mission_start": {
       "key": "line:mission_start",
@@ -978,7 +1031,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "e9d6ef16687562ea"
+      "hash": "e9d6ef16687562ea",
+      "fastFile": "generated/voice/line-mission_start-fast.mp3",
+      "fastOf": "e9d6ef16687562ea@1.2"
     },
     "line:mission_start@en": {
       "key": "line:mission_start@en",
@@ -987,7 +1042,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "af55f9b79120801d"
+      "hash": "af55f9b79120801d",
+      "fastFile": "generated/voice/line-mission_start-en-fast.mp3",
+      "fastOf": "af55f9b79120801d@1.2"
     },
     "line:power_charging": {
       "key": "line:power_charging",
@@ -996,7 +1053,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "555ff691df1307f8"
+      "hash": "555ff691df1307f8",
+      "fastFile": "generated/voice/line-power_charging-fast.mp3",
+      "fastOf": "555ff691df1307f8@1.2"
     },
     "line:power_charging@en": {
       "key": "line:power_charging@en",
@@ -1005,7 +1064,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "d464b92ef1c854e4"
+      "hash": "d464b92ef1c854e4",
+      "fastFile": "generated/voice/line-power_charging-en-fast.mp3",
+      "fastOf": "d464b92ef1c854e4@1.2"
     },
     "line:say_word": {
       "key": "line:say_word",
@@ -1014,7 +1075,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "a44b611bf6cb576f"
+      "hash": "a44b611bf6cb576f",
+      "fastFile": "generated/voice/line-say_word-fast.mp3",
+      "fastOf": "a44b611bf6cb576f@1.2"
     },
     "line:say_word@en": {
       "key": "line:say_word@en",
@@ -1023,7 +1086,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "c04b39c0e70c53da"
+      "hash": "c04b39c0e70c53da",
+      "fastFile": "generated/voice/line-say_word-en-fast.mp3",
+      "fastOf": "c04b39c0e70c53da@1.2"
     },
     "line:boss": {
       "key": "line:boss",
@@ -1032,7 +1097,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "95bc7ec3cf12f438"
+      "hash": "95bc7ec3cf12f438",
+      "fastFile": "generated/voice/line-boss-fast.mp3",
+      "fastOf": "95bc7ec3cf12f438@1.2"
     },
     "line:boss@en": {
       "key": "line:boss@en",
@@ -1041,7 +1108,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "40bc48f5c4e947a1"
+      "hash": "40bc48f5c4e947a1",
+      "fastFile": "generated/voice/line-boss-en-fast.mp3",
+      "fastOf": "40bc48f5c4e947a1@1.2"
     },
     "line:mission_complete": {
       "key": "line:mission_complete",
@@ -1050,7 +1119,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "5c65ee86a08f934c"
+      "hash": "5c65ee86a08f934c",
+      "fastFile": "generated/voice/line-mission_complete-fast.mp3",
+      "fastOf": "5c65ee86a08f934c@1.2"
     },
     "line:mission_complete@en": {
       "key": "line:mission_complete@en",
@@ -1059,7 +1130,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "a7eb0a783b308a2b"
+      "hash": "a7eb0a783b308a2b",
+      "fastFile": "generated/voice/line-mission_complete-en-fast.mp3",
+      "fastOf": "a7eb0a783b308a2b@1.2"
     },
     "line:find_animal": {
       "key": "line:find_animal",
@@ -1068,7 +1141,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "5a9bb435010da237"
+      "hash": "5a9bb435010da237",
+      "fastFile": "generated/voice/line-find_animal-fast.mp3",
+      "fastOf": "5a9bb435010da237@1.2"
     },
     "line:find_animal@en": {
       "key": "line:find_animal@en",
@@ -1077,7 +1152,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "df2b029d8cc41f32"
+      "hash": "df2b029d8cc41f32",
+      "fastFile": "generated/voice/line-find_animal-en-fast.mp3",
+      "fastOf": "df2b029d8cc41f32@1.2"
     },
     "line:listen_mouth": {
       "key": "line:listen_mouth",
@@ -1086,7 +1163,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "f474495e3bd25397"
+      "hash": "f474495e3bd25397",
+      "fastFile": "generated/voice/line-listen_mouth-fast.mp3",
+      "fastOf": "f474495e3bd25397@1.2"
     },
     "line:listen_mouth@en": {
       "key": "line:listen_mouth@en",
@@ -1095,7 +1174,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "d6136048da825564"
+      "hash": "d6136048da825564",
+      "fastFile": "generated/voice/line-listen_mouth-en-fast.mp3",
+      "fastOf": "d6136048da825564@1.2"
     },
     "line:which_one@en": {
       "key": "line:which_one@en",
@@ -1104,7 +1185,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "0f8b82a964e216e8"
+      "hash": "0f8b82a964e216e8",
+      "fastFile": "generated/voice/line-which_one-en-fast.mp3",
+      "fastOf": "0f8b82a964e216e8@1.2"
     },
     "line:say_together": {
       "key": "line:say_together",
@@ -1113,7 +1196,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "88a82a0eafbfd6a7"
+      "hash": "88a82a0eafbfd6a7",
+      "fastFile": "generated/voice/line-say_together-fast.mp3",
+      "fastOf": "88a82a0eafbfd6a7@1.2"
     },
     "line:say_together@en": {
       "key": "line:say_together@en",
@@ -1122,7 +1207,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "fa03c632cebc7213"
+      "hash": "fa03c632cebc7213",
+      "fastFile": "generated/voice/line-say_together-en-fast.mp3",
+      "fastOf": "fa03c632cebc7213@1.2"
     },
     "line:count": {
       "key": "line:count",
@@ -1131,7 +1218,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "3ffdbfd94fddbbaf"
+      "hash": "3ffdbfd94fddbbaf",
+      "fastFile": "generated/voice/line-count-fast.mp3",
+      "fastOf": "3ffdbfd94fddbbaf@1.2"
     },
     "line:count@en": {
       "key": "line:count@en",
@@ -1140,7 +1229,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "f39cb5c95e02d965"
+      "hash": "f39cb5c95e02d965",
+      "fastFile": "generated/voice/line-count-en-fast.mp3",
+      "fastOf": "f39cb5c95e02d965@1.2"
     },
     "line:star": {
       "key": "line:star",
@@ -1149,7 +1240,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "fb7d8e70977909d0"
+      "hash": "fb7d8e70977909d0",
+      "fastFile": "generated/voice/line-star-fast.mp3",
+      "fastOf": "fb7d8e70977909d0@1.2"
     },
     "line:star@en": {
       "key": "line:star@en",
@@ -1158,7 +1251,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "981af9c39cfb9dac"
+      "hash": "981af9c39cfb9dac",
+      "fastFile": "generated/voice/line-star-en-fast.mp3",
+      "fastOf": "981af9c39cfb9dac@1.2"
     },
     "line:which_one": {
       "key": "line:which_one",
@@ -1167,7 +1262,9 @@
       "kind": "line",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "89b52faa15df8eec"
+      "hash": "89b52faa15df8eec",
+      "fastFile": "generated/voice/line-which_one-fast.mp3",
+      "fastOf": "89b52faa15df8eec@1.2"
     }
   },
   "blocked": {
