@@ -11,7 +11,9 @@ import {
   setVoiceApproval,
   type VoiceApproval as Decision,
   type VoiceClip,
+  voiceRequiresApproval,
 } from '@/voice/voice';
+import { repo } from '@/db/repo';
 import type { TargetSound } from '@/lib/types';
 
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
@@ -22,11 +24,12 @@ export default function VoiceApproval() {
   const navigate = useNavigate();
   const [sound, setSound] = useState<TargetSound>('s');
   const [played, setPlayed] = useState<Set<string>>(new Set());
+  const [strict, setStrict] = useState<boolean | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data, reload } = useAsync(async () => {
-    const [clips, approvals] = await Promise.all([listVoiceClips(), getVoiceApprovals()]);
-    return { clips, approvals };
+    const [clips, approvals, strict] = await Promise.all([listVoiceClips(), getVoiceApprovals(), voiceRequiresApproval()]);
+    return { clips, approvals, strict };
   }, []);
 
   // Spinner only on first load: a reload after a save must not unmount the screen.
@@ -56,9 +59,25 @@ export default function VoiceApproval() {
       </button>
       <h1 className="text-2xl font-black">🗣️ אישור קול האווטר</h1>
       <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">
-        קול סינתטי יכול לבטא צליל לא מדויק. האווטר ישתמש בקליפ כדוגמה רק אחרי שהקשבתם ואישרתם.
-        הקלטה שלכם או של הקלינאית תמיד קודמת לקול הסינתטי. כדאי לאשר יחד עם הקלינאית.
+        {(strict ?? data.strict)
+          ? 'מצב זהיר: האווטר משתמש בקליפ כדוגמה רק אחרי שהקשבתם ואישרתם.'
+          : 'הקולות מושמעים כברירת מחדל. קליפ שתסמנו "לא מדויק" (כאן או במסך התרגול) לא ישמש יותר כדוגמה.'}{' '}
+        קליפים שנכשלו בבדיקת התדרים לא נכללים בכלל. הקלטה שלכם או של הקלינאית תמיד קודמת לקול הסינתטי.
       </p>
+      <label className="flex items-center gap-3 rounded-2xl bg-white p-4 text-sm font-bold shadow-sm">
+        <input
+          type="checkbox"
+          checked={strict ?? data.strict}
+          onChange={(e) => {
+            const v = e.target.checked;
+            setStrict(v); // optimistic: the box reacts at once
+            void repo.updateSettings({ voiceRequireApproval: v }).then(reload);
+          }}
+          data-testid="voice-strict"
+          className="h-5 w-5"
+        />
+        מצב זהיר: להשמיע קול סינתטי רק אחרי אישור שלי
+      </label>
 
       {data.clips.length === 0 ? (
         <section className="rounded-3xl bg-white p-6 text-center shadow-sm" data-testid="voice-empty">

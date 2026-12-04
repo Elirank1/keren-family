@@ -6,7 +6,7 @@
 // hear the English phrase and immediately get its meaning in Hebrew.
 import { playUrl, type Playing } from '@/lib/audio';
 import { assetUrl, isMuted, loadMediaManifest } from '@/lib/media';
-import { clipUrl, getVoiceClip } from './voice';
+import { getVoiceClip, lineClipUrl } from './voice';
 import LINES from './lines.json';
 
 export type LineId = keyof typeof LINES;
@@ -28,7 +28,7 @@ export async function lineUrls(id: LineId): Promise<string[]> {
   const urls: string[] = [];
   if (l.en) {
     const en = await getVoiceClip(`line:${id}@en`);
-    if (en) urls.push(clipUrl(en));
+    if (en) urls.push(lineClipUrl(en));
     else if (l.legacy) {
       await loadMediaManifest();
       const u = assetUrl(l.legacy);
@@ -36,7 +36,7 @@ export async function lineUrls(id: LineId): Promise<string[]> {
     }
   }
   const he = await getVoiceClip(`line:${id}`);
-  if (he) urls.push(clipUrl(he));
+  if (he) urls.push(lineClipUrl(he));
   return urls;
 }
 

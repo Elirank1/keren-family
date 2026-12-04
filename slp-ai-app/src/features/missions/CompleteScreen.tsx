@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { paceForChild, setVoicePace } from '@/voice/voice';
 import { useNavigate, useParams } from 'react-router-dom';
 import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
@@ -19,6 +20,7 @@ const SOUND_COLOR: Record<string, string> = {
 
 export default function CompleteScreen() {
   const { childId, sessionId } = useParams<{ childId: ChildId; sessionId: string }>();
+  useEffect(() => setVoicePace(paceForChild(childId)), [childId]);
   const navigate = useNavigate();
 
   const { data, loading } = useAsync(async () => {

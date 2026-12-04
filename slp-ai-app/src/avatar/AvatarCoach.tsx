@@ -190,12 +190,15 @@ export const AvatarCoach = forwardRef<
         }
       />
 
-      {source?.kind === 'none' && (
+      {source && source.kind !== 'human' && (
         <InlineApproval
           keys={[voiceKey(promptType, sound, wordId, sentenceId)]}
           theme={arena ? 'arena' : 'garden'}
           onDecided={(_, d) => {
-            if (d !== 'approved') return;
+            if (d !== 'approved') {
+              setSrcRound((r) => r + 1); // rejected: stop using it
+              return;
+            }
             // Use the newly approved clip right away.
             entryDone.current = true;
             modelOnResolve.current = true;

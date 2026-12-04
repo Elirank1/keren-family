@@ -1,4 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { paceForChild, setVoicePace } from '@/voice/voice';
 import { useNavigate } from 'react-router-dom';
 import { useAsync } from '@/lib/useAsync';
 import { buildAndSaveMission } from '@/lib/mission-service';
@@ -29,6 +30,7 @@ const SELECT_SFX: Record<TargetSound, string> = {
 };
 
 export default function ChildWorld({ childId }: { childId: ChildId }) {
+  useEffect(() => setVoicePace(paceForChild(childId)), [childId]);
   // No WebGL (old device, blocked GPU): the classic screen, same missions.
   if (!hasWebGL()) return childId === 'lavi' ? <LaviToday /> : <NivToday />;
   return (

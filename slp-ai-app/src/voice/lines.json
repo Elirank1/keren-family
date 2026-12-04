@@ -3,7 +3,7 @@
   "again": { "text": "עוד פעם! 🔁", "speak": "עוֹד פַּעַם!", "en": "One more time!" },
   "great": { "text": "כל הכבוד! ⭐", "speak": "כׇּל הַכָּבוֹד!", "en": "Great job!" },
   "great_try": { "text": "יופי של ניסיון! 💪", "speak": "יוֹפִי שֶׁל נִסָּיוֹן!", "en": "Nice try!" },
-  "reps_done": { "text": "אלוף! סיימנו את החזרות 🏆", "speak": "אַלּוּף! סִיַּמְנוּ אֶת הַחֲזָרוֹת.", "en": "Champion! We finished!" },
+  "reps_done": { "text": "אלוף! סיימנו! 🏆", "speak": "אַלּוּף! סִיַּמְנוּ!", "en": "Champion! We finished!" },
   "hello_lavi": { "text": "שלום לביא! מוכן לאימון כוח?", "speak": "שָׁלוֹם לָבִיא! מוּכָן לְאִימּוּן כֹּחַ?", "en": "Hi Lavi! Ready for power training?" },
   "hello_niv": { "text": "שלום ניב! בוא נשחק בגינה 🌼", "speak": "שָׁלוֹם נִיב! בּוֹא נְשַׂחֵק בַּגִּנָּה.", "en": "Hi Niv! Let's play in the garden!" },
   "mission_start": { "text": "המשימה מתחילה! יאללה! 🚀", "speak": "הַמְּשִׂימָה מַתְחִילָה! יַאללָה!", "en": "Mission start! Let's go!", "legacy": "lavi_mission_start" },

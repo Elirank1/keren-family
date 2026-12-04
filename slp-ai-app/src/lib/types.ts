@@ -356,6 +356,9 @@ export interface AppSettings {
   weeklyFocus?: Partial<Record<ChildId, WeeklyFocus>>;
   // Parent's per-clip decision on generated avatar voice clips (key -> decision).
   voiceApprovals?: Record<string, 'approved' | 'rejected'>;
+  // Off (default): generated voice clips play unless the parent rejected them.
+  // On: a clip plays only after the parent listened and approved it.
+  voiceRequireApproval?: boolean;
   // Auto-delete practice recordings older than this many days (undefined = keep).
   recordingRetentionDays?: number;
   // Parent ear-calibration exemplars recorded by the clinician.

@@ -163,6 +163,8 @@ function wav(pcm, rate) {
   return Buffer.concat([h, pcm]);
 }
 
+import { makeFast } from './make-fast.mjs';
+
 const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
 
 function writeClip(base, pcm, rate) {
@@ -233,6 +235,7 @@ export async function generateVoice(args = parse()) {
     }
   }
   console.log(`✓ voice: ${made} generated, ${cached} cached, ${failed} failed → ${VOICE_DIR}`);
+  if (!args.dryRun && made) makeFast();
   if (!args.dryRun && made) console.log('Next: the parent listens and approves each clip in the app (אזור הורים → אישור קול האווטר).');
   return { made, cached, failed };
 }

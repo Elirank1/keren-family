@@ -530,50 +530,45 @@ test.describe('Avatar coach + dose', () => {
     expect(s2[0].recordingRetentionDays).toBe(30);
   });
 
-  test('22. A generated voice clip is used by the avatar only after the parent listened and approved', async ({ page }) => {
-    await page.route('**/generated/voice/manifest.json', (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          schemaVersion: 1,
-          clips: {
-            'sound:s': {
-              key: 'sound:s', file: 'generated/audio/lavi_mission_start.mp3', text: 'סססס', kind: 'sound',
-              sound: 's', voice: 'test', model: 'test', hash: 'h1',
-            },
-          },
-        }),
-      }),
-    );
+  test('22. Generated voice: plays by default, the parent can reject it inline; strict mode waits for approval', async ({ page }) => {
     await freshHome(page);
-    // Before approval the avatar does not use the generated clip.
-    await page.getByTestId('select-lavi').click();
-    await page.getByTestId('lavi-sound-s').click();
-    await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
+    const startLavi = async () => {
+      await page.goto('/#/');
+      await page.getByTestId('select-lavi').click();
+      await page.getByTestId('lavi-sound-s').click();
+      await page.getByTestId('world-start').click();
+      await page.getByTestId('briefing-start').click();
+    };
+    // Default: the generated clip is the model right away.
+    await startLavi();
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
+    // The parent marks it as not accurate, right in the practice screen.
+    await page.getByTestId('voice-report-open').click();
+    await page.getByTestId('voice-report-reject-sound:s').click();
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'none');
-
-    await page.goto('/#/');
-    await openParentArea(page);
-    await page.getByTestId('nav-voice').click();
-    const row = page.getByTestId('voice-clip-sound:s');
-    await expect(row.getByTestId('voice-approve')).toBeDisabled();
-    await row.getByTestId('voice-play').click();
-    await row.getByTestId('voice-approve').click();
-    await expect(row).toHaveAttribute('data-decision', 'approved');
     const settings = await readStore<{ voiceApprovals?: Record<string, string> }>(page, 'settings');
-    // Approval is bound to the clip's content hash (the service worker may serve
-    // the real manifest instead of the mock, so match the shape, not the hash).
     const keys = Object.keys(settings[0].voiceApprovals ?? {});
     expect(keys).toHaveLength(1);
     expect(keys[0]).toMatch(/^sound:s#.+/);
-    expect(settings[0].voiceApprovals?.[keys[0]]).toBe('approved');
+    expect(settings[0].voiceApprovals?.[keys[0]]).toBe('rejected');
 
+    // Strict mode (parent area): an undecided clip waits for listen + approve.
+    await page.goto('/#/');
+    await openParentArea(page);
+    await page.getByTestId('nav-voice').click();
+    await page.getByTestId('voice-strict').check();
+    await page.getByRole('tab').nth(1).click(); // ש: nothing decided yet
+    const row = page.getByTestId('voice-clip-sound:sh');
+    await expect(row.getByTestId('voice-approve')).toBeDisabled();
     await page.goto('/#/');
     await page.getByTestId('select-lavi').click();
-    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('lavi-sound-sh').click();
     await page.getByTestId('world-start').click();
     await page.getByTestId('briefing-start').click();
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'none');
+    await expect(page.getByTestId('inline-approval-approve')).toBeDisabled();
+    await page.getByTestId('inline-approval-play').click();
+    await page.getByTestId('inline-approval-approve').click();
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
   });
   test('23. "The secret of the sound": step through where the tongue lives, for both children', async ({ page }) => {
@@ -614,7 +609,7 @@ test.describe('Avatar coach + dose', () => {
     await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
     await page.getByTestId('secret-done').click();
   });
-  test('24. Practice: back/home, the built-in mouth teacher, bilingual bubble and inline voice approval', async ({ page }) => {
+  test('24. Practice: back/home, the built-in mouth teacher, bilingual bubble, voice on by default', async ({ page }) => {
     await freshHome(page);
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
@@ -628,14 +623,9 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('lesson-chip-3').click();
     await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 's', { timeout: 3000 });
     await expect(page.getByTestId('lesson-text')).toBeVisible();
-    // Inline approval: listen first, then approve; the coach then uses the clip.
-    const bar = page.getByTestId('inline-approval');
-    await expect(bar).toBeVisible();
-    await expect(page.getByTestId('inline-approval-approve')).toBeDisabled();
-    await page.getByTestId('inline-approval-play').click();
-    await page.getByTestId('inline-approval-approve').click();
+    // Voices play by default; the parent can report one that sounds wrong.
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
-    await expect(bar).toBeHidden();
+    await expect(page.getByTestId('voice-report-open')).toBeVisible();
     // Back goes to the previous step; at the first step it returns to the world. Home goes home.
     await page.getByTestId('skip-step').click();
     await page.getByTestId('practice-back').click();
@@ -648,8 +638,12 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('practice-home').click();
     await expect(page.getByTestId('select-lavi')).toBeVisible();
   });
-  test('25. Niv listening: pictures are tappable, and all its words are approved together after listening', async ({ page }) => {
+  test('25. Niv listening: pictures are tappable; in strict mode all words are approved together after listening', async ({ page }) => {
     await freshHome(page);
+    await openParentArea(page);
+    await page.getByTestId('nav-voice').click();
+    await page.getByTestId('voice-strict').check();
+    await page.goto('/#/');
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-ts').click();
     await page.getByTestId('world-start').click();

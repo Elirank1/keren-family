@@ -1,4 +1,5 @@
 import type React from 'react';
+import { paceForChild, setVoicePace } from '@/voice/voice';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { repo } from '@/db/repo';
@@ -35,7 +36,7 @@ import type { AvatarMood } from '@/avatar/AvatarFace';
 import { TeacherPanel } from '@/avatar/TeacherPanel';
 import { useLipSync } from '@/avatar/useLipSync';
 import { resolveModelAudio, voiceKey } from '@/voice/voice';
-import { lineUrls, narrate, voiceIdle, type LineId } from '@/voice/narrator';
+import { lineUrls, narrate, playVoice, voiceIdle, type LineId } from '@/voice/narrator';
 import { InlineApproval } from '@/voice/InlineApproval';
 import { unlockAudio } from '@/lib/audio';
 import { isMuted, playClip } from '@/lib/media';
@@ -49,6 +50,7 @@ interface MissionData {
 
 export default function PracticeScreen() {
   const { childId, missionId } = useParams<{ childId: ChildId; missionId: string }>();
+  useEffect(() => setVoicePace(paceForChild(childId)), [childId]);
   const navigate = useNavigate();
 
   const { data, loading } = useAsync(async (): Promise<MissionData | null> => {
@@ -945,8 +947,21 @@ function ContrastStep({ step, contrasts, mission, theme, onAdvance }: StepViewPr
 
 function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
   const target = step.wordId ? words[step.wordId] : undefined;
+  // "Where is it?" (EN → HE), then the word itself.
   useEffect(() => {
-    void voiceIdle().then(() => narrate('which_one'));
+    let alive = true;
+    void (async () => {
+      await voiceIdle();
+      if (!alive) return;
+      await narrate('which_one');
+      if (!alive || !target || isMuted()) return;
+      const src = await resolveModelAudio(mission.sound, 'word', target.id);
+      if (alive && src.kind !== 'none') await playVoice(src.url);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [chosen, setChosen] = useState<string | null>(null);
   const choices = (step.choiceWordIds ?? [])
