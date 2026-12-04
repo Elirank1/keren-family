@@ -460,7 +460,17 @@ test.describe('Avatar coach + dose', () => {
     await expect(page.getByTestId('avatar-face')).toHaveAttribute('data-viseme', /.+/);
     await expect(page.getByTestId('avatar-cue')).toContainText('שיניים');
 
-    await recordAndSave(page);
+    await page.getByTestId('record-start').click();
+    // The live hiss meter shows while recording.
+    await expect(page.getByTestId('hiss-meter')).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.getByTestId('record-stop').click();
+    await page.getByTestId('record-save').click();
+    // The app checks the recording itself and stores its verdict with it.
+    await expect(page.getByTestId('system-check')).toHaveAttribute('data-verdict', /.+/);
+    await expect
+      .poll(async () => (await readStore<{ acoustic?: { verdict: string } }>(page, 'attempts'))[0]?.acoustic?.verdict)
+      .toBeTruthy();
     await page.getByTestId('rating-independent').click();
     // Quick reps: tap until done; each tap is a production, not a recording.
     const quick = page.getByTestId('quick-reps');

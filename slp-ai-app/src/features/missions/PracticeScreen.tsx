@@ -6,6 +6,7 @@ import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
 import { uid, nowIso } from '@/lib/ids';
 import type {
+  AcousticCheck,
   AttemptRating,
   ChildId,
   ContrastItem,
@@ -38,6 +39,9 @@ import { useLipSync } from '@/avatar/useLipSync';
 import { resolveModelAudio, voiceKey } from '@/voice/voice';
 import { lineUrls, narrate, playVoice, voiceIdle, type LineId } from '@/voice/narrator';
 import { InlineApproval } from '@/voice/InlineApproval';
+import { SystemCheck } from '@/components/SystemCheck';
+import { checkAttempt } from '@/lib/checkAttempt';
+import type { SoundPosition } from '@/lib/sibilant';
 import { unlockAudio } from '@/lib/audio';
 import { isMuted, playClip } from '@/lib/media';
 
@@ -401,8 +405,10 @@ function RecordRateBlock({
   ratingTheme,
   ratingOptions,
   intro,
+  positions,
 }: {
   intro?: LineId;
+  positions?: SoundPosition[];
   childId: ChildId;
   promptType: PromptType;
   refs: { wordId?: string; sentenceId?: string };
@@ -419,6 +425,8 @@ function RecordRateBlock({
   const [rating, setRating] = useState<AttemptRating | undefined>(undefined);
   const [extra, setExtra] = useState<AttemptRating[]>([]);
   const [mood, setMood] = useState<AvatarMood>('idle');
+  const [check, setCheck] = useState<AcousticCheck | 'pending' | null>(null);
+  const [take, setTake] = useState(0); // a fresh recorder for "try again"
   const coach = useRef<AvatarCoachHandle>(null);
   const cheerTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(cheerTimer.current), []);
@@ -435,6 +443,10 @@ function RecordRateBlock({
   const handleSave = async (result: RecordingResult) => {
     const saved = await onRecord(result, promptType, refs);
     setAttempt(saved);
+    setCheck('pending');
+    const c = await checkAttempt(saved.id, result.blob, childId, sound, positions);
+    setCheck(c);
+    if (c?.verdict === 'good') cheer();
   };
 
   const handleRating = async (r: AttemptRating) => {
@@ -480,7 +492,7 @@ function RecordRateBlock({
       )}
       {!attempt ? (
         <>
-          <AudioRecorder promptType={promptType} onSave={handleSave} theme={ratingTheme} />
+          <AudioRecorder key={take} promptType={promptType} onSave={handleSave} theme={ratingTheme} meterSound={sound} />
           <button
             onClick={onAdvance}
             data-testid="skip-step"
@@ -491,6 +503,19 @@ function RecordRateBlock({
         </>
       ) : (
         <div className="flex w-full flex-col items-center gap-3">
+          {!rating && (
+            <SystemCheck
+              check={check}
+              childId={childId}
+              sound={sound}
+              promptType={promptType}
+              onRetry={() => {
+                setAttempt(null);
+                setCheck(null);
+                setTake((t) => t + 1);
+              }}
+            />
+          )}
           {/* Self-monitoring: school-age children listen back to themselves next
               to the model before judging — a core articulation-carryover skill. */}
           {ratingTheme === 'arena' && !rating && (
@@ -689,6 +714,7 @@ function WordStep({ step, childId, words, mission, onRecord, onAdvance }: StepVi
         targetText={word.textWithNikud ?? word.text}
         promptType="word"
         intro="say_word"
+        positions={word.positions as SoundPosition[]}
         refs={{ wordId: word.id }}
         sound={mission.sound}
         onRecord={onRecord}
@@ -1035,6 +1061,7 @@ function SayThreeStep({ step, childId, words, mission, onRecord, onAdvance }: St
         childId={childId}
         reps={step.reps ?? 3}
         intro="say_together"
+        positions={word.positions as SoundPosition[]}
         targetText={word.textWithNikud ?? word.text}
         promptType="word"
         refs={{ wordId: word.id }}

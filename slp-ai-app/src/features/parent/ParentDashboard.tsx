@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
+import { EarAgreement } from '@/components/EarAgreement';
 import { computeChildStats, WEEKLY_TARGET, type ChildStats } from '@/lib/stats';
 import { Spinner } from '@/components/ui';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
@@ -94,6 +95,8 @@ export default function ParentDashboard() {
           <span aria-hidden="true">←</span>
         </Link>
       )}
+
+      <EarAgreement childId="lavi" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {data.children.map((child) => {

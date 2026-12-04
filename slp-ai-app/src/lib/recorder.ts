@@ -129,6 +129,11 @@ export class ActiveRecording {
     });
   }
 
+  // The live microphone stream (for the hiss meter while recording).
+  get mediaStream(): MediaStream {
+    return this.stream;
+  }
+
   cancel(): void {
     this.settled = true;
     try {

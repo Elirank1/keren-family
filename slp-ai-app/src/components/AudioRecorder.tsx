@@ -8,7 +8,8 @@ import {
   startRecording,
   type RecordingResult,
 } from '@/lib/recorder';
-import type { PromptType } from '@/lib/types';
+import type { PromptType, TargetSound } from '@/lib/types';
+import { HissMeter } from './HissMeter';
 import { Button } from './ui';
 
 type Phase = 'idle' | 'requesting' | 'recording' | 'recorded' | 'error';
@@ -21,6 +22,8 @@ export interface AudioRecorderProps {
   /** Optional label shown above the controls. */
   label?: string;
   saveLabel?: string;
+  /** Show the live hiss meter for this target sound while recording. */
+  meterSound?: TargetSound;
 }
 
 export function AudioRecorder({
@@ -29,7 +32,9 @@ export function AudioRecorder({
   theme = 'arena',
   label,
   saveLabel = 'שמירה',
+  meterSound,
 }: AudioRecorderProps) {
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -69,6 +74,7 @@ export function AudioRecorder({
   const finalize = useCallback(
     (rec: RecordingResult) => {
       clearTick();
+      setStream(null);
       activeRef.current = null;
       setResult(rec);
       revokeUrl();
@@ -97,6 +103,7 @@ export function AudioRecorder({
     try {
       const active = await startRecording();
       activeRef.current = active;
+      setStream(active.mediaStream);
       setElapsed(0);
       setPhase('recording');
       const startedAt = Date.now();
@@ -174,6 +181,7 @@ export function AudioRecorder({
               {seconds}s / {maxSeconds}s
             </span>
           </div>
+          {meterSound && stream && <HissMeter stream={stream} sound={meterSound} theme={theme} />}
           <Button variant="danger" onClick={handleStop} data-testid="record-stop">
             ⏹️ עצירה
           </Button>

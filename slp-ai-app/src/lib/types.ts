@@ -286,6 +286,20 @@ export interface RecordingAttempt {
   // Extra productions of the same target after the recorded one, each rated by
   // the parent with a quick tap (not recorded). productions = 1 + extraReps.length.
   extraReps?: AttemptRating[];
+  // The app's own check of the hiss (see lib/sibilant.ts), stored with the
+  // attempt so the parent's rating can teach the app this child's sounds.
+  acoustic?: AcousticCheck;
+}
+
+export interface AcousticCheck {
+  found: boolean;
+  durationMs: number;
+  centroidHz: number;
+  peakHz: number;
+  flatness: number;
+  levelDb: number;
+  verdict: 'good' | 'like_sh' | 'like_s' | 'no_hiss' | 'unclear' | 'different';
+  basis: 'default' | 'child'; // population ranges, or learned from this child's rated attempts
 }
 
 export interface AudioBlobRecord {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAsync } from '@/lib/useAsync';
+import { EarAgreement } from '@/components/EarAgreement';
 import { computeClinicalReport } from '@/lib/clinical-report';
 import { buildExportZip, downloadBlob } from '@/lib/export';
 import { Button, Spinner } from '@/components/ui';
@@ -88,6 +89,7 @@ export default function ClinicianReport() {
         <Stat label="דקות תרגול (סה״כ)" value={data.totalPracticeMinutes} />
         <Stat label="ממוצע סשן (דק׳)" value={data.avgSessionMinutes} />
       </div>
+      {childId === 'lavi' && <EarAgreement childId={childId} />}
       {data.lastPracticeDate && (
         <p className="text-sm text-slate-500">
           תרגול אחרון: {new Date(data.lastPracticeDate).toLocaleDateString('he-IL')}

@@ -2,6 +2,7 @@ import { db } from './db';
 import { uid, nowIso } from '@/lib/ids';
 import { blobToArrayBuffer } from '@/lib/blob';
 import type {
+  AcousticCheck,
   AppSettings,
   AttemptRating,
   ChildId,
@@ -184,6 +185,9 @@ export const repo = {
   },
   async setAttemptRating(id: string, rating: AttemptRating): Promise<void> {
     await db.attempts.update(id, { rating });
+  },
+  async setAttemptAcoustic(id: string, acoustic: AcousticCheck): Promise<void> {
+    await db.attempts.update(id, { acoustic });
   },
   async setAttemptExtraReps(id: string, extraReps: AttemptRating[]): Promise<void> {
     await db.attempts.update(id, { extraReps });
