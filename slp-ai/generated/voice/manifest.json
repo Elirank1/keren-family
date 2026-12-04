@@ -1265,6 +1265,17 @@
       "hash": "89b52faa15df8eec",
       "fastFile": "generated/voice/line-which_one-fast.mp3",
       "fastOf": "89b52faa15df8eec@1.2"
+    },
+    "line:reps_done": {
+      "key": "line:reps_done",
+      "file": "generated/voice/line-reps_done.mp3",
+      "text": "אלוף! סיימנו! 🏆",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "844f9ef61bd1e2cf",
+      "fastFile": "generated/voice/line-reps_done-fast.mp3",
+      "fastOf": "844f9ef61bd1e2cf@1.2"
     }
   },
   "blocked": {
