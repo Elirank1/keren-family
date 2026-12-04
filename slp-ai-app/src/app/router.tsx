@@ -20,6 +20,8 @@ import ClinicianArea from '@/features/parent/clinician/ClinicianArea';
 import ClinicianReport from '@/features/parent/clinician/ClinicianReport';
 import ExportScreen from '@/features/parent/ExportScreen';
 import { ParentGate } from '@/features/parent/ParentGate';
+import { ClinicianGate } from '@/features/parent/ClinicianGate';
+import { Navigate } from 'react-router-dom';
 import TongueLab from '@/avatar/tongue/TongueLab';
 import VoiceApproval from '@/features/parent/VoiceApproval';
 import Calibration from '@/features/parent/Calibration';
@@ -38,6 +40,17 @@ export const router = createHashRouter([
       { path: '/practice/:childId/:missionId', element: <PracticeScreen /> },
       { path: '/complete/:childId/:sessionId', element: <CompleteScreen /> },
       { path: '/parent/unlock', element: <ParentUnlock /> },
+      { path: '/clinician/unlock', element: <ParentUnlock area="clinician" /> },
+      {
+        element: <ClinicianGate />,
+        children: [
+          { path: '/clinician', element: <ClinicianArea /> },
+          { path: '/clinician/report/:childId', element: <ClinicianReport /> },
+          { path: '/clinician/calibration', element: <Calibration back="/clinician" /> },
+        ],
+      },
+      // old links
+      { path: '/parent/clinician', element: <Navigate to="/clinician" replace /> },
       ...(import.meta.env.DEV ? [{ path: '/lab/tongue', element: <TongueLab /> }] : []),
       {
         element: <ParentGate />,
@@ -51,8 +64,6 @@ export const router = createHashRouter([
           { path: '/parent/baseline/:childId', element: <BaselineScreen /> },
           { path: '/parent/model-audio', element: <ModelAudioManager /> },
           { path: '/parent/content', element: <ContentEditor /> },
-          { path: '/parent/clinician', element: <ClinicianArea /> },
-          { path: '/parent/clinician/report/:childId', element: <ClinicianReport /> },
           { path: '/parent/export', element: <ExportScreen /> },
           { path: '/parent/voice', element: <VoiceApproval /> },
           { path: '/parent/calibration', element: <Calibration /> },

@@ -25,7 +25,6 @@ const NAV = [
   { to: '/parent/voice', label: 'אישור קול האווטר', icon: '🗣️' },
   { to: '/parent/calibration', label: 'כיול אוזן (עם הקלינאית)', icon: '👂' },
   { to: '/parent/content', label: 'עריכת תוכן', icon: '✏️' },
-  { to: '/parent/clinician', label: 'אזור קלינאי.ת', icon: '🩺' },
   { to: '/parent/export', label: 'ייצוא נתונים', icon: '📤' },
   { to: '/parent/privacy', label: 'פרטיות והקלטות', icon: '🔐' },
 ];

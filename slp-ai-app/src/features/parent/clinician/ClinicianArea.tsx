@@ -136,9 +136,14 @@ export default function ClinicianArea() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
+      <div className="flex items-center justify-between">
+        <button onClick={() => navigate('/')} className="w-fit text-base font-bold text-slate-600" data-testid="clinician-home">
+          → לבית
+        </button>
+        <button onClick={() => navigate('/clinician/calibration')} className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-teal-700 shadow-sm" data-testid="clinician-calibration">
+          👂 דוגמאות לכיול אוזן ההורה
+        </button>
+      </div>
 
       <header className="rounded-3xl bg-gradient-to-l from-teal-700 to-emerald-600 p-5 text-white shadow-md">
         <div className="flex items-center gap-2">
@@ -173,7 +178,7 @@ export default function ClinicianArea() {
           <WeeklyFocusCard key={`focus-${childId}`} childId={childId} focus={data.focus} onSaved={reload} />
 
           <Link
-            to={`/parent/clinician/report/${childId}`}
+            to={`/clinician/report/${childId}`}
             data-testid="clinician-report-link"
             className="flex items-center gap-3 rounded-3xl bg-white p-4 font-bold shadow-sm hover:bg-slate-50"
           >

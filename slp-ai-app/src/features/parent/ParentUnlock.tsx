@@ -5,7 +5,8 @@ import { setParentUnlocked } from './parentAuth';
 import { Button } from '@/components/ui';
 import { BackHome } from '@/components/BackHome';
 
-export default function ParentUnlock() {
+export default function ParentUnlock({ area = 'parent' }: { area?: 'parent' | 'clinician' }) {
+  const clinician = area === 'clinician';
   const navigate = useNavigate();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
@@ -15,7 +16,7 @@ export default function ParentUnlock() {
     const settings = await repo.getSettings();
     if (settings && pin === settings.parentPin) {
       setParentUnlocked(true);
-      navigate('/parent');
+      navigate(clinician ? '/clinician' : '/parent');
     } else {
       setError(true);
       setPin('');
@@ -29,8 +30,8 @@ export default function ParentUnlock() {
     >
       <BackHome theme="arena" />
       <div className="text-center">
-        <div className="text-5xl" aria-hidden="true">🔒</div>
-        <h1 className="mt-2 text-2xl font-black">אזור הורים</h1>
+        <div className="text-5xl" aria-hidden="true">{clinician ? '🩺' : '🔒'}</div>
+        <h1 className="mt-2 text-2xl font-black">{clinician ? 'אזור הקלינאית' : 'אזור הורים'}</h1>
         <p className="text-slate-300">יש להזין קוד בן 4 ספרות</p>
       </div>
       <form onSubmit={submit} className="flex flex-col items-center gap-4">

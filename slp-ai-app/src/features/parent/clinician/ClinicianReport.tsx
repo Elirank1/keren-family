@@ -50,7 +50,7 @@ export default function ClinicianReport() {
   if (!data || !childId) {
     return (
       <main dir="rtl" className="flex min-h-screen items-center justify-center bg-slate-100 p-6 text-center">
-        <Button onClick={() => navigate('/parent/clinician')}>חזרה</Button>
+        <Button onClick={() => navigate('/clinician')}>חזרה</Button>
       </main>
     );
   }
@@ -69,7 +69,7 @@ export default function ClinicianReport() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent/clinician')} className="w-fit text-base font-bold text-slate-600">
+      <button onClick={() => navigate('/clinician')} className="w-fit text-base font-bold text-slate-600">
         → חזרה לאזור קלינאי.ת
       </button>
       <header>

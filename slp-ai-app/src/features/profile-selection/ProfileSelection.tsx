@@ -59,13 +59,20 @@ export default function ProfileSelection() {
         </button>
       </div>
 
-      <div className="mt-auto flex justify-center pt-4">
+      <div className="mt-auto flex justify-center gap-3 pt-4">
         <Link
           to="/parent/unlock"
           data-testid="open-parent"
           className="rounded-2xl border border-white/20 px-5 py-3 text-base font-bold text-slate-200 hover:bg-white/10"
         >
           🔒 אזור הורים
+        </Link>
+        <Link
+          to="/clinician/unlock"
+          data-testid="open-clinician"
+          className="rounded-2xl border border-white/20 px-5 py-3 text-base font-bold text-slate-200 hover:bg-white/10"
+        >
+          🩺 אזור הקלינאית
         </Link>
       </div>
     </main>

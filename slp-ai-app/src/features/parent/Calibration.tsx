@@ -16,7 +16,7 @@ export const CALIBRATION_PASS = 0.8;
 // the parent's ear has to agree with the clinician's. The clinician records the
 // same words said correctly and with the child's typical error; the parent then
 // takes a blind listening quiz and sees their agreement score.
-export default function Calibration() {
+export default function Calibration({ back = '/parent' }: { back?: string }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'record' | 'quiz'>('record');
   const { data, reload } = useAsync(async () => {
@@ -31,8 +31,8 @@ export default function Calibration() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
+      <button onClick={() => navigate(back)} className="w-fit text-base font-bold text-slate-600">
+        → חזרה
       </button>
       <h1 className="text-2xl font-black">👂 כיול אוזן ההורה</h1>
       <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">

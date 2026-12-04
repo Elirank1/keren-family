@@ -195,6 +195,12 @@ test.describe('SLP-AI critical flows', () => {
     }
   });
 
+  async function openClinician(page: import('@playwright/test').Page) {
+    await page.getByTestId('open-clinician').click();
+    await page.getByTestId('pin-input').fill('2468');
+    await page.getByTestId('pin-submit').click();
+  }
+
   async function openParent(page: import('@playwright/test').Page) {
     await page.getByTestId('open-parent').click();
     await page.getByTestId('pin-input').fill('2468');
@@ -313,8 +319,7 @@ test.describe('SLP-AI critical flows', () => {
 
   test('14. Clinician area: set weekly focus, edit a sound config, view the report', async ({ page }) => {
     await freshHome(page);
-    await openParent(page);
-    await page.getByTestId('nav-clinician').click();
+    await openClinician(page);
 
     // Weekly focus persists.
     await expect(page.getByTestId('weekly-focus')).toBeVisible();
@@ -334,8 +339,7 @@ test.describe('SLP-AI critical flows', () => {
 
     // Weekly focus survived a reload (persisted to IndexedDB).
     await page.goto('/');
-    await openParent(page);
-    await page.getByTestId('nav-clinician').click();
+    await openClinician(page);
     await expect(page.getByTestId('focus-note')).toHaveValue('להתמקד ב-שׁ בתחילת מילה');
   });
 
@@ -375,8 +379,7 @@ test.describe('SLP-AI critical flows', () => {
 
   test('17. Clinician weekly focus highlights the sound on the child screen', async ({ page }) => {
     await freshHome(page);
-    await openParent(page);
-    await page.getByTestId('nav-clinician').click();
+    await openClinician(page);
     await page.getByTestId('focus-sound').selectOption('sh');
     await page.getByTestId('focus-save').click();
     // Wait for the focus to actually commit to IndexedDB before navigating away.
@@ -395,8 +398,7 @@ test.describe('SLP-AI critical flows', () => {
 
   test('18. Intervention layer: default unset, and contrast activates only on explicit clinician opt-in', async ({ page }) => {
     await freshHome(page);
-    await openParent(page);
-    await page.getByTestId('nav-clinician').click();
+    await openClinician(page);
 
     // The new intervention cards are present, and nothing is pre-selected.
     await expect(page.getByTestId('clinical-target-card')).toBeVisible();
