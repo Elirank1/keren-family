@@ -194,6 +194,9 @@ export async function generateVoice(args = parse()) {
     if (made >= args.limit) break;
     const hash = promptHash({ p: job.prompt, v: args.voice, m: model });
     const prev = manifest.clips[job.key];
+    // Clips removed by QA stay out unless --force; hand-edited clips are kept.
+    if (!args.force && manifest.blocked?.[job.key]) { console.log(`⛔ ${job.key} blocked: ${manifest.blocked[job.key]}`); continue; }
+    if (!args.force && prev?.edited && existsSync(join(GENERATED_DIR, '..', prev.file))) { cached++; continue; }
     if (!args.force && prev?.hash === hash && existsSync(join(GENERATED_DIR, '..', prev.file))) { cached++; continue; }
     console.log(`🗣  ${job.key}  ${job.text}${args.dryRun ? '  [dry-run]' : ''}`);
     if (args.dryRun) { made++; continue; }

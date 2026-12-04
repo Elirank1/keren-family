@@ -9,7 +9,8 @@
       "sound": "sh",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "095b3ebf324db0af"
+      "hash": "095b3ebf324db0af",
+      "edited": "trimmed to 2.4 s (steadiest window)"
     },
     "sound:ts": {
       "key": "sound:ts",
@@ -431,16 +432,6 @@
       "model": "gemini-2.5-pro-preview-tts",
       "hash": "10b643d94c2e9aba"
     },
-    "word:ch_chita": {
-      "key": "word:ch_chita",
-      "file": "generated/voice/word-ch_chita.mp3",
-      "text": "צ׳יטה",
-      "kind": "word",
-      "sound": "ch",
-      "voice": "Sulafat",
-      "model": "gemini-2.5-pro-preview-tts",
-      "hash": "2c859eb90e72e317"
-    },
     "word:ch_chili": {
       "key": "word:ch_chili",
       "file": "generated/voice/word-ch_chili.mp3",
@@ -835,7 +826,8 @@
       "sound": "s",
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
-      "hash": "bf752d66e3db784f"
+      "hash": "bf752d66e3db784f",
+      "edited": "trimmed to 2.4 s (steadiest window)"
     },
     "sound:ch": {
       "key": "sound:ch",
@@ -906,5 +898,8 @@
       "model": "gemini-2.5-pro-preview-tts",
       "hash": "fd45d134e3e3cf04"
     }
+  },
+  "blocked": {
+    "word:ch_chita": "acoustic QA: the צ׳ came out in the צ range (said \"ציטה\"). Record a human model instead."
   }
 }

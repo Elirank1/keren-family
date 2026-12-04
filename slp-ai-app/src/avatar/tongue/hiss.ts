@@ -1,33 +1,13 @@
 // A real friction sound for the "air" step, synthesised on-device: shaped
 // noise, high and narrow for ס, lower and wider for ש. No files, works offline.
 import { isMuted } from '@/lib/media';
+import { getAudioCtx } from '@/lib/audio';
 
-let ctx: AudioContext | null = null;
-
-function getCtx(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return null;
-  ctx ??= new AC();
-  return ctx;
-}
-
-// Call from a tap handler. iOS Safari keeps an AudioContext silent until it is
-// created/resumed inside a user gesture; a one-sample silent buffer seals it.
-export function unlockAudio(): void {
-  const c = getCtx();
-  if (!c) return;
-  if (c.state !== 'running') void c.resume();
-  const b = c.createBuffer(1, 1, 22050);
-  const src = c.createBufferSource();
-  src.buffer = b;
-  src.connect(c.destination);
-  src.start(0);
-}
+export { unlockAudio } from '@/lib/audio';
 
 export function playHiss(kind: 's' | 'sh', ms = 1400, onset = false): void {
   if (isMuted()) return;
-  const c = getCtx();
+  const c = getAudioCtx();
   if (!c) return;
   if (c.state !== 'running') void c.resume();
   const len = Math.floor((c.sampleRate * ms) / 1000);

@@ -19,12 +19,13 @@ export const CALIBRATION_PASS = 0.8;
 export default function Calibration() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'record' | 'quiz'>('record');
-  const { data, loading, reload } = useAsync(async () => {
+  const { data, reload } = useAsync(async () => {
     const s = await repo.getSettings();
     return { clips: s?.calibrationClips ?? [], history: s?.calibrationHistory ?? [] };
   }, []);
 
-  if (loading || !data) return <Spinner />;
+  // Spinner only on first load: a reload after a save must not unmount the screen.
+  if (!data) return <Spinner />;
   const hasBoth = data.clips.some((c) => c.kind === 'correct') && data.clips.some((c) => c.kind === 'error');
   const last = data.history[data.history.length - 1];
 
@@ -188,7 +189,8 @@ function RecordPanel({ clips, onChange }: { clips: CalibrationClip[]; onChange: 
           className="rounded-xl border border-slate-300 px-3 py-2"
           data-testid="cal-label"
         />
-        <AudioRecorder promptType="word" onSave={save} saveLabel="שמירת דוגמה" />
+        {/* fresh recorder after each saved exemplar */}
+        <AudioRecorder key={clips.length} promptType="word" onSave={save} saveLabel="שמירת דוגמה" />
       </div>
     </section>
   );

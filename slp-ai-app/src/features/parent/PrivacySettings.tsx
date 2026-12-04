@@ -11,14 +11,15 @@ export default function PrivacySettings() {
   const navigate = useNavigate();
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState<string | null>(null);
-  const { data, loading, reload } = useAsync(async () => {
+  const { data, reload } = useAsync(async () => {
     const [settings, attempts] = await Promise.all([repo.getSettings(), repo.getAllAttempts()]);
     const withAudio = attempts.filter((a) => !a.baseline && a.recordingBlobId).length;
     const baselines = attempts.filter((a) => a.baseline && a.recordingBlobId).length;
     return { days: settings?.recordingRetentionDays, withAudio, baselines };
   }, []);
 
-  if (loading || !data) return <Spinner />;
+  // Spinner only on first load: a reload after a save must not unmount the screen.
+  if (!data) return <Spinner />;
 
   const setDays = async (days: number | undefined) => {
     await repo.updateSettings({ recordingRetentionDays: days });

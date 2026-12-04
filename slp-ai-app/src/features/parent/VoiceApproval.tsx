@@ -24,12 +24,13 @@ export default function VoiceApproval() {
   const [played, setPlayed] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const { data, loading, reload } = useAsync(async () => {
+  const { data, reload } = useAsync(async () => {
     const [clips, approvals] = await Promise.all([listVoiceClips(), getVoiceApprovals()]);
     return { clips, approvals };
   }, []);
 
-  if (loading || !data) return <Spinner />;
+  // Spinner only on first load: a reload after a save must not unmount the screen.
+  if (!data) return <Spinner />;
 
   const models = data.clips.filter((c) => c.kind !== 'line' && c.sound === sound);
   const lines = data.clips.filter((c) => c.kind === 'line');

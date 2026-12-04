@@ -1,28 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TargetSound } from '@/lib/types';
 import { SOUND_POSE, type Viseme } from './visemes';
+import { getAudioCtx, playUrl, type Playing } from '@/lib/audio';
 
 // Drives the avatar mouth from real audio: loudness opens the mouth, and when
 // the energy shifts to high frequencies (a hiss) the mouth snaps to the target
 // sound's articulation pose. With no audio it plays a demonstration of the pose.
-let ctx: AudioContext | null = null;
-function audioCtx(): AudioContext | null {
-  try {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    ctx ??= new AC();
-    return ctx;
-  } catch {
-    return null;
-  }
-}
-
 export function useLipSync(sound: TargetSound) {
   const [viseme, setViseme] = useState<Viseme>('rest');
   const [air, setAir] = useState<'stream' | 'puff' | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const raf = useRef<number>(0);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const playing = useRef<Playing | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const pose = SOUND_POSE[sound];
 
@@ -30,8 +19,8 @@ export function useLipSync(sound: TargetSound) {
     cancelAnimationFrame(raf.current);
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    audio.current?.pause();
-    audio.current = null;
+    playing.current?.stop();
+    playing.current = null;
     setViseme('rest');
     setAir(null);
     setSpeaking(false);
@@ -67,81 +56,51 @@ export function useLipSync(sound: TargetSound) {
   );
 
   const speak = useCallback(
-    (url: string): Promise<void> =>
-      new Promise((resolve) => {
-        stop();
-        const el = new Audio(url);
-        el.crossOrigin = 'anonymous';
-        audio.current = el;
-        const ac = audioCtx();
-        let analyser: AnalyserNode | null = null;
-        if (ac) {
-          try {
-            void ac.resume();
-            const src = ac.createMediaElementSource(el);
-            analyser = ac.createAnalyser();
-            analyser.fftSize = 1024;
-            src.connect(analyser);
-            analyser.connect(ac.destination);
-          } catch {
-            analyser = null;
-          }
+    async (url: string): Promise<void> => {
+      stop();
+      setSpeaking(true);
+      const ac = getAudioCtx();
+      const analyser = ac?.createAnalyser() ?? null;
+      if (analyser) analyser.fftSize = 1024;
+      const p = ac ? await playUrl(url, analyser ?? undefined) : null;
+      if (!p || !analyser || !ac) {
+        // No audio possible right now (not unlocked yet, decode failure):
+        // still show the mouth.
+        return demonstrate();
+      }
+      playing.current = p;
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      const hiStart = Math.floor((3500 / (ac.sampleRate / 2)) * analyser.frequencyBinCount);
+      const tick = () => {
+        analyser.getByteFrequencyData(bins);
+        let total = 0;
+        let hi = 0;
+        for (let i = 2; i < bins.length; i++) {
+          total += bins[i]!;
+          if (i >= hiStart) hi += bins[i]!;
         }
-        const bins = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
-        const nyquist = (ac?.sampleRate ?? 44100) / 2;
-        const hiStart = analyser ? Math.floor((3500 / nyquist) * analyser.frequencyBinCount) : 0;
-        let flip = 0;
-
-        const tick = () => {
-          if (analyser && bins) {
-            analyser.getByteFrequencyData(bins);
-            let total = 0;
-            let hi = 0;
-            for (let i = 2; i < bins.length; i++) {
-              total += bins[i]!;
-              if (i >= hiStart) hi += bins[i]!;
-            }
-            const level = total / bins.length / 255;
-            const hiRatio = total > 0 ? hi / total : 0;
-            if (level < 0.04) {
-              setViseme('rest');
-              setAir(null);
-            } else if (hiRatio > 0.42) {
-              setViseme(pose.viseme);
-              setAir(pose.air);
-            } else {
-              setViseme(level > 0.12 ? 'open' : 'tap');
-              setAir(null);
-            }
-          } else {
-            // No analyser (old Safari): a gentle talking cycle.
-            flip = (flip + 1) % 16;
-            setViseme(flip < 8 ? 'open' : 'rest');
-          }
-          raf.current = requestAnimationFrame(tick);
-        };
-
-        const done = () => {
-          cancelAnimationFrame(raf.current);
+        const level = total / bins.length / 255;
+        const hiRatio = total > 0 ? hi / total : 0;
+        if (level < 0.04) {
           setViseme('rest');
           setAir(null);
-          setSpeaking(false);
-          resolve();
-        };
-        el.onended = done;
-        el.onerror = () => {
-          done();
-        };
-        setSpeaking(true);
-        el.play()
-          .then(() => {
-            raf.current = requestAnimationFrame(tick);
-          })
-          .catch(() => {
-            // Autoplay blocked or decode failure: fall back to the visual model.
-            void demonstrate().then(resolve);
-          });
-      }),
+        } else if (hiRatio > 0.42) {
+          setViseme(pose.viseme);
+          setAir(pose.air);
+        } else {
+          setViseme(level > 0.12 ? 'open' : 'tap');
+          setAir(null);
+        }
+        raf.current = requestAnimationFrame(tick);
+      };
+      raf.current = requestAnimationFrame(tick);
+      await p.done;
+      cancelAnimationFrame(raf.current);
+      if (playing.current === p) playing.current = null;
+      setViseme('rest');
+      setAir(null);
+      setSpeaking(false);
+    },
     [demonstrate, pose, stop],
   );
 

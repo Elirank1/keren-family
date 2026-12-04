@@ -489,9 +489,14 @@ test.describe('Avatar coach + dose', () => {
     await expect(page.getByTestId('probe-due')).toBeVisible();
     await expect(page.getByTestId('weekly-lavi')).toContainText('0');
 
-    // Voice approval with no generated clips shows an honest empty state.
+    // Voice approval lists the generated clips; approving needs a listen first.
     await page.getByTestId('nav-voice').click();
-    await expect(page.getByTestId('voice-empty')).toBeVisible();
+    await expect(page.getByTestId('voice-clip-sound:s')).toBeVisible();
+    await expect(page.getByTestId('voice-clip-sound:s').getByTestId('voice-approve')).toBeDisabled();
+    // A clip removed by acoustic QA is never offered.
+    await page.getByRole('tab').nth(3).click();
+    await expect(page.getByTestId('voice-clip-word:ch_chita')).toHaveCount(0);
+    await expect(page.getByTestId('voice-clip-word:ch_chips')).toBeVisible();
     await page.goto('/#/parent');
 
     // Calibration: quiz is locked until the clinician recorded both kinds.
@@ -557,7 +562,12 @@ test.describe('Avatar coach + dose', () => {
     await row.getByTestId('voice-approve').click();
     await expect(row).toHaveAttribute('data-decision', 'approved');
     const settings = await readStore<{ voiceApprovals?: Record<string, string> }>(page, 'settings');
-    expect(settings[0].voiceApprovals).toEqual({ 'sound:s#h1': 'approved' });
+    // Approval is bound to the clip's content hash (the service worker may serve
+    // the real manifest instead of the mock, so match the shape, not the hash).
+    const keys = Object.keys(settings[0].voiceApprovals ?? {});
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toMatch(/^sound:s#.+/);
+    expect(settings[0].voiceApprovals?.[keys[0]]).toBe('approved');
 
     await page.goto('/#/');
     await page.getByTestId('select-lavi').click();

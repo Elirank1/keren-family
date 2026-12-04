@@ -9,6 +9,7 @@ import type { Viseme } from '../visemes';
 import { MouthCutaway, type AirKind, type Highlight } from './MouthCutaway';
 import type { PoseId } from './geometry';
 import { playHiss, unlockAudio } from './hiss';
+import { playUrl, type Playing } from '@/lib/audio';
 import LESSONS from './lessons.json';
 
 export interface LessonStep {
@@ -50,7 +51,7 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
   const [air, setAir] = useState<AirKind>('none');
   const [run, setRun] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<Playing | null>(null);
   const step = steps[i];
   const arena = childId === 'lavi';
   const last = i === steps.length - 1;
@@ -58,7 +59,8 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
   const clear = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    audio.current?.pause();
+    audio.current?.stop();
+    audio.current = null;
   };
 
   // Play the current step: move the mouth, then (if any) release + air + hiss.
@@ -89,12 +91,14 @@ export function SoundSecret({ childId, sound, onClose }: { childId: ChildId; sou
       }
       // Narration (Gemini voice line), when it has been generated.
       if (!isMuted()) {
-        void lineUrl(`tip_${childId}_${sound}_${i + 1}`).then((url) => {
-          if (!url) return;
-          const a = new Audio(url);
-          audio.current = a;
-          void a.play().catch(() => {});
-        });
+        const mine = timers.current;
+        void lineUrl(`tip_${childId}_${sound}_${i + 1}`)
+          .then((url) => (url ? playUrl(url) : null))
+          .then((p) => {
+            // Stale (step changed meanwhile): silence it at once.
+            if (p && timers.current !== mine) p.stop();
+            else if (p) audio.current = p;
+          });
       }
     },
     [childId, i, sound, steps],
