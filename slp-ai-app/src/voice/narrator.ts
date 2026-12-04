@@ -1,0 +1,91 @@
+// One voice channel for everything the avatar says. A new utterance stops the
+// previous one, so lines never talk over each other, and a screen can wait for
+// the narration before it starts its own (e.g. after "Mission start!").
+//
+// Guidance lines are bilingual: English first, Hebrew right after it. The boys
+// hear the English phrase and immediately get its meaning in Hebrew.
+import { playUrl, type Playing } from '@/lib/audio';
+import { assetUrl, isMuted, loadMediaManifest } from '@/lib/media';
+import { clipUrl, getVoiceClip } from './voice';
+import LINES from './lines.json';
+
+export type LineId = keyof typeof LINES;
+
+interface Line {
+  text: string; // Hebrew, shown in the bubble
+  speak: string; // Hebrew with niqqud, for the generator
+  en?: string; // English, said first
+  legacy?: string; // older English narration clip (generated-assets manifest), used until the new one exists
+}
+
+export function lineInfo(id: LineId): Line {
+  return LINES[id] as Line;
+}
+
+// The clips for a line, in play order: English (if any), then Hebrew.
+export async function lineUrls(id: LineId): Promise<string[]> {
+  const l = lineInfo(id);
+  const urls: string[] = [];
+  if (l.en) {
+    const en = await getVoiceClip(`line:${id}@en`);
+    if (en) urls.push(clipUrl(en));
+    else if (l.legacy) {
+      await loadMediaManifest();
+      const u = assetUrl(l.legacy);
+      if (u) urls.push(u);
+    }
+  }
+  const he = await getVoiceClip(`line:${id}`);
+  if (he) urls.push(clipUrl(he));
+  return urls;
+}
+
+let current: Playing | null = null;
+let gen = 0;
+let sequence: Promise<void> = Promise.resolve();
+
+// Play one clip on the shared channel (stops whatever was playing).
+export async function playVoice(url: string, analyser?: AnalyserNode): Promise<Playing | null> {
+  const my = ++gen;
+  current?.stop();
+  current = null;
+  const p = await playUrl(url, analyser);
+  if (my !== gen) {
+    p?.stop();
+    return null;
+  }
+  current = p;
+  void p?.done.then(() => {
+    if (current === p) current = null;
+  });
+  return p;
+}
+
+export function stopVoice(): void {
+  gen++;
+  current?.stop();
+  current = null;
+}
+
+// Say a guidance line (EN → HE) without a face. Resolves when it has finished
+// or was interrupted.
+export function narrate(id: LineId): Promise<void> {
+  const run = (async () => {
+    if (isMuted()) return;
+    const urls = await lineUrls(id);
+    for (const url of urls) {
+      const p = await playVoice(url);
+      if (!p) return; // interrupted or audio unavailable
+      const myGen = gen;
+      await p.done;
+      if (gen !== myGen) return; // something else took the channel
+    }
+  })();
+  sequence = run;
+  return run;
+}
+
+// Wait for a narration in progress (capped, so nothing can hang on it).
+export function voiceIdle(maxMs = 6000): Promise<void> {
+  return Promise.race([sequence, new Promise<void>((r) => setTimeout(r, maxMs))]);
+}

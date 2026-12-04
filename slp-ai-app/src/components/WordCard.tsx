@@ -25,8 +25,22 @@ const CATEGORY_EMOJI: Record<string, string> = {
   names: '🏷️',
 };
 
-export function wordEmoji(word: Pick<PracticeWord, 'category'>): string {
-  return CATEGORY_EMOJI[word.category] ?? '🔤';
+// A picture per word, so a pre-reader (Niv) can tell the words apart.
+const WORD_EMOJI: Record<string, string> = {
+  s_sus: '🐴', s_sir: '🍲', s_saba: '👴', s_sabon: '🧼', s_sal: '🧺', s_kos: '🥛', s_safsal: '🪑',
+  s_masrek: '🪮', s_kufsa: '📦', s_misnenet: '🫖', s_panas: '🔦', s_maslul: '🛤️', s_misderon: '🚪',
+  s_mesiba: '🎉', s_nesikha: '👸', s_asita: '👍', s_ose: '🙌', s_asar: '🔟', s_masait: '🚚',
+  sh_shemesh: '☀️', sh_shir: '🎵', sh_shoko: '🥛', sh_dvash: '🍯', sh_hadash: '✨', sh_shokolad: '🍫',
+  sh_mivreshet: '🪥', sh_mishkafaim: '👓', sh_hodesh: '📅', sh_shtiah: '🧶', sh_bikush: '🙋',
+  ts_tzav: '🐢', ts_tzel: '👤', ts_etz: '🌳', ts_hetz: '🏹', ts_beytsa: '🥚', ts_tzipor: '🐦',
+  ts_tzalahat: '🍽️', ts_tznon: '🥗', ts_tzaatzua: '🧸', ts_matzlema: '📷', ts_kotz: '🌵', ts_notzetz: '✨',
+  ts_nitzan: '🌱', ts_otzer: '🛑',
+  ch_chips: '🍟', ch_chita: '🐆', ch_chili: '🌶️', ch_charlie: '🐶', ch_ketchup: '🍅', ch_sandwich: '🥪',
+  ch_chikchak: '⚡',
+};
+
+export function wordEmoji(word: Pick<PracticeWord, 'category'> & { id?: string }): string {
+  return (word.id && WORD_EMOJI[word.id]) || CATEGORY_EMOJI[word.category] || '🔤';
 }
 
 export function WordCard({

@@ -1,9 +1,20 @@
 {
-  "your_turn": { "text": "עכשיו אתה! 🎤", "speak": "עַכְשָׁיו אַתָּה!" },
-  "again": { "text": "עוד פעם! 🔁", "speak": "עוֹד פַּעַם!" },
-  "great": { "text": "כל הכבוד! ⭐", "speak": "כׇּל הַכָּבוֹד!" },
-  "great_try": { "text": "יופי של ניסיון! 💪", "speak": "יוֹפִי שֶׁל נִסָּיוֹן!" },
-  "reps_done": { "text": "אלוף! סיימנו את החזרות 🏆", "speak": "אַלּוּף! סִיַּמְנוּ אֶת הַחֲזָרוֹת." },
-  "hello_lavi": { "text": "שלום לביא! מוכן לאימון כוח?", "speak": "שָׁלוֹם לָבִיא! מוּכָן לְאִימּוּן כֹּחַ?" },
-  "hello_niv": { "text": "שלום ניב! בוא נשחק בגינה 🌼", "speak": "שָׁלוֹם נִיב! בּוֹא נְשַׂחֵק בַּגִּנָּה." }
+  "your_turn": { "text": "עכשיו אתה! 🎤", "speak": "עַכְשָׁיו אַתָּה!", "en": "Your turn!" },
+  "again": { "text": "עוד פעם! 🔁", "speak": "עוֹד פַּעַם!", "en": "One more time!" },
+  "great": { "text": "כל הכבוד! ⭐", "speak": "כׇּל הַכָּבוֹד!", "en": "Great job!" },
+  "great_try": { "text": "יופי של ניסיון! 💪", "speak": "יוֹפִי שֶׁל נִסָּיוֹן!", "en": "Nice try!" },
+  "reps_done": { "text": "אלוף! סיימנו את החזרות 🏆", "speak": "אַלּוּף! סִיַּמְנוּ אֶת הַחֲזָרוֹת.", "en": "Champion! We finished!" },
+  "hello_lavi": { "text": "שלום לביא! מוכן לאימון כוח?", "speak": "שָׁלוֹם לָבִיא! מוּכָן לְאִימּוּן כֹּחַ?", "en": "Hi Lavi! Ready for power training?" },
+  "hello_niv": { "text": "שלום ניב! בוא נשחק בגינה 🌼", "speak": "שָׁלוֹם נִיב! בּוֹא נְשַׂחֵק בַּגִּנָּה.", "en": "Hi Niv! Let's play in the garden!" },
+  "mission_start": { "text": "המשימה מתחילה! יאללה! 🚀", "speak": "הַמְּשִׂימָה מַתְחִילָה! יַאללָה!", "en": "Mission start! Let's go!", "legacy": "lavi_mission_start" },
+  "power_charging": { "text": "טוענים כוח! ⚡", "speak": "טוֹעֲנִים כֹּחַ!", "en": "Power charging up!", "legacy": "lavi_power_charging" },
+  "say_word": { "text": "תסתכל על הפה שלי ותגיד את המילה", "speak": "תִּסְתַּכֵּל עַל הַפֶּה שֶׁלִּי, וְתַגִּיד אֶת הַמִּלָּה.", "en": "Watch my mouth, and say the word!" },
+  "boss": { "text": "אתגר הבוס! אתה יכול! 👑", "speak": "אֶתְגַּר הַבּוֹס! אַתָּה יָכוֹל!", "en": "Boss challenge! You've got this!", "legacy": "lavi_boss" },
+  "mission_complete": { "text": "המשימה הושלמה! כל הכבוד! 🏆", "speak": "הַמְּשִׂימָה הֻשְׁלְמָה! כׇּל הַכָּבוֹד!", "en": "Mission complete! Great job!", "legacy": "lavi_mission_complete" },
+  "find_animal": { "text": "בוא נמצא את החיה! 🔎", "speak": "בּוֹא נִמְצָא אֶת הַחַיָּה!", "en": "Let's find the animal!", "legacy": "niv_find_animal" },
+  "listen_mouth": { "text": "בוא נקשיב, ותסתכל על הפה שלי 👀", "speak": "בּוֹא נַקְשִׁיב, וְתִסְתַּכֵּל עַל הַפֶּה שֶׁלִּי.", "en": "Let's listen, and watch my mouth!" },
+  "which_one": { "text": "איפה התמונה? 🔎", "speak": "אֵיפֹה הַתְּמוּנָה?", "en": "Where is it?" },
+  "say_together": { "text": "עכשיו תגיד איתי! 🗣️", "speak": "עַכְשָׁיו תַּגִּיד אִתִּי!", "en": "Now say it with me!", "legacy": "niv_say_together" },
+  "count": { "text": "אחת… שתיים… שלוש!", "speak": "אַחַת... שְׁתַּיִם... שָׁלוֹשׁ!", "en": "One... two... three!", "legacy": "niv_count" },
+  "star": { "text": "קיבלנו כוכב! יש! ⭐", "speak": "קִבַּלְנוּ כּוֹכָב! יֵשׁ!", "en": "We got a star! Yay!", "legacy": "niv_star" }
 }

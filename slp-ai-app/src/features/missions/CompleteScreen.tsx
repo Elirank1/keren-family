@@ -5,6 +5,7 @@ import { useAsync } from '@/lib/useAsync';
 import { seedRewards, getMissionMeta } from '@/content';
 import { Button, Spinner } from '@/components/ui';
 import { playClip } from '@/lib/media';
+import { narrate } from '@/voice/narrator';
 import { Celebration } from '@/features/celebration/Celebration';
 import type { ChildId } from '@/lib/types';
 
@@ -29,11 +30,11 @@ export default function CompleteScreen() {
   useEffect(() => {
     if (!data || !childId) return;
     if (childId === 'lavi') {
-      playClip('lavi_mission_complete');
-      setTimeout(() => playClip('sfx_mission_complete'), 600);
+      playClip('sfx_mission_complete');
+      setTimeout(() => void narrate('mission_complete'), 1200);
     } else {
-      playClip('niv_star');
-      setTimeout(() => playClip('sfx_star_collect'), 500);
+      playClip('sfx_star_collect');
+      setTimeout(() => void narrate('star'), 900);
     }
   }, [data, childId]);
 

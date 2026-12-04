@@ -1,22 +1,26 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ChildId, PromptType, TargetSound } from '@/lib/types';
 import { isMuted } from '@/lib/media';
-import { resolveModelAudio, lineUrl, type ModelSource } from '@/voice/voice';
-import { AvatarFace, type AvatarMood } from './AvatarFace';
+import { unlockAudio } from '@/lib/audio';
+import { resolveModelAudio, voiceKey, type ModelSource } from '@/voice/voice';
+import { lineInfo, lineUrls, voiceIdle, stopVoice, type LineId } from '@/voice/narrator';
+import { InlineApproval } from '@/voice/InlineApproval';
+import type { AvatarMood } from './AvatarFace';
 import { SOUND_CUE } from './visemes';
 import { useLipSync } from './useLipSync';
-import LINES from '@/voice/lines.json';
-import { SecretButton } from './tongue/SoundSecret';
+import { TeacherPanel } from './TeacherPanel';
 
-export type LineId = keyof typeof LINES;
+export type { LineId };
 
 export interface AvatarCoachHandle {
   model: () => Promise<void>;
   say: (lineId: LineId) => Promise<void>;
 }
 
-// The practice coach: says the target (with its mouth), then hands the turn to
-// the child. It never judges — it only models, waits and cheers.
+// The practice coach: the inside-the-mouth teacher with the coach's face as an
+// inset. On entry it says what to do (English, then Hebrew), models the target
+// with its mouth, then hands the turn to the child. It never judges — it only
+// models, waits and cheers.
 export const AvatarCoach = forwardRef<
   AvatarCoachHandle,
   {
@@ -27,16 +31,24 @@ export const AvatarCoach = forwardRef<
     sentenceId?: string;
     targetText?: string; // what the child will say (shown in the bubble)
     mood?: AvatarMood; // externally driven: listening while recording, happy after a rep
-    autoModel?: boolean; // model once on mount
+    autoModel?: boolean; // model once on entry
+    intro?: LineId; // what to do in this step, said before the model
     compact?: boolean;
   }
->(function AvatarCoach({ childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, autoModel = true, compact = false }, ref) {
+>(function AvatarCoach(
+  { childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, autoModel = true, intro, compact = false },
+  ref,
+) {
   const lip = useLipSync(sound);
   const [source, setSource] = useState<ModelSource | null>(null);
-  const [bubble, setBubble] = useState<string>('');
+  const [srcRound, setSrcRound] = useState(0);
+  const [bubble, setBubble] = useState<{ he: string; en?: string } | null>(null);
   const sourceRef = useRef<ModelSource | null>(null);
-  const character = childId === 'lavi' ? 'lion' : 'turtle';
+  const modelOnResolve = useRef(false);
+  const modelRef = useRef<() => Promise<void>>(async () => {});
+  const seq = useRef(0); // bumps on unmount / new sequence: stale steps stop
   const cue = SOUND_CUE[sound];
+  const arena = childId === 'lavi';
 
   useEffect(() => {
     let alive = true;
@@ -45,88 +57,159 @@ export const AvatarCoach = forwardRef<
         if (s.kind !== 'none') s.revoke();
         return;
       }
+      const old = sourceRef.current;
+      if (old && old.kind !== 'none') old.revoke();
       sourceRef.current = s;
       setSource(s);
+      if (modelOnResolve.current) {
+        modelOnResolve.current = false;
+        void modelRef.current();
+      }
     });
     return () => {
       alive = false;
+    };
+  }, [sound, promptType, wordId, sentenceId, srcRound]);
+
+  useEffect(
+    () => () => {
+      seq.current++;
       const s = sourceRef.current;
       if (s && s.kind !== 'none') s.revoke();
-    };
-  }, [sound, promptType, wordId, sentenceId]);
-
-  const model = useCallback(async () => {
-    const s = sourceRef.current;
-    setBubble(targetText ? `תקשיב: ${targetText}` : cue.kid);
-    if (s && s.kind !== 'none' && !isMuted()) await lip.speak(s.url);
-    else await lip.demonstrate(promptType === 'isolated_sound' ? 2000 : 1400);
-    await sayRef.current('your_turn');
-  }, [cue.kid, lip, promptType, targetText]);
+    },
+    [],
+  );
 
   // Guidance lines are not pronunciation models, so they play without approval.
-  const say = useCallback(
-    async (lineId: LineId) => {
-      setBubble(LINES[lineId].text);
-      const url = isMuted() ? undefined : await lineUrl(lineId);
-      if (url) await lip.speak(url);
+  const sayIn = useCallback(
+    async (lineId: LineId, my: number) => {
+      const l = lineInfo(lineId);
+      setBubble({ he: l.text, en: l.en });
+      if (isMuted()) return;
+      for (const url of await lineUrls(lineId)) {
+        if (seq.current !== my) return;
+        await lip.speak(url);
+      }
     },
     [lip],
   );
-  const sayRef = useRef(say);
-  sayRef.current = say;
 
+  const modelIn = useCallback(
+    async (my: number) => {
+      const s = sourceRef.current;
+      setBubble({ he: targetText ? `תקשיב: ${targetText}` : cue.kid });
+      if (s && s.kind !== 'none' && !isMuted()) await lip.speak(s.url);
+      else await lip.demonstrate(promptType === 'isolated_sound' ? 2000 : 1400);
+      if (seq.current !== my) return;
+      await sayIn('your_turn', my);
+    },
+    [cue.kid, lip, promptType, sayIn, targetText],
+  );
+
+  const model = useCallback(async () => {
+    const my = ++seq.current;
+    await modelIn(my);
+  }, [modelIn]);
+  const say = useCallback(async (lineId: LineId) => {
+    const my = ++seq.current;
+    await sayIn(lineId, my);
+  }, [sayIn]);
+
+  modelRef.current = model;
   useImperativeHandle(ref, () => ({ model, say }), [model, say]);
 
-  // Model automatically once the audio source is known.
-  const autoDone = useRef(false);
+  // On entry (once the audio source is known): wait for any narration still
+  // playing, say the step's instruction, then model (or just cue the turn).
+  const entryDone = useRef(false);
   useEffect(() => {
-    if (autoModel && source && !autoDone.current) {
-      autoDone.current = true;
-      void model();
-    }
-  }, [autoModel, source, model]);
+    if (!source || entryDone.current) return;
+    entryDone.current = true;
+    const my = ++seq.current;
+    void (async () => {
+      await voiceIdle();
+      if (seq.current !== my) return;
+      if (intro) await sayIn(intro, my);
+      if (seq.current !== my) return;
+      if (autoModel) await modelIn(my);
+      else if (!intro) setBubble({ he: lineInfo('your_turn').text, en: lineInfo('your_turn').en });
+      else await sayIn('your_turn', my);
+    })();
+  }, [autoModel, intro, modelIn, sayIn, source]);
 
   const mood: AvatarMood = lip.speaking ? 'speaking' : (moodProp ?? 'idle');
-  const arena = childId === 'lavi';
+
+  const bubbleEl = bubble ? (
+    <div
+      className={`absolute inset-x-3 top-0 z-10 mx-auto w-fit max-w-full rounded-3xl px-4 py-1.5 text-center shadow-lg ${
+        arena ? 'bg-white text-slate-900' : 'bg-white text-emerald-800'
+      }`}
+      data-testid="avatar-bubble"
+      aria-live="polite"
+    >
+      {bubble.en && (
+        <p dir="ltr" lang="en" className="text-xs font-bold opacity-60" data-testid="avatar-bubble-en">
+          {bubble.en}
+        </p>
+      )}
+      <p className={`font-black ${compact ? 'text-base' : 'text-lg'}`}>{bubble.he}</p>
+    </div>
+  ) : null;
 
   return (
     <div className="flex w-full flex-col items-center gap-2" data-testid="avatar-coach" data-model-source={source?.kind ?? 'loading'}>
-      <div className="relative flex w-full items-end justify-center">
-        {bubble && (
-          <div
-            className={`absolute -top-2 z-10 max-w-[80%] rounded-3xl px-4 py-2 text-center text-lg font-black shadow-lg ${
-              arena ? 'bg-white text-slate-900' : 'bg-white text-emerald-800'
-            } ${compact ? 'text-base' : ''}`}
-            data-testid="avatar-bubble"
-            aria-live="polite"
+      <TeacherPanel
+        childId={childId}
+        sound={sound}
+        viseme={lip.viseme}
+        air={lip.air}
+        mood={mood}
+        speaking={lip.speaking}
+        compact={compact}
+        bubble={bubbleEl}
+        onLessonStart={() => {
+          seq.current++;
+          lip.stop();
+        }}
+        action={
+          <button
+            onClick={() => {
+              unlockAudio();
+              stopVoice();
+              void model();
+            }}
+            disabled={lip.speaking}
+            data-testid="avatar-model"
+            aria-label="תראה ותשמע שוב"
+            title="תראה ותשמע שוב"
+            className={`flex h-12 items-center gap-1 rounded-full px-3 text-sm font-black shadow-lg transition active:scale-95 disabled:opacity-50 ${
+              arena ? 'bg-indigo-500 text-white ring-2 ring-cyan-300/50' : 'bg-emerald-500 text-white'
+            }`}
           >
-            {bubble}
-          </div>
-        )}
-        <div className={compact ? 'mt-9' : 'mt-10'}>
-          <AvatarFace character={character} viseme={lip.viseme} air={lip.air} mood={mood} size={compact ? 120 : 160} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-      <button
-        onClick={() => void model()}
-        disabled={lip.speaking}
-        data-testid="avatar-model"
-        className={`rounded-full px-4 py-1.5 text-sm font-black transition active:scale-95 disabled:opacity-50 ${
-          arena ? 'bg-arena-surface text-white ring-1 ring-white/20' : 'bg-white text-emerald-700 shadow'
-        }`}
-      >
-        👄 תראה ותשמע שוב
-      </button>
-      {!compact && <SecretButton childId={childId} sound={sound} variant={arena ? 'arena' : 'garden'} />}
-      </div>
+            👄 שוב
+          </button>
+        }
+      />
+
+      {source?.kind === 'none' && (
+        <InlineApproval
+          keys={[voiceKey(promptType, sound, wordId, sentenceId)]}
+          theme={arena ? 'arena' : 'garden'}
+          onDecided={(_, d) => {
+            if (d !== 'approved') return;
+            // Use the newly approved clip right away.
+            entryDone.current = true;
+            modelOnResolve.current = true;
+            setSrcRound((r) => r + 1);
+          }}
+        />
+      )}
       {!compact && (
         <details className={`max-w-sm text-center text-sm ${arena ? 'text-slate-300' : 'text-slate-500'}`}>
-          <summary className="cursor-pointer font-bold opacity-80">💡 איך עושים את הצליל?</summary>
+          <summary className="cursor-pointer font-bold opacity-80">💡 להורה: איך עושים את הצליל?</summary>
           <p data-testid="avatar-cue" className="mt-1">{cue.cue}</p>
           {source?.kind === 'none' && (
             <p className="mt-1 text-xs opacity-70" data-testid="avatar-no-audio">
-              אין עדיין קול לדוגמה: ההורה אומר/ת את המילה, והדמות מראה את הפה.
+              אין עדיין קול מאושר לדוגמה: ההורה אומר/ת את המילה, והדמות מראה את הפה.
             </p>
           )}
         </details>

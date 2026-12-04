@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TargetSound } from '@/lib/types';
 import { SOUND_POSE, type Viseme } from './visemes';
-import { getAudioCtx, playUrl, type Playing } from '@/lib/audio';
+import { getAudioCtx, type Playing } from '@/lib/audio';
+import { playVoice } from '@/voice/narrator';
 
 // Drives the avatar mouth from real audio: loudness opens the mouth, and when
 // the energy shifts to high frequencies (a hiss) the mouth snaps to the target
@@ -13,9 +14,11 @@ export function useLipSync(sound: TargetSound) {
   const raf = useRef<number>(0);
   const playing = useRef<Playing | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const token = useRef(0);
   const pose = SOUND_POSE[sound];
 
   const stop = useCallback(() => {
+    token.current++;
     cancelAnimationFrame(raf.current);
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -58,11 +61,16 @@ export function useLipSync(sound: TargetSound) {
   const speak = useCallback(
     async (url: string): Promise<void> => {
       stop();
+      const mine = token.current;
       setSpeaking(true);
       const ac = getAudioCtx();
       const analyser = ac?.createAnalyser() ?? null;
       if (analyser) analyser.fftSize = 1024;
-      const p = ac ? await playUrl(url, analyser ?? undefined) : null;
+      const p = ac ? await playVoice(url, analyser ?? undefined) : null;
+      if (mine !== token.current) {
+        p?.stop(); // stopped while loading
+        return;
+      }
       if (!p || !analyser || !ac) {
         // No audio possible right now (not unlocked yet, decode failure):
         // still show the mouth.

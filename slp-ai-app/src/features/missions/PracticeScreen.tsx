@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { repo } from '@/db/repo';
@@ -30,9 +31,12 @@ import { SoundBadge, soundDisplayName } from '@/components/SoundBadge';
 import { MuteToggle } from '@/components/MuteToggle';
 import { getMissionMeta } from '@/content';
 import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
-import { AvatarFace, type AvatarMood } from '@/avatar/AvatarFace';
+import type { AvatarMood } from '@/avatar/AvatarFace';
+import { TeacherPanel } from '@/avatar/TeacherPanel';
 import { useLipSync } from '@/avatar/useLipSync';
-import { resolveModelAudio } from '@/voice/voice';
+import { resolveModelAudio, voiceKey } from '@/voice/voice';
+import { lineUrls, narrate, voiceIdle, type LineId } from '@/voice/narrator';
+import { InlineApproval } from '@/voice/InlineApproval';
 import { isMuted, playClip } from '@/lib/media';
 
 interface MissionData {
@@ -171,7 +175,18 @@ export default function PracticeScreen() {
         theme === 'arena' ? 'bg-arena-bg text-white' : 'bg-garden-bg text-slate-900'
       }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        <NavButton
+          theme={theme}
+          testId="practice-back"
+          label={stepIndex === 0 ? 'חזרה לעולם' : 'לשלב הקודם'}
+          onClick={() => (stepIndex === 0 ? navigate(`/${childId}/today`) : setStepIndex((i) => Math.max(0, i - 1)))}
+        >
+          →
+        </NavButton>
+        <NavButton theme={theme} testId="practice-home" label="הביתה" onClick={() => navigate('/')}>
+          🏠
+        </NavButton>
         <div className="flex-1">
           <ProgressBar steps={mission.steps} index={stepIndex} theme={theme} />
         </div>
@@ -190,6 +205,34 @@ export default function PracticeScreen() {
         onAdvance={() => advance(mission)}
       />
     </main>
+  );
+}
+
+function NavButton({
+  theme,
+  testId,
+  label,
+  onClick,
+  children,
+}: {
+  theme: 'arena' | 'garden';
+  testId: string;
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      data-testid={testId}
+      aria-label={label}
+      title={label}
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-black transition active:scale-95 ${
+        theme === 'arena' ? 'bg-white/10 text-white ring-1 ring-white/15' : 'bg-white text-slate-700 shadow'
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -275,6 +318,9 @@ function StepView(props: StepViewProps) {
 
 function LaviBriefing({ mission, words, onAdvance }: StepViewProps) {
   const meta = getMissionMeta('lavi', mission.sound);
+  useEffect(() => {
+    void narrate('hello_lavi');
+  }, []);
   const missionWords = mission.steps
     .filter((s) => s.kind === 'word' && s.wordId)
     .map((s) => words[s.wordId!])
@@ -299,7 +345,7 @@ function LaviBriefing({ mission, words, onAdvance }: StepViewProps) {
         <Button
           variant="arena"
           onClick={() => {
-            playClip('lavi_mission_start');
+            void narrate('mission_start');
             onAdvance();
           }}
           data-testid="briefing-start"
@@ -313,6 +359,9 @@ function LaviBriefing({ mission, words, onAdvance }: StepViewProps) {
 
 function NivGreeting({ mission, onAdvance }: StepViewProps) {
   const meta = getMissionMeta('niv', mission.sound);
+  useEffect(() => {
+    void narrate('hello_niv');
+  }, []);
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
       <div className="text-[7rem] leading-none" aria-hidden="true">
@@ -321,7 +370,7 @@ function NivGreeting({ mission, onAdvance }: StepViewProps) {
       <h1 className="text-3xl font-black">הצליל שלנו: {soundDisplayName(mission.sound)}</h1>
       <button
         onClick={() => {
-          playClip('niv_find_animal');
+          void narrate('find_animal');
           onAdvance();
         }}
         data-testid="niv-greeting-start"
@@ -348,7 +397,9 @@ function RecordRateBlock({
   onAdvance,
   ratingTheme,
   ratingOptions,
+  intro,
 }: {
+  intro?: LineId;
   childId: ChildId;
   promptType: PromptType;
   refs: { wordId?: string; sentenceId?: string };
@@ -418,6 +469,7 @@ function RecordRateBlock({
         targetText={targetText}
         mood={mood}
         autoModel={autoModel}
+        intro={intro}
         compact={!!attempt}
       />
       {reps > 1 && (
@@ -606,6 +658,7 @@ function WarmupStep({ step, childId, mission, onRecord, onAdvance }: StepViewPro
         reps={step.reps}
         phase={mission.phase}
         promptType="isolated_sound"
+        intro="power_charging"
         refs={{}}
         sound={mission.sound}
         onRecord={onRecord}
@@ -632,6 +685,7 @@ function WordStep({ step, childId, words, mission, onRecord, onAdvance }: StepVi
         phase={mission.phase}
         targetText={word.textWithNikud ?? word.text}
         promptType="word"
+        intro="say_word"
         refs={{ wordId: word.id }}
         sound={mission.sound}
         onRecord={onRecord}
@@ -645,10 +699,6 @@ function WordStep({ step, childId, words, mission, onRecord, onAdvance }: StepVi
 
 function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }: StepViewProps) {
   const sentence = step.sentenceId ? sentences[step.sentenceId] : undefined;
-  // Boss arrival cue (game audio only).
-  useEffect(() => {
-    if (sentence) playClip('lavi_boss');
-  }, [sentence]);
   if (!sentence) {
     onAdvance();
     return null;
@@ -667,6 +717,7 @@ function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }
         reps={step.reps}
         phase={mission.phase}
         promptType="sentence"
+        intro="boss"
         refs={{ sentenceId: sentence.id }}
         sound={mission.sound}
         onRecord={onRecord}
@@ -692,19 +743,18 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
   const [heard, setHeard] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const lip = useLipSync(mission.sound);
-
-  useEffect(() => {
-    if (items.length === 0) onAdvance();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const alive = useRef(true);
+  const busy = useRef(false);
 
   // The avatar says each word in turn (human model > approved generated voice);
-  // with no audio it shows the mouth pose and the parent says the word.
-  const playSequence = async () => {
-    if (playing) return;
+  // with no audio it shows the mouth and the parent says the word.
+  const playSequence = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
     setPlaying(true);
     try {
       for (const w of items) {
+        if (!alive.current) return;
         setCurrent(w.id);
         const src = await resolveModelAudio(mission.sound, 'word', w.id);
         if (src.kind !== 'none' && !isMuted()) {
@@ -716,36 +766,67 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
         await new Promise((r) => setTimeout(r, 350));
       }
     } finally {
-      setCurrent(null);
-      setPlaying(false);
-      setHeard(true);
+      busy.current = false;
+      if (alive.current) {
+        setCurrent(null);
+        setPlaying(false);
+        setHeard(true);
+      }
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join('|'), lip, mission.sound]);
+
+  // On entry: "Let's listen, and watch my mouth" (EN → HE), then the words.
+  useEffect(() => {
+    alive.current = true;
+    if (items.length === 0) {
+      onAdvance();
+      return;
+    }
+    void (async () => {
+      await voiceIdle();
+      busy.current = true;
+      setPlaying(true);
+      if (!isMuted()) for (const u of await lineUrls('listen_mouth')) if (alive.current) await lip.speak(u);
+      busy.current = false;
+      if (alive.current) await playSequence();
+    })();
+    return () => {
+      alive.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (items.length === 0) return null;
   const garden = childId === 'niv';
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+    <section className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <h2 className="text-2xl font-black">בוא נקשיב לצליל {soundDisplayName(mission.sound)}</h2>
-      <AvatarFace
-        character={garden ? 'turtle' : 'lion'}
+      <TeacherPanel
+        childId={childId}
+        sound={mission.sound}
         viseme={lip.viseme}
         air={lip.air}
         mood={lip.speaking ? 'speaking' : heard ? 'happy' : 'idle'}
-        size={160}
+        speaking={lip.speaking}
+        onLessonStart={() => lip.stop()}
       />
-      <p className={garden ? 'text-slate-700' : 'text-slate-300'}>רק מקשיבים ומסתכלים על הפה — לא צריך להגיד עדיין.</p>
+      <InlineApproval
+        keys={items.map((w) => voiceKey('word', mission.sound, w.id))}
+        theme={garden ? 'garden' : 'arena'}
+        onDecided={() => {}}
+      />
       <div className="grid w-full grid-cols-2 gap-3">
         {items.map((w) => (
           <div
             key={w.id}
             data-testid={`focused-listening-word-${w.id}`}
-            className={`flex flex-col items-center gap-1 rounded-3xl bg-white p-4 text-slate-900 shadow-sm transition ${
+            className={`flex flex-col items-center gap-1 rounded-3xl bg-white p-3 text-slate-900 shadow-sm transition ${
               current === w.id ? 'scale-105 ring-4 ring-amber-400' : ''
             }`}
           >
-            <span className="text-5xl" aria-hidden="true">
+            <span className="text-4xl" aria-hidden="true">
               {wordEmoji(w)}
             </span>
             <span className="text-xl font-black">{w.text}</span>
@@ -753,12 +834,12 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
         ))}
       </div>
       <button
-        onClick={playSequence}
+        onClick={() => void playSequence()}
         disabled={playing}
         data-testid="focused-listening-play"
-        className="rounded-full bg-garden-accent px-10 py-6 text-2xl font-black text-white shadow-xl disabled:opacity-60"
+        className="rounded-full bg-garden-accent px-10 py-4 text-2xl font-black text-white shadow-xl disabled:opacity-60"
       >
-        {playing ? '🔊 מקשיבים…' : '🔊 שמע'}
+        {playing ? '🔊 מקשיבים…' : '🔊 שוב'}
       </button>
       <Button variant={garden ? 'garden' : 'arena'} onClick={onAdvance} data-testid="focused-listening-continue">
         {heard ? '▶️ קדימה' : 'אפשר להמשיך'}
@@ -835,6 +916,9 @@ function ContrastStep({ step, contrasts, mission, theme, onAdvance }: StepViewPr
 
 function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
   const target = step.wordId ? words[step.wordId] : undefined;
+  useEffect(() => {
+    void voiceIdle().then(() => narrate('which_one'));
+  }, []);
   const [chosen, setChosen] = useState<string | null>(null);
   const choices = (step.choiceWordIds ?? [])
     .map((id) => words[id])
@@ -895,10 +979,6 @@ function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
 
 function SayThreeStep({ step, childId, words, mission, onRecord, onAdvance }: StepViewProps) {
   const word = step.wordId ? words[step.wordId] : undefined;
-  // "say it together" cue (game audio only).
-  useEffect(() => {
-    if (word) playClip('niv_say_together');
-  }, [word]);
   if (!word) {
     onAdvance();
     return null;
@@ -910,6 +990,7 @@ function SayThreeStep({ step, childId, words, mission, onRecord, onAdvance }: St
       <RecordRateBlock
         childId={childId}
         reps={step.reps ?? 3}
+        intro="say_together"
         targetText={word.textWithNikud ?? word.text}
         promptType="word"
         refs={{ wordId: word.id }}

@@ -614,5 +614,39 @@ test.describe('Avatar coach + dose', () => {
     await expect(page.getByTestId('mouth-air')).toBeVisible({ timeout: 3000 });
     await page.getByTestId('secret-done').click();
   });
+  test('24. Practice: back/home, the built-in mouth teacher, bilingual bubble and inline voice approval', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('briefing-start').click();
+    // The secret is part of the screen: inside view + lesson chips, no extra button.
+    await expect(page.getByTestId('teacher-panel')).toBeVisible();
+    await expect(page.getByTestId('mouth-cutaway')).toBeVisible();
+    // Bilingual guidance: English first, Hebrew right under it.
+    await expect(page.getByTestId('avatar-bubble-en')).toHaveText(/[A-Za-z]/, { timeout: 8000 });
+    await page.getByTestId('lesson-chip-3').click();
+    await expect(page.getByTestId('mouth-cutaway')).toHaveAttribute('data-pose', 's', { timeout: 3000 });
+    await expect(page.getByTestId('lesson-text')).toBeVisible();
+    // Inline approval: listen first, then approve; the coach then uses the clip.
+    const bar = page.getByTestId('inline-approval');
+    await expect(bar).toBeVisible();
+    await expect(page.getByTestId('inline-approval-approve')).toBeDisabled();
+    await page.getByTestId('inline-approval-play').click();
+    await page.getByTestId('inline-approval-approve').click();
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'generated');
+    await expect(bar).toBeHidden();
+    // Back goes to the previous step; at the first step it returns to the world. Home goes home.
+    await page.getByTestId('skip-step').click();
+    await page.getByTestId('practice-back').click();
+    await expect(page.getByTestId('avatar-coach')).toBeVisible();
+    await page.getByTestId('practice-back').click();
+    await expect(page.getByTestId('briefing-start')).toBeVisible();
+    await page.getByTestId('practice-back').click();
+    await expect(page).toHaveURL(/#\/lavi\/today/);
+    await page.goBack();
+    await page.getByTestId('practice-home').click();
+    await expect(page.getByTestId('select-lavi')).toBeVisible();
+  });
 });
 

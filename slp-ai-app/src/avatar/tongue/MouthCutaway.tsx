@@ -56,14 +56,16 @@ export function MouthCutaway({
   highlight = null,
   labels = true,
   size = 340,
+  tweenMs = 650,
 }: {
   pose: PoseId;
   air?: AirKind;
   highlight?: Highlight;
   labels?: boolean;
   size?: number;
+  tweenMs?: number; // shorter while following live speech
 }) {
-  const pose = usePoseTween(POSES[poseId]);
+  const pose = usePoseTween(POSES[poseId], tweenMs);
   const a = jawAngle(pose);
   const tongue = smoothClosed(tonguePoints(pose));
   const atHome = poseId === 's' || poseId === 'sh' || poseId === 's_down';

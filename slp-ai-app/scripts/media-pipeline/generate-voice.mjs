@@ -68,6 +68,9 @@ const STYLE = {
     'You are a warm Israeli speech therapist. Read this Hebrew sentence slowly and clearly, ' +
     'in standard Israeli pronunciation, for a child to repeat:',
   line: 'You are a cheerful, warm coach for a young Israeli child. Say this in Hebrew, with energy and a smile:',
+  lineEn:
+    'You are a cheerful, warm coach for a young child who is learning English. ' +
+    'Say this in clear, simple, slightly slow English, with energy and a smile:',
   tip:
     'You are a warm, playful Israeli speech therapist explaining to a child where the tongue goes. ' +
     'Say this in Hebrew, slowly, clearly and kindly. Where a speech sound is written repeated (like סססס or שששש), produce that sound itself:',
@@ -99,6 +102,8 @@ function buildJobs() {
   }
   for (const [id, l] of Object.entries(lines)) {
     jobs.push({ key: `line:${id}`, kind: 'line', text: l.text, prompt: `${STYLE.line} ${l.speak}` });
+    // Bilingual guidance: the app plays the English line, then the Hebrew one.
+    if (l.en) jobs.push({ key: `line:${id}@en`, kind: 'line', text: l.en, prompt: `${STYLE.lineEn} ${l.en}` });
   }
   // "The secret of the sound" narration: one line per lesson step, per child.
   const lessons = JSON.parse(readFileSync(join(ROOT, 'src/avatar/tongue/lessons.json'), 'utf8'));
