@@ -897,6 +897,277 @@
       "voice": "Sulafat",
       "model": "gemini-2.5-pro-preview-tts",
       "hash": "fd45d134e3e3cf04"
+    },
+    "word:ts_kotz": {
+      "key": "word:ts_kotz",
+      "file": "generated/voice/word-ts_kotz.mp3",
+      "text": "קוץ",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "de4e8879bbe77159"
+    },
+    "line:your_turn@en": {
+      "key": "line:your_turn@en",
+      "file": "generated/voice/line-your_turn-en.mp3",
+      "text": "Your turn!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9f532a96813a7233"
+    },
+    "line:again@en": {
+      "key": "line:again@en",
+      "file": "generated/voice/line-again-en.mp3",
+      "text": "One more time!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "6545b378fdb4d073"
+    },
+    "line:great@en": {
+      "key": "line:great@en",
+      "file": "generated/voice/line-great-en.mp3",
+      "text": "Great job!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "8910bdf38df5d08d"
+    },
+    "line:great_try@en": {
+      "key": "line:great_try@en",
+      "file": "generated/voice/line-great_try-en.mp3",
+      "text": "Nice try!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "ecd497e5c1295180"
+    },
+    "line:reps_done@en": {
+      "key": "line:reps_done@en",
+      "file": "generated/voice/line-reps_done-en.mp3",
+      "text": "Champion! We finished!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "71e6cd7b1da34899"
+    },
+    "line:hello_lavi@en": {
+      "key": "line:hello_lavi@en",
+      "file": "generated/voice/line-hello_lavi-en.mp3",
+      "text": "Hi Lavi! Ready for power training?",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a5dfad7e9f725609"
+    },
+    "line:hello_niv@en": {
+      "key": "line:hello_niv@en",
+      "file": "generated/voice/line-hello_niv-en.mp3",
+      "text": "Hi Niv! Let's play in the garden!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "d8c6f5660868e10c"
+    },
+    "line:mission_start": {
+      "key": "line:mission_start",
+      "file": "generated/voice/line-mission_start.mp3",
+      "text": "המשימה מתחילה! יאללה! 🚀",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "e9d6ef16687562ea"
+    },
+    "line:mission_start@en": {
+      "key": "line:mission_start@en",
+      "file": "generated/voice/line-mission_start-en.mp3",
+      "text": "Mission start! Let's go!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "af55f9b79120801d"
+    },
+    "line:power_charging": {
+      "key": "line:power_charging",
+      "file": "generated/voice/line-power_charging.mp3",
+      "text": "טוענים כוח! ⚡",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "555ff691df1307f8"
+    },
+    "line:power_charging@en": {
+      "key": "line:power_charging@en",
+      "file": "generated/voice/line-power_charging-en.mp3",
+      "text": "Power charging up!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "d464b92ef1c854e4"
+    },
+    "line:say_word": {
+      "key": "line:say_word",
+      "file": "generated/voice/line-say_word.mp3",
+      "text": "תסתכל על הפה שלי ותגיד את המילה",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a44b611bf6cb576f"
+    },
+    "line:say_word@en": {
+      "key": "line:say_word@en",
+      "file": "generated/voice/line-say_word-en.mp3",
+      "text": "Watch my mouth, and say the word!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "c04b39c0e70c53da"
+    },
+    "line:boss": {
+      "key": "line:boss",
+      "file": "generated/voice/line-boss.mp3",
+      "text": "אתגר הבוס! אתה יכול! 👑",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "95bc7ec3cf12f438"
+    },
+    "line:boss@en": {
+      "key": "line:boss@en",
+      "file": "generated/voice/line-boss-en.mp3",
+      "text": "Boss challenge! You've got this!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "40bc48f5c4e947a1"
+    },
+    "line:mission_complete": {
+      "key": "line:mission_complete",
+      "file": "generated/voice/line-mission_complete.mp3",
+      "text": "המשימה הושלמה! כל הכבוד! 🏆",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "5c65ee86a08f934c"
+    },
+    "line:mission_complete@en": {
+      "key": "line:mission_complete@en",
+      "file": "generated/voice/line-mission_complete-en.mp3",
+      "text": "Mission complete! Great job!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a7eb0a783b308a2b"
+    },
+    "line:find_animal": {
+      "key": "line:find_animal",
+      "file": "generated/voice/line-find_animal.mp3",
+      "text": "בוא נמצא את החיה! 🔎",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "5a9bb435010da237"
+    },
+    "line:find_animal@en": {
+      "key": "line:find_animal@en",
+      "file": "generated/voice/line-find_animal-en.mp3",
+      "text": "Let's find the animal!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "df2b029d8cc41f32"
+    },
+    "line:listen_mouth": {
+      "key": "line:listen_mouth",
+      "file": "generated/voice/line-listen_mouth.mp3",
+      "text": "בוא נקשיב, ותסתכל על הפה שלי 👀",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f474495e3bd25397"
+    },
+    "line:listen_mouth@en": {
+      "key": "line:listen_mouth@en",
+      "file": "generated/voice/line-listen_mouth-en.mp3",
+      "text": "Let's listen, and watch my mouth!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "d6136048da825564"
+    },
+    "line:which_one@en": {
+      "key": "line:which_one@en",
+      "file": "generated/voice/line-which_one-en.mp3",
+      "text": "Where is it?",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "0f8b82a964e216e8"
+    },
+    "line:say_together": {
+      "key": "line:say_together",
+      "file": "generated/voice/line-say_together.mp3",
+      "text": "עכשיו תגיד איתי! 🗣️",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "88a82a0eafbfd6a7"
+    },
+    "line:say_together@en": {
+      "key": "line:say_together@en",
+      "file": "generated/voice/line-say_together-en.mp3",
+      "text": "Now say it with me!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "fa03c632cebc7213"
+    },
+    "line:count": {
+      "key": "line:count",
+      "file": "generated/voice/line-count.mp3",
+      "text": "אחת… שתיים… שלוש!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "3ffdbfd94fddbbaf"
+    },
+    "line:count@en": {
+      "key": "line:count@en",
+      "file": "generated/voice/line-count-en.mp3",
+      "text": "One... two... three!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f39cb5c95e02d965"
+    },
+    "line:star": {
+      "key": "line:star",
+      "file": "generated/voice/line-star.mp3",
+      "text": "קיבלנו כוכב! יש! ⭐",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "fb7d8e70977909d0"
+    },
+    "line:star@en": {
+      "key": "line:star@en",
+      "file": "generated/voice/line-star-en.mp3",
+      "text": "We got a star! Yay!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "981af9c39cfb9dac"
+    },
+    "line:which_one": {
+      "key": "line:which_one",
+      "file": "generated/voice/line-which_one.mp3",
+      "text": "איפה התמונה? 🔎",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "89b52faa15df8eec"
     }
   },
   "blocked": {
