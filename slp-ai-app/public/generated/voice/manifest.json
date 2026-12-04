@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "clips": {
+    "sound:sh": {
+      "key": "sound:sh",
+      "file": "generated/voice/sound-sh.mp3",
+      "text": "שששש",
+      "kind": "sound",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "095b3ebf324db0af"
+    },
+    "sound:ts": {
+      "key": "sound:ts",
+      "file": "generated/voice/sound-ts.mp3",
+      "text": "צ… צ… צ",
+      "kind": "sound",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "aec1988d876fc449"
+    },
+    "word:s_sus": {
+      "key": "word:s_sus",
+      "file": "generated/voice/word-s_sus.mp3",
+      "text": "סוס",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a5b6f3f580721b30"
+    },
+    "word:s_sir": {
+      "key": "word:s_sir",
+      "file": "generated/voice/word-s_sir.mp3",
+      "text": "סיר",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "c87fba9476281e2a"
+    },
+    "word:s_saba": {
+      "key": "word:s_saba",
+      "file": "generated/voice/word-s_saba.mp3",
+      "text": "סבא",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "829d19e956fa4eb5"
+    },
+    "word:s_sabon": {
+      "key": "word:s_sabon",
+      "file": "generated/voice/word-s_sabon.mp3",
+      "text": "סבון",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "be13dcebf8239e92"
+    },
+    "word:s_sal": {
+      "key": "word:s_sal",
+      "file": "generated/voice/word-s_sal.mp3",
+      "text": "סל",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "20cec87cdf2784ff"
+    },
+    "word:s_kos": {
+      "key": "word:s_kos",
+      "file": "generated/voice/word-s_kos.mp3",
+      "text": "כוס",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bffbd2ec7f449891"
+    },
+    "word:s_safsal": {
+      "key": "word:s_safsal",
+      "file": "generated/voice/word-s_safsal.mp3",
+      "text": "ספסל",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f254142e1ef2ff6b"
+    },
+    "word:s_masrek": {
+      "key": "word:s_masrek",
+      "file": "generated/voice/word-s_masrek.mp3",
+      "text": "מסרק",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "604d7a6eca30293e"
+    },
+    "word:s_misnenet": {
+      "key": "word:s_misnenet",
+      "file": "generated/voice/word-s_misnenet.mp3",
+      "text": "מסננת",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "95509851fc5c9264"
+    },
+    "word:s_panas": {
+      "key": "word:s_panas",
+      "file": "generated/voice/word-s_panas.mp3",
+      "text": "פנס",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f8d906669eaa57e9"
+    },
+    "word:s_maslul": {
+      "key": "word:s_maslul",
+      "file": "generated/voice/word-s_maslul.mp3",
+      "text": "מסלול",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "513ee8be47d250db"
+    },
+    "word:s_misderon": {
+      "key": "word:s_misderon",
+      "file": "generated/voice/word-s_misderon.mp3",
+      "text": "מסדרון",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "22add4006a3d3ae2"
+    },
+    "word:s_mesiba": {
+      "key": "word:s_mesiba",
+      "file": "generated/voice/word-s_mesiba.mp3",
+      "text": "מסיבה",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "ce80714e62c7d7c0"
+    },
+    "word:s_nesikha": {
+      "key": "word:s_nesikha",
+      "file": "generated/voice/word-s_nesikha.mp3",
+      "text": "נסיכה",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "0fd66ffc9c114aad"
+    },
+    "word:s_asita": {
+      "key": "word:s_asita",
+      "file": "generated/voice/word-s_asita.mp3",
+      "text": "עשית",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "e2b233985e4416a9"
+    },
+    "word:s_ose": {
+      "key": "word:s_ose",
+      "file": "generated/voice/word-s_ose.mp3",
+      "text": "עושה",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9c6a38c749fcb82d"
+    },
+    "word:s_asar": {
+      "key": "word:s_asar",
+      "file": "generated/voice/word-s_asar.mp3",
+      "text": "עשר",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "908621732e2109b5"
+    },
+    "word:s_masait": {
+      "key": "word:s_masait",
+      "file": "generated/voice/word-s_masait.mp3",
+      "text": "משאית",
+      "kind": "word",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "475b94bf9be23083"
+    },
+    "word:sh_shemesh": {
+      "key": "word:sh_shemesh",
+      "file": "generated/voice/word-sh_shemesh.mp3",
+      "text": "שמש",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bee7818c9f011a6d"
+    },
+    "word:sh_shir": {
+      "key": "word:sh_shir",
+      "file": "generated/voice/word-sh_shir.mp3",
+      "text": "שיר",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f80fc28642494469"
+    },
+    "word:sh_shoko": {
+      "key": "word:sh_shoko",
+      "file": "generated/voice/word-sh_shoko.mp3",
+      "text": "שוקו",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "261dfbbf714cf92c"
+    },
+    "word:sh_dvash": {
+      "key": "word:sh_dvash",
+      "file": "generated/voice/word-sh_dvash.mp3",
+      "text": "דבש",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "c4a6ec42291b3aba"
+    },
+    "word:sh_hadash": {
+      "key": "word:sh_hadash",
+      "file": "generated/voice/word-sh_hadash.mp3",
+      "text": "חדש",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "302dcc4d27e34b07"
+    },
+    "word:sh_shokolad": {
+      "key": "word:sh_shokolad",
+      "file": "generated/voice/word-sh_shokolad.mp3",
+      "text": "שוקולד",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "8111b630c0d6211f"
+    },
+    "word:sh_mivreshet": {
+      "key": "word:sh_mivreshet",
+      "file": "generated/voice/word-sh_mivreshet.mp3",
+      "text": "מברשת",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a01818899e32c2a7"
+    },
+    "word:sh_mishkafaim": {
+      "key": "word:sh_mishkafaim",
+      "file": "generated/voice/word-sh_mishkafaim.mp3",
+      "text": "משקפיים",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "eb000409e992a88a"
+    },
+    "word:sh_hodesh": {
+      "key": "word:sh_hodesh",
+      "file": "generated/voice/word-sh_hodesh.mp3",
+      "text": "חודש",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "2044b8a836e8ab13"
+    },
+    "word:ts_tzav": {
+      "key": "word:ts_tzav",
+      "file": "generated/voice/word-ts_tzav.mp3",
+      "text": "צב",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "54cd32289978027e"
+    },
+    "word:ts_tzel": {
+      "key": "word:ts_tzel",
+      "file": "generated/voice/word-ts_tzel.mp3",
+      "text": "צל",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "cb0be2d6b7e6cca5"
+    },
+    "word:ts_etz": {
+      "key": "word:ts_etz",
+      "file": "generated/voice/word-ts_etz.mp3",
+      "text": "עץ",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "86e5f38e299c2647"
+    },
+    "word:ts_hetz": {
+      "key": "word:ts_hetz",
+      "file": "generated/voice/word-ts_hetz.mp3",
+      "text": "חץ",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "af4efa906a999645"
+    },
+    "word:ts_beytsa": {
+      "key": "word:ts_beytsa",
+      "file": "generated/voice/word-ts_beytsa.mp3",
+      "text": "ביצה",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "e438c0da3a759626"
+    },
+    "word:ts_tzipor": {
+      "key": "word:ts_tzipor",
+      "file": "generated/voice/word-ts_tzipor.mp3",
+      "text": "ציפור",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "45e3ecdedc2adff2"
+    },
+    "word:ts_tzalahat": {
+      "key": "word:ts_tzalahat",
+      "file": "generated/voice/word-ts_tzalahat.mp3",
+      "text": "צלחת",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9227bdc48f44202d"
+    },
+    "word:ts_tznon": {
+      "key": "word:ts_tznon",
+      "file": "generated/voice/word-ts_tznon.mp3",
+      "text": "צנון",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "c291baf21970f349"
+    },
+    "word:ts_tzaatzua": {
+      "key": "word:ts_tzaatzua",
+      "file": "generated/voice/word-ts_tzaatzua.mp3",
+      "text": "צעצוע",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a033f478d174b787"
+    },
+    "word:ts_matzlema": {
+      "key": "word:ts_matzlema",
+      "file": "generated/voice/word-ts_matzlema.mp3",
+      "text": "מצלמה",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "4d52901da3e74574"
+    },
+    "word:ts_notzetz": {
+      "key": "word:ts_notzetz",
+      "file": "generated/voice/word-ts_notzetz.mp3",
+      "text": "נוצץ",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "4aeeb9efd8f25a07"
+    },
+    "word:ts_nitzan": {
+      "key": "word:ts_nitzan",
+      "file": "generated/voice/word-ts_nitzan.mp3",
+      "text": "ניצן",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "da939171ca7980ac"
+    },
+    "word:ts_otzer": {
+      "key": "word:ts_otzer",
+      "file": "generated/voice/word-ts_otzer.mp3",
+      "text": "עוצר",
+      "kind": "word",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "93065c644af0bfe2"
+    },
+    "word:ch_chips": {
+      "key": "word:ch_chips",
+      "file": "generated/voice/word-ch_chips.mp3",
+      "text": "צ׳יפס",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "10b643d94c2e9aba"
+    },
+    "word:ch_chita": {
+      "key": "word:ch_chita",
+      "file": "generated/voice/word-ch_chita.mp3",
+      "text": "צ׳יטה",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "2c859eb90e72e317"
+    },
+    "word:ch_chili": {
+      "key": "word:ch_chili",
+      "file": "generated/voice/word-ch_chili.mp3",
+      "text": "צ׳ילי",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "56f33324fe344759"
+    },
+    "word:ch_charlie": {
+      "key": "word:ch_charlie",
+      "file": "generated/voice/word-ch_charlie.mp3",
+      "text": "צ׳ארלי",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "ceace0e9764e786f"
+    },
+    "word:ch_sandwich": {
+      "key": "word:ch_sandwich",
+      "file": "generated/voice/word-ch_sandwich.mp3",
+      "text": "סנדוויץ׳",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a1eaa6f73554c0c9"
+    },
+    "sentence:s_sentence_1": {
+      "key": "sentence:s_sentence_1",
+      "file": "generated/voice/sentence-s_sentence_1.mp3",
+      "text": "הסוס נוסע במסלול.",
+      "kind": "sentence",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "38a3a539d1f401e9"
+    },
+    "sentence:s_sentence_2": {
+      "key": "sentence:s_sentence_2",
+      "file": "generated/voice/sentence-s_sentence_2.mp3",
+      "text": "הנסיכה נוסעת למסיבה.",
+      "kind": "sentence",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "863e1c20fb78caf5"
+    },
+    "sentence:sh_sentence_1": {
+      "key": "sentence:sh_sentence_1",
+      "file": "generated/voice/sentence-sh_sentence_1.mp3",
+      "text": "השמש זורחת מעל השטיח.",
+      "kind": "sentence",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "1fa1721c2c493768"
+    },
+    "sentence:ts_sentence_1": {
+      "key": "sentence:ts_sentence_1",
+      "file": "generated/voice/sentence-ts_sentence_1.mp3",
+      "text": "הציפור מצאה צעצוע נוצץ.",
+      "kind": "sentence",
+      "sound": "ts",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "cc97dd564579ca8b"
+    },
+    "sentence:ch_sentence_1": {
+      "key": "sentence:ch_sentence_1",
+      "file": "generated/voice/sentence-ch_sentence_1.mp3",
+      "text": "צ׳ארלי אכל צ׳יפס עם קטשופ.",
+      "kind": "sentence",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "646ecaa2081ae140"
+    },
+    "line:your_turn": {
+      "key": "line:your_turn",
+      "file": "generated/voice/line-your_turn.mp3",
+      "text": "עכשיו אתה! 🎤",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "ecb7177d0a3249e0"
+    },
+    "line:again": {
+      "key": "line:again",
+      "file": "generated/voice/line-again.mp3",
+      "text": "עוד פעם! 🔁",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "af2b25cfdfec4571"
+    },
+    "line:great": {
+      "key": "line:great",
+      "file": "generated/voice/line-great.mp3",
+      "text": "כל הכבוד! ⭐",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "f78c8b41b199bf03"
+    },
+    "line:great_try": {
+      "key": "line:great_try",
+      "file": "generated/voice/line-great_try.mp3",
+      "text": "יופי של ניסיון! 💪",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "51edf09cfeeb11ab"
+    },
+    "line:reps_done": {
+      "key": "line:reps_done",
+      "file": "generated/voice/line-reps_done.mp3",
+      "text": "אלוף! סיימנו את החזרות 🏆",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "60f5b83cbf9aeab1"
+    },
+    "line:hello_lavi": {
+      "key": "line:hello_lavi",
+      "file": "generated/voice/line-hello_lavi.mp3",
+      "text": "שלום לביא! מוכן לאימון כוח?",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9e8283a3cd75eee6"
+    },
+    "line:hello_niv": {
+      "key": "line:hello_niv",
+      "file": "generated/voice/line-hello_niv.mp3",
+      "text": "שלום ניב! בוא נשחק בגינה 🌼",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "752c0924f1c85b9d"
+    },
+    "line:tip_lavi_s_1": {
+      "key": "line:tip_lavi_s_1",
+      "file": "generated/voice/line-tip_lavi_s_1.mp3",
+      "text": "חיוך גדול. מושכים את השפתיים לצדדים, כמו בצילום.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "1c307a8a139594e5"
+    },
+    "line:tip_lavi_s_2": {
+      "key": "line:tip_lavi_s_2",
+      "file": "generated/voice/line-tip_lavi_s_2.mp3",
+      "text": "שיניים כמעט נוגעות. סוגרים את השיניים ומשאירים רווח קטנטן, דק כמו דף.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "c63749ab074ec6b6"
+    },
+    "line:tip_lavi_s_3": {
+      "key": "line:tip_lavi_s_3",
+      "file": "generated/voice/line-tip_lavi_s_3.mp3",
+      "text": "הלשון הולכת הביתה. קצה הלשון עולה ומתחבא מאחורי השיניים העליונות, ממש מתחת לגבעה. לא נוגע, ולא יוצא החוצה.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "516ba01dcef401d7"
+    },
+    "line:tip_lavi_s_4": {
+      "key": "line:tip_lavi_s_4",
+      "file": "generated/voice/line-tip_lavi_s_4.mp3",
+      "text": "אוויר דק מהאמצע. נושפים חוט אוויר דק וחזק, שעובר מעל הלשון ויוצא בין השיניים: סססס",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "031ca4e4de4b4763"
+    },
+    "line:tip_lavi_s_5": {
+      "key": "line:tip_lavi_s_5",
+      "file": "generated/voice/line-tip_lavi_s_5.mp3",
+      "text": "ככה לא. אם הלשון בורחת החוצה בין השיניים, הס׳ נשמע מעורבב. מחזירים אותה הביתה!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a1777dcb5d1a2661"
+    },
+    "line:tip_lavi_s_6": {
+      "key": "line:tip_lavi_s_6",
+      "file": "generated/voice/line-tip_lavi_s_6.mp3",
+      "text": "בדיקה. שים יד מול הפה ותגיד סססס. מרגיש חוט אוויר קר ודק? מעולה!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "36233c0363e44ffe"
+    },
+    "line:tip_niv_s_1": {
+      "key": "line:tip_niv_s_1",
+      "file": "generated/voice/line-tip_niv_s_1.mp3",
+      "text": "הנחש מחייך",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a84513feeafab4fe"
+    },
+    "line:tip_niv_s_2": {
+      "key": "line:tip_niv_s_2",
+      "file": "generated/voice/line-tip_niv_s_2.mp3",
+      "text": "סוגרים את השיניים",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9b5bc4d5180b0ba2"
+    },
+    "line:tip_niv_s_3": {
+      "key": "line:tip_niv_s_3",
+      "file": "generated/voice/line-tip_niv_s_3.mp3",
+      "text": "הלשון הולכת לבית שלה",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "539269664f7ba395"
+    },
+    "line:tip_niv_s_4": {
+      "key": "line:tip_niv_s_4",
+      "file": "generated/voice/line-tip_niv_s_4.mp3",
+      "text": "הנחש לוחש: סססס",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "03369d7002cc2c43"
+    },
+    "line:tip_lavi_sh_1": {
+      "key": "line:tip_lavi_sh_1",
+      "file": "generated/voice/line-tip_lavi_sh_1.mp3",
+      "text": "שפתיים של דג. מעגלים את השפתיים ודוחפים אותן קדימה, כמו נשיקה.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "7faf6dadd73cb2e3"
+    },
+    "line:tip_lavi_sh_2": {
+      "key": "line:tip_lavi_sh_2",
+      "file": "generated/voice/line-tip_lavi_sh_2.mp3",
+      "text": "הלשון זזה קצת אחורה. הלשון עולה, אבל עומדת קצת מאחורי הגבעה, ונהיית רחבה.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "e09726a7312fd790"
+    },
+    "line:tip_lavi_sh_3": {
+      "key": "line:tip_lavi_sh_3",
+      "file": "generated/voice/line-tip_lavi_sh_3.mp3",
+      "text": "רוח רחבה וחמה. נושפים רוח רחבה ורכה: שששש",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bd421ec462f41284"
+    },
+    "line:tip_lavi_sh_4": {
+      "key": "line:tip_lavi_sh_4",
+      "file": "generated/voice/line-tip_lavi_sh_4.mp3",
+      "text": "בדיקה. שים יד מול הפה: הרוח של ש׳ רחבה וחמה יותר מהרוח של ס׳.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "477bbcb7cfe2b23f"
+    },
+    "line:tip_niv_sh_1": {
+      "key": "line:tip_niv_sh_1",
+      "file": "generated/voice/line-tip_niv_sh_1.mp3",
+      "text": "פה של דג",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "4e18efe1f71e3d30"
+    },
+    "line:tip_niv_sh_2": {
+      "key": "line:tip_niv_sh_2",
+      "file": "generated/voice/line-tip_niv_sh_2.mp3",
+      "text": "שששש... התינוק ישן",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "96966601a8711735"
+    },
+    "line:tip_lavi_ts_1": {
+      "key": "line:tip_lavi_ts_1",
+      "file": "generated/voice/line-tip_lavi_ts_1.mp3",
+      "text": "חיוך, שיניים כמעט נוגעות. בדיוק כמו בהתחלה של ס׳.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bfe0b7745d9c5fb1"
+    },
+    "line:tip_lavi_ts_2": {
+      "key": "line:tip_lavi_ts_2",
+      "file": "generated/voice/line-tip_lavi_ts_2.mp3",
+      "text": "הלשון נוגעת בגבעה. קצה הלשון נצמד לגבעה, כמו כשאומרים ט׳.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "0212f09d9376245f"
+    },
+    "line:tip_lavi_ts_3": {
+      "key": "line:tip_lavi_ts_3",
+      "file": "generated/voice/line-tip_lavi_ts_3.mp3",
+      "text": "טיק... ססס!. הלשון קופצת מהגבעה, ומיד יוצא אוויר דק של ס׳. ביחד: צ!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "521ecd1d77c354bc"
+    },
+    "line:tip_niv_ts_1": {
+      "key": "line:tip_niv_ts_1",
+      "file": "generated/voice/line-tip_niv_ts_1.mp3",
+      "text": "הלשון על הגבעה",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "3f3d5da9592b32fb"
+    },
+    "line:tip_niv_ts_2": {
+      "key": "line:tip_niv_ts_2",
+      "file": "generated/voice/line-tip_niv_ts_2.mp3",
+      "text": "קופצת! צ! צ! צ!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "1f6620f2dc0e2940"
+    },
+    "line:tip_lavi_ch_1": {
+      "key": "line:tip_lavi_ch_1",
+      "file": "generated/voice/line-tip_lavi_ch_1.mp3",
+      "text": "שפתיים של דג. כמו בש׳: מעגלים את השפתיים קדימה.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "76167b61a3ddc837"
+    },
+    "line:tip_lavi_ch_2": {
+      "key": "line:tip_lavi_ch_2",
+      "file": "generated/voice/line-tip_lavi_ch_2.mp3",
+      "text": "הלשון נוגעת, קצת יותר אחורה. קצה הלשון נצמד ממש מאחורי הגבעה.",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "3a67b98bb454c8f2"
+    },
+    "line:tip_lavi_ch_3": {
+      "key": "line:tip_lavi_ch_3",
+      "file": "generated/voice/line-tip_lavi_ch_3.mp3",
+      "text": "טיק... שששש!. הלשון קופצת, ומיד יוצאת רוח רחבה של ש׳: צ׳",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "fd2d7dda253bd1fa"
+    },
+    "line:tip_lavi_ch_4": {
+      "key": "line:tip_lavi_ch_4",
+      "file": "generated/voice/line-tip_lavi_ch_4.mp3",
+      "text": "בדיקה. תגיד צ׳יפס! מרגיש קפיצה ואחריה רוח רחבה?",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bf9bc36e255b0f74"
+    },
+    "line:tip_niv_ch_1": {
+      "key": "line:tip_niv_ch_1",
+      "file": "generated/voice/line-tip_niv_ch_1.mp3",
+      "text": "פה של דג",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "4e18efe1f71e3d30"
+    },
+    "line:tip_niv_ch_2": {
+      "key": "line:tip_niv_ch_2",
+      "file": "generated/voice/line-tip_niv_ch_2.mp3",
+      "text": "הרכבת: צ׳ו-צ׳ו!",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "4c755427e89336e5"
+    },
+    "sound:s": {
+      "key": "sound:s",
+      "file": "generated/voice/sound-s.mp3",
+      "text": "סססס",
+      "kind": "sound",
+      "sound": "s",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "bf752d66e3db784f"
+    },
+    "sound:ch": {
+      "key": "sound:ch",
+      "file": "generated/voice/sound-ch.mp3",
+      "text": "צ׳… צ׳… צ׳",
+      "kind": "sound",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "a2bc2b8c84c28da9"
+    },
+    "word:sh_shtiah": {
+      "key": "word:sh_shtiah",
+      "file": "generated/voice/word-sh_shtiah.mp3",
+      "text": "שטיח",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "b9c0b9aaeac24879"
+    },
+    "word:sh_bikush": {
+      "key": "word:sh_bikush",
+      "file": "generated/voice/word-sh_bikush.mp3",
+      "text": "ביקוש",
+      "kind": "word",
+      "sound": "sh",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "b01735350950e9d0"
+    },
+    "word:ch_ketchup": {
+      "key": "word:ch_ketchup",
+      "file": "generated/voice/word-ch_ketchup.mp3",
+      "text": "קטשופ",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "06cd339ff4f2a2cc"
+    },
+    "word:ch_chikchak": {
+      "key": "word:ch_chikchak",
+      "file": "generated/voice/word-ch_chikchak.mp3",
+      "text": "צ׳יק־צ׳ק",
+      "kind": "word",
+      "sound": "ch",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "9907c13bba0a7739"
+    },
+    "line:tip_lavi_ts_4": {
+      "key": "line:tip_lavi_ts_4",
+      "file": "generated/voice/line-tip_lavi_ts_4.mp3",
+      "text": "בדיקה. תגיד צ צ צ. מרגיש את הקפיצה הקטנה של הלשון?",
+      "kind": "line",
+      "voice": "Sulafat",
+      "model": "gemini-2.5-pro-preview-tts",
+      "hash": "5b5ab61d7f4dd9d3"
+    }
+  }
+}
