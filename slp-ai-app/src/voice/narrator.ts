@@ -4,7 +4,7 @@
 //
 // Guidance lines are bilingual: English first, Hebrew right after it. The boys
 // hear the English phrase and immediately get its meaning in Hebrew.
-import { playUrl, type Playing } from '@/lib/audio';
+import { getAudioCtx, playUrl, type Playing } from '@/lib/audio';
 import { assetUrl, isMuted, loadMediaManifest } from '@/lib/media';
 import { getVoiceClip, lineClipUrl } from './voice';
 import LINES from './lines.json';
@@ -44,12 +44,48 @@ let current: Playing | null = null;
 let gen = 0;
 let sequence: Promise<void> = Promise.resolve();
 
-// Play one clip on the shared channel (stops whatever was playing).
+// ---- What the companion sees: the live voice, and the caption ----
+let voiceAnalyser: AnalyserNode | null = null;
+export function getVoiceAnalyser(): AnalyserNode | null {
+  const c = getAudioCtx();
+  if (!c) return null;
+  if (!voiceAnalyser || voiceAnalyser.context !== c) {
+    voiceAnalyser = c.createAnalyser();
+    voiceAnalyser.fftSize = 1024;
+  }
+  return voiceAnalyser;
+}
+
+export interface Caption {
+  he: string;
+  en?: string;
+}
+let caption: Caption | null = null;
+const listeners = new Set<() => void>();
+export function setCaption(c: Caption | null): void {
+  caption = c;
+  listeners.forEach((l) => l());
+}
+export function getCaption(): Caption | null {
+  return caption;
+}
+export function subscribeCaption(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+export function isVoicePlaying(): boolean {
+  return current !== null;
+}
+
+// Play one clip on the shared channel (stops whatever was playing). Every
+// clip also feeds the companion's analyser, so its mouth follows any voice.
 export async function playVoice(url: string, analyser?: AnalyserNode): Promise<Playing | null> {
   const my = ++gen;
   current?.stop();
   current = null;
-  const p = await playUrl(url, analyser);
+  const shared = getVoiceAnalyser();
+  const taps = [analyser, shared].filter(Boolean) as AnalyserNode[];
+  const p = await playUrl(url, taps);
   if (my !== gen) {
     p?.stop();
     return null;
@@ -70,6 +106,8 @@ export function stopVoice(): void {
 // Say a guidance line (EN → HE) without a face. Resolves when it has finished
 // or was interrupted.
 export function narrate(id: LineId): Promise<void> {
+  const l = lineInfo(id);
+  setCaption({ he: l.text, en: l.en });
   const run = (async () => {
     if (isMuted()) return;
     const urls = await lineUrls(id);

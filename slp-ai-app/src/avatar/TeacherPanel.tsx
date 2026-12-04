@@ -54,7 +54,9 @@ export function TeacherPanel({
   bubble,
   onLessonStart,
   action,
+  showFace = true,
 }: {
+  showFace?: boolean; // the practice screen has the big companion instead
   action?: React.ReactNode; // e.g. the "watch and listen again" button, on the panel
   childId: ChildId;
   sound: TargetSound;
@@ -123,7 +125,7 @@ export function TeacherPanel({
 
   const live = livePose(sound, viseme, air);
   const shown = override ?? { pose: live.pose, air: live.air, highlight: null, viseme };
-  const width = compact ? 'max-w-[13rem]' : 'max-w-[17.5rem]';
+  const width = compact ? 'max-w-[12.25rem]' : 'max-w-[15rem]';
 
   return (
     <div className="flex w-full flex-col items-center gap-2" data-testid="teacher-panel">
@@ -135,12 +137,12 @@ export function TeacherPanel({
             air={shown.air}
             highlight={shown.highlight}
             labels={arena && !compact}
-            size={compact ? 208 : 280}
+            size={compact ? 196 : 240}
             tweenMs={override ? 650 : 170}
           />
         </div>
         {/* the same mouth from the front: the child's coach */}
-        <div className={`absolute -bottom-3 -right-2 rounded-full p-0.5 ${arena ? 'bg-slate-900 ring-2 ring-cyan-300/50' : 'bg-white shadow-lg'}`}>
+        {showFace && <div className={`absolute -bottom-3 -right-2 rounded-full p-0.5 ${arena ? 'bg-slate-900 ring-2 ring-cyan-300/50' : 'bg-white shadow-lg'}`}>
           <AvatarFace
             character={arena ? 'lion' : 'turtle'}
             viseme={shown.viseme}
@@ -148,7 +150,7 @@ export function TeacherPanel({
             mood={mood}
             size={compact ? 56 : 74}
           />
-        </div>
+        </div>}
         {action && <div className="absolute -bottom-3 -left-2">{action}</div>}
       </div>
       {!compact && (

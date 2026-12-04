@@ -37,7 +37,8 @@ import type { AvatarMood } from '@/avatar/AvatarFace';
 import { TeacherPanel } from '@/avatar/TeacherPanel';
 import { useLipSync } from '@/avatar/useLipSync';
 import { resolveModelAudio, voiceKey } from '@/voice/voice';
-import { lineUrls, narrate, playVoice, voiceIdle, type LineId } from '@/voice/narrator';
+import { lineUrls, narrate, playVoice, setCaption, stopVoice, voiceIdle, type LineId } from '@/voice/narrator';
+import { Companion, cheerCompanion } from '@/avatar/Companion';
 import { InlineApproval } from '@/voice/InlineApproval';
 import { SystemCheck } from '@/components/SystemCheck';
 import { checkAttempt } from '@/lib/checkAttempt';
@@ -55,6 +56,13 @@ interface MissionData {
 export default function PracticeScreen() {
   const { childId, missionId } = useParams<{ childId: ChildId; missionId: string }>();
   useEffect(() => setVoicePace(paceForChild(childId)), [childId]);
+  useEffect(() => {
+    setCaption(null);
+    return () => {
+      stopVoice();
+      setCaption(null);
+    };
+  }, []);
   const navigate = useNavigate();
 
   const { data, loading } = useAsync(async (): Promise<MissionData | null> => {
@@ -178,8 +186,8 @@ export default function PracticeScreen() {
   return (
     <main
       dir="rtl"
-      className={`mx-auto flex min-h-screen max-w-2xl flex-col gap-5 px-5 py-6 ${
-        theme === 'arena' ? 'bg-arena-bg text-white' : 'bg-garden-bg text-slate-900'
+      className={`mx-auto flex min-h-screen max-w-2xl flex-col gap-3 px-5 py-3 ${
+        theme === 'arena' ? 'stage-arena text-white' : 'stage-garden text-slate-900'
       }`}
     >
       <div className="flex items-center gap-2">
@@ -199,6 +207,7 @@ export default function PracticeScreen() {
         </div>
         <MuteToggle theme={theme} />
       </div>
+      <Companion childId={childId} sound={mission.sound} />
       <StepView
         key={step.id}
         step={step}
@@ -428,6 +437,7 @@ function RecordRateBlock({
   const [check, setCheck] = useState<AcousticCheck | 'pending' | null>(null);
   const [take, setTake] = useState(0); // a fresh recorder for "try again"
   const coach = useRef<AvatarCoachHandle>(null);
+  const [helpEl, setHelpEl] = useState<HTMLDivElement | null>(null);
   const cheerTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(cheerTimer.current), []);
 
@@ -435,6 +445,7 @@ function RecordRateBlock({
   const autoModel = phase === 'acquisition' || promptType === 'isolated_sound';
 
   const cheer = () => {
+    cheerCompanion();
     setMood('happy');
     clearTimeout(cheerTimer.current);
     cheerTimer.current = setTimeout(() => setMood('idle'), 1200);
@@ -473,7 +484,7 @@ function RecordRateBlock({
   const repsLeft = attempt && rating ? reps - done : 0;
 
   return (
-    <div className="flex w-full flex-col items-center gap-4">
+    <div className="flex w-full flex-col items-center gap-3">
       <AvatarCoach
         ref={coach}
         childId={childId}
@@ -486,6 +497,7 @@ function RecordRateBlock({
         autoModel={autoModel}
         intro={intro}
         compact={!!attempt}
+        helpTarget={helpEl}
       />
       {reps > 1 && (
         <RepCounter total={reps} done={attempt && rating ? done : 0} theme={ratingTheme} />
@@ -550,6 +562,7 @@ function RecordRateBlock({
           </Button>
         </div>
       )}
+      <div ref={setHelpEl} className="flex w-full flex-col items-center gap-2 pt-2" data-testid="coach-help" />
     </div>
   );
 }
@@ -677,7 +690,7 @@ function SelfCompare({
 
 function WarmupStep({ step, childId, mission, onRecord, onAdvance }: StepViewProps) {
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+    <section className="flex flex-1 flex-col items-center gap-3 text-center">
       <h2 className="flex items-center gap-2 text-2xl font-black">
         <SoundBadge sound={mission.sound} size="sm" /> חימום כוח: ארוך וברור
       </h2>
@@ -733,7 +746,7 @@ function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }
     return null;
   }
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+    <section className="flex flex-1 flex-col items-center gap-3 text-center">
       <div className="flex items-center gap-2 text-amber-400">
         <span className="text-2xl">👑</span>
         <h2 className="text-2xl font-black">אתגר הבוס</h2>
@@ -856,13 +869,8 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
         air={lip.air}
         mood={lip.speaking ? 'speaking' : heard ? 'happy' : 'idle'}
         speaking={lip.speaking}
+        showFace={false}
         onLessonStart={() => lip.stop()}
-      />
-      <InlineApproval
-        keys={items.map((w) => voiceKey('word', mission.sound, w.id))}
-        theme={garden ? 'garden' : 'arena'}
-        onPlaying={(k) => setCurrent(k ? k.replace(/^word:/, '') : null)}
-        onComplete={() => void playSequence()}
       />
       <p className={`text-sm font-bold ${garden ? 'text-slate-500' : 'text-slate-300'}`}>👆 לוחצים על תמונה ושומעים אותה</p>
       <div className="grid w-full grid-cols-2 gap-3">
@@ -901,6 +909,13 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
       <Button variant={garden ? 'garden' : 'arena'} onClick={onAdvance} data-testid="focused-listening-continue">
         {heard ? '▶️ קדימה' : 'אפשר להמשיך'}
       </Button>
+      {/* parent-only: under the child's path */}
+      <InlineApproval
+        keys={items.map((w) => voiceKey('word', mission.sound, w.id))}
+        theme={garden ? 'garden' : 'arena'}
+        onPlaying={(k) => setCurrent(k ? k.replace(/^word:/, '') : null)}
+        onComplete={() => void playSequence()}
+      />
     </section>
   );
 }
@@ -932,7 +947,7 @@ function ContrastStep({ step, contrasts, mission, theme, onAdvance }: StepViewPr
   };
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center" data-testid="contrast-step">
+    <section className="flex flex-1 flex-col items-center gap-3 text-center" data-testid="contrast-step">
       <h2 className="text-2xl font-black">
         איפה שומעים את הצליל {soundDisplayName(mission.sound)}?
       </h2>
@@ -1009,7 +1024,7 @@ function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
   };
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+    <section className="flex flex-1 flex-col items-center gap-3 text-center">
       <h2 className="text-2xl font-black">איפה {target.text}?</h2>
       <ModelPlayback sound={mission.sound} promptType="word" wordId={target.id} theme="garden" />
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1054,7 +1069,7 @@ function SayThreeStep({ step, childId, words, mission, onRecord, onAdvance }: St
     return null;
   }
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+    <section className="flex flex-1 flex-col items-center gap-3 text-center">
       <h2 className="text-xl font-black">נגיד ביחד, שלוש פעמים</h2>
       <WordCard word={word} theme="garden" compact />
       <RecordRateBlock

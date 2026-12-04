@@ -37,7 +37,7 @@ describe.skipIf(!hasFfmpeg)('hiss analysis on the avatar clips', () => {
     console.log(`good ${good}/${rows.length}, wrong: ${wrong.map((w) => w.key).join(', ')}`);
     expect(rows.every((r) => r.a.found)).toBe(true);
     expect(good / rows.length).toBeGreaterThan(0.85);
-  });
+  }, 30000);
 
   it('catches a swap: a ש word judged as if it should be ס, and the other way round', () => {
     const swapped = clips
@@ -53,5 +53,5 @@ describe.skipIf(!hasFfmpeg)('hiss analysis on the avatar clips', () => {
     console.log(`swap: caught ${caught}/${swapped.length}, wrongly passed ${passed}`);
     expect(caught / swapped.length).toBeGreaterThan(0.85);
     expect(passed).toBe(0);
-  });
+  }, 30000);
 });

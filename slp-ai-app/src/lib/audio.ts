@@ -81,7 +81,19 @@ export interface Playing {
 }
 
 // Play a URL through the shared context, optionally via an analyser (lip-sync).
-export async function playUrl(url: string, analyser?: AnalyserNode): Promise<Playing | null> {
+// Analysers listen to the voice without being heard: each is wired once to a
+// silent sink so the browser keeps it processing.
+const tapped = new WeakSet<AnalyserNode>();
+function tap(c: AudioContext, an: AnalyserNode) {
+  if (tapped.has(an)) return;
+  const sink = c.createGain();
+  sink.gain.value = 0;
+  an.connect(sink);
+  sink.connect(c.destination);
+  tapped.add(an);
+}
+
+export async function playUrl(url: string, analysers?: AnalyserNode | AnalyserNode[]): Promise<Playing | null> {
   const c = getAudioCtx();
   if (!c || !(await audioReady(c))) return null;
   let buf: AudioBuffer;
@@ -92,10 +104,11 @@ export async function playUrl(url: string, analyser?: AnalyserNode): Promise<Pla
   }
   const src = c.createBufferSource();
   src.buffer = buf;
-  if (analyser) {
-    src.connect(analyser);
-    analyser.connect(c.destination);
-  } else src.connect(c.destination);
+  src.connect(c.destination);
+  for (const an of analysers ? (Array.isArray(analysers) ? analysers : [analysers]) : []) {
+    tap(c, an);
+    src.connect(an);
+  }
   let resolveDone: () => void = () => {};
   const done = new Promise<void>((r) => (resolveDone = r));
   src.onended = () => resolveDone();

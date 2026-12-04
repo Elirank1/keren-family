@@ -99,3 +99,87 @@ a[role='button'],
 @keyframes air-flow {
   to { stroke-dashoffset: -30; }
 }
+
+/* The companion floats gently on its stage (a little depth, not a bounce). */
+@keyframes companion-float {
+  0%, 100% { transform: translateY(0) rotateY(-6deg) rotateX(2deg); }
+  50% { transform: translateY(-6px) rotateY(6deg) rotateX(-2deg); }
+}
+
+/* Depth backdrops for the practice screens. */
+.stage-arena {
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(80% 40% at 80% 20%, rgba(34, 211, 238, 0.18), transparent 60%),
+    linear-gradient(180deg, #0b1023 0%, #0f172a 55%, #111a35 100%);
+}
+.stage-arena::before {
+  /* a perspective grid floor */
+  content: '';
+  position: fixed;
+  inset: auto -50% 0 -50%;
+  height: 46vh;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.18) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, black 10%, transparent 90%);
+  pointer-events: none;
+  z-index: 0;
+}
+.stage-garden {
+  background:
+    radial-gradient(90% 50% at 85% 5%, rgba(253, 224, 71, 0.45), transparent 55%),
+    linear-gradient(180deg, #dff3ff 0%, #f1fbf4 45%, #fdf6e7 100%);
+}
+.stage-garden::before {
+  /* two soft hills, back and front */
+  content: '';
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 30vh;
+  background:
+    radial-gradient(70% 90% at 20% 100%, rgba(134, 239, 172, 0.55) 60%, transparent 61%),
+    radial-gradient(80% 80% at 90% 105%, rgba(74, 222, 128, 0.45) 60%, transparent 61%);
+  pointer-events: none;
+  z-index: 0;
+}
+.stage-arena > *, .stage-garden > * { position: relative; z-index: 1; }
+
+/* Home: a dusk sky with a few twinkling stars behind the 3D island. */
+.home-sky {
+  background:
+    radial-gradient(90% 50% at 50% 38%, rgba(34, 211, 238, 0.22), transparent 70%),
+    radial-gradient(70% 40% at 80% 0%, rgba(168, 85, 247, 0.35), transparent 70%),
+    linear-gradient(180deg, #0b1030 0%, #1e1b4b 45%, #0f172a 100%);
+}
+.home-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 30% 8%, #e0f2fe, transparent),
+    radial-gradient(1.5px 1.5px at 72% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 30%, #c7d2fe, transparent),
+    radial-gradient(1px 1px at 55% 4%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 8% 48%, #e0f2fe, transparent),
+    radial-gradient(1px 1px at 93% 58%, #fff, transparent);
+  animation: home-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes home-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.home-card {
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.home-card:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.home-card:active { transform: scale(0.97); }
+.home-float { animation: companion-float 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .home-stars, .home-float { animation: none; }
+}

@@ -1,9 +1,10 @@
+import { createPortal } from 'react-dom';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ChildId, PromptType, TargetSound } from '@/lib/types';
 import { isMuted } from '@/lib/media';
 import { unlockAudio } from '@/lib/audio';
 import { resolveModelAudio, voiceKey, type ModelSource } from '@/voice/voice';
-import { lineInfo, lineUrls, voiceIdle, stopVoice, type LineId } from '@/voice/narrator';
+import { lineInfo, lineUrls, voiceIdle, stopVoice, setCaption, type LineId } from '@/voice/narrator';
 import { InlineApproval } from '@/voice/InlineApproval';
 import type { AvatarMood } from './AvatarFace';
 import { SOUND_CUE } from './visemes';
@@ -34,15 +35,15 @@ export const AvatarCoach = forwardRef<
     autoModel?: boolean; // model once on entry
     intro?: LineId; // what to do in this step, said before the model
     compact?: boolean;
+    helpTarget?: HTMLElement | null; // where the parent-only help goes (default: under the panel)
   }
 >(function AvatarCoach(
-  { childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, autoModel = true, intro, compact = false },
+  { childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, autoModel = true, intro, compact = false, helpTarget },
   ref,
 ) {
   const lip = useLipSync(sound);
   const [source, setSource] = useState<ModelSource | null>(null);
   const [srcRound, setSrcRound] = useState(0);
-  const [bubble, setBubble] = useState<{ he: string; en?: string } | null>(null);
   const sourceRef = useRef<ModelSource | null>(null);
   const modelOnResolve = useRef(false);
   const modelRef = useRef<() => Promise<void>>(async () => {});
@@ -84,7 +85,7 @@ export const AvatarCoach = forwardRef<
   const sayIn = useCallback(
     async (lineId: LineId, my: number) => {
       const l = lineInfo(lineId);
-      setBubble({ he: l.text, en: l.en });
+      setCaption({ he: l.text, en: l.en });
       if (isMuted()) return;
       for (const url of await lineUrls(lineId)) {
         if (seq.current !== my) return;
@@ -97,7 +98,7 @@ export const AvatarCoach = forwardRef<
   const modelIn = useCallback(
     async (my: number) => {
       const s = sourceRef.current;
-      setBubble({ he: targetText ? `תקשיב: ${targetText}` : cue.kid });
+      setCaption({ he: targetText ? `תקשיב: ${targetText}` : cue.kid });
       if (s && s.kind !== 'none' && !isMuted()) await lip.speak(s.url);
       else await lip.demonstrate(promptType === 'isolated_sound' ? 2000 : 1400);
       if (seq.current !== my) return;
@@ -131,65 +132,18 @@ export const AvatarCoach = forwardRef<
       if (intro) await sayIn(intro, my);
       if (seq.current !== my) return;
       if (autoModel) await modelIn(my);
-      else if (!intro) setBubble({ he: lineInfo('your_turn').text, en: lineInfo('your_turn').en });
+      else if (!intro) setCaption({ he: lineInfo('your_turn').text, en: lineInfo('your_turn').en });
       else await sayIn('your_turn', my);
     })();
   }, [autoModel, intro, modelIn, sayIn, source]);
 
   const mood: AvatarMood = lip.speaking ? 'speaking' : (moodProp ?? 'idle');
 
-  const bubbleEl = bubble ? (
-    <div
-      className={`absolute inset-x-3 top-0 z-10 mx-auto w-fit max-w-full rounded-3xl px-4 py-1.5 text-center shadow-lg ${
-        arena ? 'bg-white text-slate-900' : 'bg-white text-emerald-800'
-      }`}
-      data-testid="avatar-bubble"
-      aria-live="polite"
-    >
-      {bubble.en && (
-        <p dir="ltr" lang="en" className="text-xs font-bold opacity-60" data-testid="avatar-bubble-en">
-          {bubble.en}
-        </p>
-      )}
-      <p className={`font-black ${compact ? 'text-base' : 'text-lg'}`}>{bubble.he}</p>
-    </div>
-  ) : null;
 
-  return (
-    <div className="flex w-full flex-col items-center gap-2" data-testid="avatar-coach" data-model-source={source?.kind ?? 'loading'}>
-      <TeacherPanel
-        childId={childId}
-        sound={sound}
-        viseme={lip.viseme}
-        air={lip.air}
-        mood={mood}
-        speaking={lip.speaking}
-        compact={compact}
-        bubble={bubbleEl}
-        onLessonStart={() => {
-          seq.current++;
-          lip.stop();
-        }}
-        action={
-          <button
-            onClick={() => {
-              unlockAudio();
-              stopVoice();
-              void model();
-            }}
-            disabled={lip.speaking}
-            data-testid="avatar-model"
-            aria-label="תראה ותשמע שוב"
-            title="תראה ותשמע שוב"
-            className={`flex h-12 items-center gap-1 rounded-full px-3 text-sm font-black shadow-lg transition active:scale-95 disabled:opacity-50 ${
-              arena ? 'bg-indigo-500 text-white ring-2 ring-cyan-300/50' : 'bg-emerald-500 text-white'
-            }`}
-          >
-            👄 שוב
-          </button>
-        }
-      />
-
+  // Parent-only help (voice report, how the sound is made). The practice
+  // screen puts it under the recorder, so the child's path stays on screen.
+  const help = (
+    <>
       {source && source.kind !== 'human' && (
         <InlineApproval
           keys={[voiceKey(promptType, sound, wordId, sentenceId)]}
@@ -217,6 +171,45 @@ export const AvatarCoach = forwardRef<
           )}
         </details>
       )}
+    </>
+  );
+
+  return (
+    <div className="flex w-full flex-col items-center gap-2" data-testid="avatar-coach" data-model-source={source?.kind ?? 'loading'}>
+      <TeacherPanel
+        childId={childId}
+        sound={sound}
+        viseme={lip.viseme}
+        air={lip.air}
+        mood={mood}
+        speaking={lip.speaking}
+        compact={compact}
+        showFace={false}
+        onLessonStart={() => {
+          seq.current++;
+          lip.stop();
+        }}
+        action={
+          <button
+            onClick={() => {
+              unlockAudio();
+              stopVoice();
+              void model();
+            }}
+            disabled={lip.speaking}
+            data-testid="avatar-model"
+            aria-label="תראה ותשמע שוב"
+            title="תראה ותשמע שוב"
+            className={`flex h-12 items-center gap-1 rounded-full px-3 text-sm font-black shadow-lg transition active:scale-95 disabled:opacity-50 ${
+              arena ? 'bg-indigo-500 text-white ring-2 ring-cyan-300/50' : 'bg-emerald-500 text-white'
+            }`}
+          >
+            👄 שוב
+          </button>
+        }
+      />
+
+      {helpTarget ? createPortal(help, helpTarget) : help}
     </div>
   );
 });
