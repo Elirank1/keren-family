@@ -319,3 +319,11 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
     phase: input.phase ?? 'acquisition',
   };
 }
+
+// The step index (in mission.steps) that marks half the practice, or null for
+// short missions where a checkpoint would only interrupt.
+export function halfwayStep(mission: GeneratedMission, start: number): number | null {
+  const total = mission.steps.slice(start).filter((x) => x.kind !== 'completion').length;
+  if (total < 5) return null;
+  return start + Math.ceil(total / 2);
+}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { generateMission } from '@/lib/mission-engine';
+import { generateMission, halfwayStep } from '@/lib/mission-engine';
 import { getLaviMeta, getNivMeta, SEED_VERSION, seedSentences, seedWords } from '@/content';
 import { db } from '@/db/db';
 import { ensureSeeded, DEFAULT_LAVI_REPS } from '@/db/seed';
@@ -96,5 +96,16 @@ describe('word pools', () => {
       expect(live.filter((w) => w.ageBands.includes('7-9')).length).toBeGreaterThanOrEqual(12);
       expect(live.filter((w) => w.ageBands.includes('3-4')).length).toBeGreaterThanOrEqual(6);
     }
+  });
+});
+
+describe('halfway checkpoint', () => {
+  it('sits in the middle of longer missions and is skipped for short ones', () => {
+    const m = mission('lavi', 's');
+    const h = halfwayStep(m, 1);
+    const total = m.steps.slice(1).filter((x) => x.kind !== 'completion').length;
+    expect(h).toBe(1 + Math.ceil(total / 2));
+    const short = { ...m, steps: m.steps.slice(0, 3) };
+    expect(halfwayStep(short, 1)).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import type React from 'react';
 import { paceForChild, setVoicePace } from '@/voice/voice';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
 import { uid, nowIso } from '@/lib/ids';
@@ -35,6 +36,7 @@ import {
 import { SoundBadge, soundDisplayName } from '@/components/SoundBadge';
 import { MuteToggle } from '@/components/MuteToggle';
 import { getMissionMeta } from '@/content';
+import { halfwayStep } from '@/lib/mission-engine';
 import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
 import type { AvatarMood } from '@/avatar/AvatarFace';
 import { TeacherPanel } from '@/avatar/TeacherPanel';
@@ -99,6 +101,8 @@ export default function PracticeScreen() {
   const attemptIdsRef = useRef<string[]>([]);
   const sessionCreatedRef = useRef(false);
   const [rawIndex, setStepIndex] = useState(0);
+  const [halfway, setHalfway] = useState(false);
+  const halfwayDone = useRef(false);
 
   // Persist the session as soon as the mission opens (no completedAt yet), so a
   // run abandoned mid-way still has a real session row and its attempts are
@@ -152,6 +156,23 @@ export default function PracticeScreen() {
     [finish],
   );
 
+  // Halfway moment: a longer session needs a lift in the middle (once, forward only).
+  useEffect(() => {
+    const m = data?.mission;
+    if (!m || halfwayDone.current) return;
+    const h = halfwayStep(m, firstStep(m));
+    if (h === null || Math.max(rawIndex, firstStep(m)) !== h) return;
+    halfwayDone.current = true;
+    setHalfway(true);
+    playClip('sfx_star_collect');
+    cheerCompanion();
+  }, [data, rawIndex]);
+  useEffect(() => {
+    if (!halfway) return;
+    const t = setTimeout(() => setHalfway(false), 2400);
+    return () => clearTimeout(t);
+  }, [halfway]);
+
   if (loading) return <Spinner />;
   if (!data || !childId) {
     return (
@@ -169,6 +190,7 @@ export default function PracticeScreen() {
   const stepIndex = Math.max(rawIndex, start);
   const step = mission.steps[stepIndex];
   const theme = childId === 'lavi' ? 'arena' : 'garden';
+  const half = halfwayStep(mission, start);
 
   const recordAttempt = async (
     result: RecordingResult,
@@ -214,11 +236,12 @@ export default function PracticeScreen() {
           🏠
         </NavButton>
         <div className="flex-1">
-          <ProgressBar steps={mission.steps.slice(start)} index={stepIndex - start} theme={theme} />
+          <ProgressBar steps={mission.steps.slice(start)} index={stepIndex - start} theme={theme} half={half === null ? undefined : half - start} />
         </div>
         <MuteToggle theme={theme} />
       </div>
       <Companion childId={childId} sound={mission.sound} />
+      {halfway && <HalfwayBanner theme={theme} />}
       <div key={step.id} className="step-enter flex flex-1 flex-col">
       <StepView
         step={step}
@@ -268,10 +291,13 @@ function ProgressBar({
   steps,
   index,
   theme,
+  half,
 }: {
   steps: MissionStep[];
   index: number;
   theme: 'arena' | 'garden';
+  /** Index (within steps) of the halfway checkpoint, if this mission has one. */
+  half?: number;
 }) {
   // A journey along the mission: the companion walks toward the goal. Steps,
   // never an accuracy percentage.
@@ -308,10 +334,46 @@ function ProgressBar({
       >
         {arena ? '🦁' : '🐢'}
       </span>
+      {half !== undefined && visible.length > 0 && (
+        <span
+          className={`absolute top-1/2 -translate-y-1/2 translate-x-1/2 text-sm transition-all duration-500 ${done >= half ? 'scale-110 opacity-100' : 'opacity-50 grayscale'}`}
+          style={{ right: `${(half / visible.length) * 100}%` }}
+          data-testid="halfway-flag"
+          data-reached={done >= half}
+          aria-hidden="true"
+        >
+          🚩
+        </span>
+      )}
       <span className="absolute -left-1 top-1/2 -translate-y-1/2 text-lg" aria-hidden="true">
         {arena ? '👑' : '⭐'}
       </span>
     </div>
+  );
+}
+
+function HalfwayBanner({ theme }: { theme: 'arena' | 'garden' }) {
+  const arena = theme === 'arena';
+  // Portalled to <body>: the route transition's transform would otherwise pin
+  // "fixed" to the page instead of the screen, and step cards stack above it.
+  return createPortal(
+    <div className="pointer-events-none fixed inset-x-0 top-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] z-[70] flex justify-center px-6" role="status" aria-live="polite" data-testid="halfway">
+      <Confetti theme={theme} count={28} fixed />
+      <div
+        className={`halfway-in relative z-10 flex items-center gap-3 rounded-3xl px-5 py-3 text-lg font-black shadow-xl ${
+          arena ? 'bg-gradient-to-l from-indigo-600 to-cyan-500 text-white ring-2 ring-cyan-200/60' : 'bg-white text-emerald-800 ring-2 ring-lime-300'
+        }`}
+      >
+        <span className="text-3xl" aria-hidden="true">{arena ? '🦁' : '🐢'}</span>
+        <span>
+          <span className="block">חצי דרך! 🚩</span>
+          <span className={`block text-sm font-bold ${arena ? 'text-white/90' : 'text-emerald-700'}`}>
+            {arena ? 'עוד קצת — והכתר שלך' : 'כל הכבוד! ממשיכים לכוכב'}
+          </span>
+        </span>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
