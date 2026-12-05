@@ -1,32 +1,17 @@
-import { createHashRouter } from 'react-router-dom';
+import type { ComponentType } from 'react';
+import { createHashRouter, Navigate } from 'react-router-dom';
 import { RootLayout, rootLoader } from './RootLayout';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import ProfileSelection from '@/features/profile-selection/ProfileSelection';
-import ChildWorld from '@/world/ChildWorld';
-import SiblingsToday from '@/features/sibling-mode/SiblingsToday';
-import PracticeScreen from '@/features/missions/PracticeScreen';
-import CompleteScreen from '@/features/missions/CompleteScreen';
-import ParentUnlock from '@/features/parent/ParentUnlock';
-import ParentDashboard from '@/features/parent/ParentDashboard';
-import BaselineScreen from '@/features/baseline/BaselineScreen';
-import ModelAudioManager from '@/features/parent/ModelAudioManager';
-import TonightPrep from '@/features/parent/tonight/TonightPrep';
-import TonightModelAudio from '@/features/parent/tonight/TonightModelAudio';
-import TonightBaseline from '@/features/parent/tonight/TonightBaseline';
-import Diagnostics from '@/features/parent/Diagnostics';
-import RecordingsReview from '@/features/parent/RecordingsReview';
-import ContentEditor from '@/features/parent/ContentEditor';
-import ClinicianArea from '@/features/parent/clinician/ClinicianArea';
-import ClinicianReport from '@/features/parent/clinician/ClinicianReport';
-import ClinicianReview from '@/features/parent/clinician/ClinicianReview';
-import ExportScreen from '@/features/parent/ExportScreen';
 import { ParentGate } from '@/features/parent/ParentGate';
 import { ClinicianGate } from '@/features/parent/ClinicianGate';
-import { Navigate } from 'react-router-dom';
-import TongueLab from '@/avatar/tongue/TongueLab';
-import VoiceApproval from '@/features/parent/VoiceApproval';
-import Calibration from '@/features/parent/Calibration';
-import PrivacySettings from '@/features/parent/PrivacySettings';
+
+// Route-level code splitting: the home screen ships alone and every other area
+// loads on first visit. All chunks are precached by the service worker, so this
+// stays fully offline; react-router waits for the chunk before it navigates, so
+// there is no loading flash between screens.
+type Mod = { default: ComponentType<Record<string, never>> };
+const page = (load: () => Promise<Mod>) => () => load().then((m) => ({ Component: m.default }));
 
 export const router = createHashRouter([
   {
@@ -35,41 +20,53 @@ export const router = createHashRouter([
     errorElement: <ErrorScreen />,
     children: [
       { path: '/', element: <ProfileSelection /> },
-      { path: '/lavi/today', element: <ChildWorld childId="lavi" /> },
-      { path: '/niv/today', element: <ChildWorld childId="niv" /> },
-      { path: '/siblings/today', element: <SiblingsToday /> },
-      { path: '/practice/:childId/:missionId', element: <PracticeScreen /> },
-      { path: '/complete/:childId/:sessionId', element: <CompleteScreen /> },
-      { path: '/parent/unlock', element: <ParentUnlock /> },
-      { path: '/clinician/unlock', element: <ParentUnlock area="clinician" /> },
+      {
+        path: '/lavi/today',
+        lazy: () => import('@/world/ChildWorld').then((m) => ({ element: <m.default childId="lavi" /> })),
+      },
+      {
+        path: '/niv/today',
+        lazy: () => import('@/world/ChildWorld').then((m) => ({ element: <m.default childId="niv" /> })),
+      },
+      { path: '/siblings/today', lazy: page(() => import('@/features/sibling-mode/SiblingsToday')) },
+      { path: '/practice/:childId/:missionId', lazy: page(() => import('@/features/missions/PracticeScreen')) },
+      { path: '/complete/:childId/:sessionId', lazy: page(() => import('@/features/missions/CompleteScreen')) },
+      { path: '/parent/unlock', lazy: page(() => import('@/features/parent/ParentUnlock')) },
+      {
+        path: '/clinician/unlock',
+        lazy: () => import('@/features/parent/ParentUnlock').then((m) => ({ element: <m.default area="clinician" /> })),
+      },
       {
         element: <ClinicianGate />,
         children: [
-          { path: '/clinician', element: <ClinicianArea /> },
-          { path: '/clinician/report/:childId', element: <ClinicianReport /> },
-          { path: '/clinician/review', element: <ClinicianReview /> },
-          { path: '/clinician/calibration', element: <Calibration back="/clinician" /> },
+          { path: '/clinician', lazy: page(() => import('@/features/parent/clinician/ClinicianArea')) },
+          { path: '/clinician/report/:childId', lazy: page(() => import('@/features/parent/clinician/ClinicianReport')) },
+          { path: '/clinician/review', lazy: page(() => import('@/features/parent/clinician/ClinicianReview')) },
+          {
+            path: '/clinician/calibration',
+            lazy: () => import('@/features/parent/Calibration').then((m) => ({ element: <m.default back="/clinician" /> })),
+          },
         ],
       },
       // old links
       { path: '/parent/clinician', element: <Navigate to="/clinician" replace /> },
-      ...(import.meta.env.DEV ? [{ path: '/lab/tongue', element: <TongueLab /> }] : []),
+      ...(import.meta.env.DEV ? [{ path: '/lab/tongue', lazy: page(() => import('@/avatar/tongue/TongueLab')) }] : []),
       {
         element: <ParentGate />,
         children: [
-          { path: '/parent', element: <ParentDashboard /> },
-          { path: '/parent/tonight', element: <TonightPrep /> },
-          { path: '/parent/tonight/model', element: <TonightModelAudio /> },
-          { path: '/parent/tonight/baseline', element: <TonightBaseline /> },
-          { path: '/parent/diagnostics', element: <Diagnostics /> },
-          { path: '/parent/recordings', element: <RecordingsReview /> },
-          { path: '/parent/baseline/:childId', element: <BaselineScreen /> },
-          { path: '/parent/model-audio', element: <ModelAudioManager /> },
-          { path: '/parent/content', element: <ContentEditor /> },
-          { path: '/parent/export', element: <ExportScreen /> },
-          { path: '/parent/voice', element: <VoiceApproval /> },
-          { path: '/parent/calibration', element: <Calibration /> },
-          { path: '/parent/privacy', element: <PrivacySettings /> },
+          { path: '/parent', lazy: page(() => import('@/features/parent/ParentDashboard')) },
+          { path: '/parent/tonight', lazy: page(() => import('@/features/parent/tonight/TonightPrep')) },
+          { path: '/parent/tonight/model', lazy: page(() => import('@/features/parent/tonight/TonightModelAudio')) },
+          { path: '/parent/tonight/baseline', lazy: page(() => import('@/features/parent/tonight/TonightBaseline')) },
+          { path: '/parent/diagnostics', lazy: page(() => import('@/features/parent/Diagnostics')) },
+          { path: '/parent/recordings', lazy: page(() => import('@/features/parent/RecordingsReview')) },
+          { path: '/parent/baseline/:childId', lazy: page(() => import('@/features/baseline/BaselineScreen')) },
+          { path: '/parent/model-audio', lazy: page(() => import('@/features/parent/ModelAudioManager')) },
+          { path: '/parent/content', lazy: page(() => import('@/features/parent/ContentEditor')) },
+          { path: '/parent/export', lazy: page(() => import('@/features/parent/ExportScreen')) },
+          { path: '/parent/voice', lazy: page(() => import('@/features/parent/VoiceApproval')) },
+          { path: '/parent/calibration', lazy: page(() => import('@/features/parent/Calibration')) },
+          { path: '/parent/privacy', lazy: page(() => import('@/features/parent/PrivacySettings')) },
         ],
       },
     ],
