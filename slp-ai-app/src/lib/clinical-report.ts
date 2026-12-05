@@ -60,12 +60,14 @@ function emptySoundReport(sound: TargetSound): SoundReport {
 // productions (the metric that drives carryover), coverage by word position,
 // rating trend, and recent parent notes. Per-child only — no comparison.
 export async function computeClinicalReport(childId: ChildId): Promise<ClinicalReport> {
-  const [attempts, sessions, words, targets] = await Promise.all([
+  const [attempts, sessions, words, targets, configs] = await Promise.all([
     repo.getAttemptsByChild(childId),
     repo.getSessionsByChild(childId),
     repo.getWords(),
     repo.getClinicalTargets(childId),
+    repo.getClinicianConfigs(childId),
   ]);
+  const stageBySound = new Map(configs.map((c) => [c.sound, c.currentStage]));
   const wordById = new Map(words.map((w) => [w.id, w]));
   const targetBySound = new Map(targets.map((t) => [t.sound, t]));
 
@@ -105,7 +107,7 @@ export async function computeClinicalReport(childId: ChildId): Promise<ClinicalR
     const t = targetBySound.get(s);
     const report = bySound.get(s)!;
     report.interventionMode = t?.interventionMode;
-    report.practiceLevel = t?.currentPracticeLevel;
+    report.practiceLevel = t && t.currentPracticeLevel !== 'unset' ? t.currentPracticeLevel : stageBySound.get(s);
   }
 
   const completed = sessions.filter((s) => s.completedAt);

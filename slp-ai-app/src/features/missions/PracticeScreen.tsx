@@ -765,11 +765,16 @@ function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }
     onAdvance();
     return null;
   }
+  // Several sentences (sentence level): only the last one is the boss.
+  const sentenceSteps = mission.steps.filter((x) => x.kind === 'sentence');
+  const isBoss = sentenceSteps[sentenceSteps.length - 1]?.id === step.id;
   return (
     <section className="flex flex-1 flex-col items-center gap-3 text-center">
-      <div className="flex items-center gap-2 text-amber-400">
-        <span className="text-2xl">👑</span>
-        <h2 className="text-2xl font-black">אתגר הבוס</h2>
+      <div className={`flex items-center gap-2 ${isBoss ? 'text-amber-400' : 'text-cyan-300'}`}>
+        <span className="text-2xl">{isBoss ? '👑' : '💬'}</span>
+        <h2 className="text-2xl font-black">
+          {isBoss ? 'אתגר הבוס' : `משפט ${sentenceSteps.findIndex((x) => x.id === step.id) + 1} מתוך ${sentenceSteps.length}`}
+        </h2>
       </div>
       <p className="word-pop rounded-3xl bg-arena-surface p-6 text-3xl font-black leading-relaxed ring-1 ring-amber-300/30" lang="he">
         <TargetText text={sentence.textWithNikud ?? sentence.text} sound={mission.sound} />

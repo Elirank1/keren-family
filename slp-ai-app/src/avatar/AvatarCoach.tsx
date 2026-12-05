@@ -10,6 +10,7 @@ import type { AvatarMood } from './AvatarFace';
 import { SOUND_CUE } from './visemes';
 import { useLipSync } from './useLipSync';
 import { TeacherPanel } from './TeacherPanel';
+import { repo } from '@/db/repo';
 
 export type { LineId };
 
@@ -49,6 +50,15 @@ export const AvatarCoach = forwardRef<
   const modelRef = useRef<() => Promise<void>>(async () => {});
   const seq = useRef(0); // bumps on unmount / new sequence: stale steps stop
   const cue = SOUND_CUE[sound];
+  // The clinician's own wording of the cue (clinician area), shown to the parent.
+  const [clinicianCue, setClinicianCue] = useState('');
+  useEffect(() => {
+    let alive = true;
+    void repo.getClinicalTarget(childId, sound).then((t) => alive && setClinicianCue(t?.cueText?.trim() ?? ''));
+    return () => {
+      alive = false;
+    };
+  }, [childId, sound]);
   const arena = childId === 'lavi';
 
   useEffect(() => {
@@ -163,6 +173,11 @@ export const AvatarCoach = forwardRef<
       {!compact && (
         <details className={`max-w-sm text-center text-sm ${arena ? 'text-slate-300' : 'text-slate-500'}`}>
           <summary className="cursor-pointer font-bold opacity-80">💡 להורה: איך עושים את הצליל?</summary>
+          {clinicianCue && (
+            <p data-testid="avatar-clinician-cue" className={`mt-1 rounded-xl px-3 py-1.5 font-bold ${arena ? 'bg-teal-400/15 text-teal-200' : 'bg-teal-50 text-teal-800'}`}>
+              🩺 מהקלינאית: {clinicianCue}
+            </p>
+          )}
           <p data-testid="avatar-cue" className="mt-1">{cue.cue}</p>
           {source?.kind === 'none' && (
             <p className="mt-1 text-xs opacity-70" data-testid="avatar-no-audio">

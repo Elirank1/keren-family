@@ -187,37 +187,65 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
   const reps = Math.max(1, Math.min(input.repsPerWord ?? 3, 8));
 
   if (input.childId === 'lavi') {
-    // School-age arena: briefing → [focused listening] → warmup → words →
-    // [contrast] → boss → completion.
+    // School-age arena: briefing → [focused listening] → warm-up → targets at
+    // the clinician's level → [contrast] → completion. The LEVEL decides what
+    // the child produces (the hierarchy sound → syllable → word → phrase →
+    // sentence); it never moves on its own.
+    const stage = input.stage ?? 'word';
     steps.push({
       id: uid('step'),
       kind: 'briefing',
       title: input.laviMeta?.title ?? 'משימה',
     });
-    if (perceptionFirst) {
+    if (perceptionFirst || stage === 'listening') {
       const ids = buildListeningIds();
       if (ids.length) steps.push({ id: uid('step'), kind: 'focused_listening', promptType: 'word', wordIds: ids });
     }
     // motor_articulation and the neutral default keep the production warm-up;
     // a pure perception session leads with listening instead.
-    if (mode !== 'speech_perception') {
-      steps.push({ id: uid('step'), kind: 'warmup', promptType: 'isolated_sound', reps: Math.max(3, reps + 1) });
-    }
-    for (const w of selected) {
-      steps.push({ id: uid('step'), kind: 'word', promptType: 'word', wordId: w.id, reps });
+    const warmup = () => steps.push({ id: uid('step'), kind: 'warmup', promptType: 'isolated_sound', reps: Math.max(3, reps + 1) });
+    if (mode !== 'speech_perception') warmup();
+
+    // Sentences for this sound: the mission's own first, then the rest.
+    const soundSentences = input.sentences.filter((x) => x.sound === input.sound && x.ageBands.includes(input.ageBand));
+    const boss = input.bossSentenceIds ?? [];
+    const orderedSentences = [
+      ...boss.map((id) => soundSentences.find((x) => x.id === id)).filter((x): x is PracticeSentence => !!x),
+      ...seededShuffle(soundSentences.filter((x) => !boss.includes(x.id)), rng),
+    ];
+    const pushWords = (ws: PracticeWord[]) => {
+      for (const w of ws) steps.push({ id: uid('step'), kind: 'word', promptType: 'word', wordId: w.id, reps });
+    };
+    const pushSentences = (n: number, sReps: number) => {
+      for (const x of orderedSentences.slice(0, n)) {
+        steps.push({ id: uid('step'), kind: 'sentence', promptType: 'sentence', sentenceId: x.id, reps: sReps });
+      }
+    };
+
+    if (stage === 'listening') {
+      // Perception first: a second listening round, the sound itself, no words yet.
+      const ids = buildListeningIds();
+      if (ids.length) steps.push({ id: uid('step'), kind: 'focused_listening', promptType: 'word', wordIds: ids });
+    } else if (stage === 'isolated_sound') {
+      // The sound alone, in blocks (the warm-up above is the first block).
+      for (let k = 0; k < 3; k++) warmup();
+    } else if (stage === 'syllable') {
+      // No syllable content yet: the sound alone, then the shortest words.
+      warmup();
+      pushWords([...selected].sort((x, y) => x.text.length - y.text.length).slice(0, 5));
+    } else if (stage === 'word') {
+      pushWords(selected);
+      pushSentences(1, 2); // one challenge sentence, as before
+    } else if (stage === 'phrase') {
+      pushWords(selected.slice(0, 7));
+      pushSentences(2, 2);
+    } else {
+      // sentence / conversation: fewer single words, more connected speech.
+      pushWords(selected.slice(0, 4));
+      pushSentences(4, 2);
     }
     if (wantsContrast) {
       steps.push({ id: uid('step'), kind: 'contrast', contrastItemId: contrastPool[0].id });
-    }
-    const bossId = input.bossSentenceIds?.[0];
-    if (bossId) {
-      steps.push({
-        id: uid('step'),
-        kind: 'sentence',
-        promptType: 'sentence',
-        sentenceId: bossId,
-        reps: 2,
-      });
     }
     steps.push({ id: uid('step'), kind: 'completion' });
   } else {

@@ -116,6 +116,14 @@ export const repo = {
   },
   async setClinicalTarget(profile: ClinicalTargetProfile): Promise<void> {
     await db.clinicalTargets.put({ ...profile, updatedAt: nowIso() });
+    // The practice level is ONE setting: the level in the plan is what the
+    // mission engine uses (the sound config's stage follows it).
+    if (profile.currentPracticeLevel !== 'unset') {
+      const c = await db.clinicianConfigs.get([profile.childId, profile.sound]);
+      if (c && c.currentStage !== profile.currentPracticeLevel) {
+        await db.clinicianConfigs.put({ ...c, currentStage: profile.currentPracticeLevel, updatedAt: nowIso() });
+      }
+    }
   },
 
   // ---------- Contrast library (gated; disabled until a clinician opts in) ----

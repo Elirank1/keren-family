@@ -56,7 +56,10 @@ export async function buildAndSaveMission(
     childId,
     sound,
     ageBand: child.ageBand,
-    stage: config?.currentStage ?? (childId === 'niv' ? 'listening' : 'word'),
+    stage:
+      target && target.currentPracticeLevel !== 'unset'
+        ? target.currentPracticeLevel
+        : config?.currentStage ?? (childId === 'niv' ? 'listening' : 'word'),
     // Dose: ~10 targets x reps for the school-age child (~40-50 productions a
     // session, the evidence-based floor); two short targets for the preschooler.
     maxItems: childId === 'lavi' ? 10 : 2,

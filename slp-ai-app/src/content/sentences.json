@@ -4,7 +4,9 @@
     "sound": "s",
     "text": "הסוס נוסע במסלול.",
     "textWithNikud": "הַסּוּס נוֹסֵעַ בַּמַּסְלוּל.",
-    "ageBands": ["7-9"],
+    "ageBands": [
+      "7-9"
+    ],
     "difficulty": 2,
     "clinicianApproved": false
   },
@@ -13,7 +15,42 @@
     "sound": "s",
     "text": "הנסיכה נוסעת למסיבה.",
     "textWithNikud": "הַנְּסִיכָה נוֹסַעַת לַמְּסִיבָּה.",
-    "ageBands": ["7-9"],
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "s_sentence_3",
+    "sound": "s",
+    "text": "סבתא סוגרת את הסל.",
+    "textWithNikud": "סָבְתָא סוֹגֶרֶת אֶת הַסַּל.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "s_sentence_4",
+    "sound": "s",
+    "text": "הסוס אוכל סלט ירוק.",
+    "textWithNikud": "הַסּוּס אוֹכֵל סָלָט יָרֹק.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "s_sentence_5",
+    "sound": "s",
+    "text": "סמי מסדר את הספרים.",
+    "textWithNikud": "סַמִּי מְסַדֵּר אֶת הַסְּפָרִים.",
+    "ageBands": [
+      "7-9"
+    ],
     "difficulty": 2,
     "clinicianApproved": false
   },
@@ -22,8 +59,43 @@
     "sound": "sh",
     "text": "השמש זורחת מעל השטיח.",
     "textWithNikud": "הַשֶּׁמֶשׁ זוֹרַחַת מֵעַל הַשָּׁטִיחַ.",
-    "ageBands": ["7-9"],
+    "ageBands": [
+      "7-9"
+    ],
     "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_2",
+    "sound": "sh",
+    "text": "השמש שוקעת בשמיים.",
+    "textWithNikud": "הַשֶּׁמֶשׁ שׁוֹקַעַת בַּשָּׁמַיִם.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_3",
+    "sound": "sh",
+    "text": "שירה שותה שוקו חם.",
+    "textWithNikud": "שִׁירָה שׁוֹתָה שׁוֹקוֹ חַם.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_4",
+    "sound": "sh",
+    "text": "יש לי שני שעונים.",
+    "textWithNikud": "יֵשׁ לִי שְׁנֵי שְׁעוֹנִים.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
     "clinicianApproved": false
   },
   {
@@ -31,8 +103,43 @@
     "sound": "ts",
     "text": "הציפור מצאה צעצוע נוצץ.",
     "textWithNikud": "הַצִּפּוֹר מָצְאָה צַעֲצוּעַ נוֹצֵץ.",
-    "ageBands": ["7-9"],
+    "ageBands": [
+      "7-9"
+    ],
     "difficulty": 3,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_2",
+    "sound": "ts",
+    "text": "הציפור צוחקת על העץ.",
+    "textWithNikud": "הַצִּפּוֹר צוֹחֶקֶת עַל הָעֵץ.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_3",
+    "sound": "ts",
+    "text": "צבי צובע צב צהוב.",
+    "textWithNikud": "צְבִי צוֹבֵעַ צָב צָהֹב.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_4",
+    "sound": "ts",
+    "text": "אני רוצה לאכול ביצה.",
+    "textWithNikud": "אֲנִי רוֹצֶה לֶאֱכֹל בֵּיצָה.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
     "clinicianApproved": false
   },
   {
@@ -40,8 +147,32 @@
     "sound": "ch",
     "text": "צ׳ארלי אכל צ׳יפס עם קטשופ.",
     "textWithNikud": "צ׳אַרְלִי אָכַל צִ׳יפְּס עִם קֶטְשׁוּפּ.",
-    "ageBands": ["7-9"],
+    "ageBands": [
+      "7-9"
+    ],
     "difficulty": 3,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ch_sentence_2",
+    "sound": "ch",
+    "text": "הצ׳יטה גדולה וחזקה.",
+    "textWithNikud": "הַצִ׳יטָה גְּדוֹלָה וַחֲזָקָה.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ch_sentence_3",
+    "sound": "ch",
+    "text": "אני מנגן בצ׳לו.",
+    "textWithNikud": "אֲנִי מְנַגֵּן בְּצֶ׳לוֹ.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
     "clinicianApproved": false
   }
 ]

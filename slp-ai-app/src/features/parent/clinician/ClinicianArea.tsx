@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState } from 'react';
 import { PinSettings } from '../PinSettings';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,7 +9,6 @@ import { Button, Spinner } from '@/components/ui';
 import { SoundBadge } from '@/components/SoundBadge';
 import type {
   ChildId,
-  ClinicalStage,
   ClinicalTargetProfile,
   ClinicianSoundConfig,
   ContrastItem,
@@ -23,24 +23,6 @@ import type {
   WordPosition,
 } from '@/lib/types';
 
-const STAGES: ClinicalStage[] = [
-  'listening',
-  'isolated_sound',
-  'syllable',
-  'word',
-  'phrase',
-  'sentence',
-  'conversation',
-];
-const STAGE_LABEL: Record<ClinicalStage, string> = {
-  listening: 'האזנה',
-  isolated_sound: 'צליל בודד',
-  syllable: 'הברה',
-  word: 'מילה',
-  phrase: 'צירוף',
-  sentence: 'משפט',
-  conversation: 'שיחה',
-};
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
 const POSITIONS: WordPosition[] = ['initial', 'medial', 'final'];
 const POSITION_LABEL: Record<WordPosition, string> = {
@@ -117,6 +99,74 @@ const STIMS: Stimulability[] = ['not_checked', 'independent', 'after_model', 'no
 const PERCEPTIONS: PerceptionStatus[] = ['not_checked', 'discriminates', 'inconsistent', 'does_not_discriminate'];
 const LEVELS: PracticeLevel[] = ['unset', 'listening', 'isolated_sound', 'syllable', 'word', 'phrase', 'sentence', 'conversation'];
 
+const SOUND_HE: Record<TargetSound, string> = { s: 'ס', sh: 'ש', ts: 'צ', ch: 'צ׳' };
+const FIELD =
+  'w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-900 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-200';
+const CHECK = 'h-5 w-5 shrink-0 accent-teal-700';
+
+function Field({ label, hint, children, className = '' }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
+      <span className="text-sm font-bold text-slate-700">{label}</span>
+      {children}
+      {hint && <span className="text-xs text-slate-400">{hint}</span>}
+    </label>
+  );
+}
+
+function Group({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-slate-50/70 p-4 ring-1 ring-slate-100">
+      <h4 className="flex items-center gap-2 text-sm font-black text-teal-800">
+        <span aria-hidden="true">{icon}</span>
+        {title}
+      </h4>
+      {children}
+    </div>
+  );
+}
+
+function SaveRow({ onSave, testid, label, saved, extra }: { onSave: () => void; testid: string; label: string; saved: boolean; extra?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+      <Button variant="primary" onClick={onSave} data-testid={testid} className="!bg-teal-700 hover:!bg-teal-800">
+        {label}
+      </Button>
+      {saved && (
+        <span className="reward-pop rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700" role="status">
+          ✓ נשמר
+        </span>
+      )}
+      {extra}
+    </div>
+  );
+}
+
+function PositionToggles({ value, onToggle, testid }: { value: WordPosition[]; onToggle: (p: WordPosition) => void; testid: string }) {
+  return (
+    <div className="flex gap-2">
+      {POSITIONS.map((p) => {
+        const on = value.includes(p);
+        return (
+          <button
+            key={p}
+            type="button"
+            onClick={() => onToggle(p)}
+            data-testid={`${testid}-${p}`}
+            aria-pressed={on}
+            className={`flex-1 rounded-xl px-3 py-2.5 text-sm font-bold transition active:scale-95 ${
+              on ? 'bg-teal-700 text-white shadow-sm' : 'bg-white text-slate-600 ring-1 ring-slate-200'
+            }`}
+          >
+            {on ? '✓ ' : ''}
+            {POSITION_LABEL[p]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function ClinicianArea() {
   const navigate = useNavigate();
   const [childId, setChildId] = useState<ChildId>('lavi');
@@ -124,16 +174,18 @@ export default function ClinicianArea() {
 
   const { data, loading, reload } = useAsync(
     async () => {
-      const [config, focus, target, contrasts] = await Promise.all([
+      const [config, focus, target, contrasts, configs] = await Promise.all([
         repo.getClinicianConfig(childId, sound),
         repo.getWeeklyFocus(childId),
         repo.getClinicalTarget(childId, sound),
         repo.getContrastItems(sound),
+        repo.getClinicianConfigs(childId),
       ]);
-      return { config, focus, target, contrasts };
+      return { config, focus, target, contrasts, enabled: new Set(configs.filter((c) => c.enabled).map((c) => c.sound)) };
     },
     [childId, sound],
   );
+  const name = childId === 'lavi' ? 'לביא' : 'ניב';
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
@@ -146,7 +198,8 @@ export default function ClinicianArea() {
         </button>
       </div>
 
-      <header className="rounded-3xl bg-gradient-to-l from-teal-700 to-emerald-600 p-5 text-white shadow-md">
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-teal-700 to-emerald-600 p-5 text-white shadow-md">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
         <div className="flex items-center gap-2">
           <span className="text-3xl" aria-hidden="true">🩺</span>
           <h1 className="text-2xl font-black">אזור קלינאי.ת / מטפל.ת</h1>
@@ -155,72 +208,80 @@ export default function ClinicianArea() {
           לקלינאית התקשורת המטפלת — או להורה בהנחייתה. כאן נקבעת תכנית התרגול הביתי
           בין הפגישות. הערכים זמניים עד אישור, והשלב לעולם אינו מתקדם אוטומטית.
         </p>
+        {/* child selector */}
+        <div className="mt-4 flex rounded-2xl bg-white/15 p-1">
+          {(['lavi', 'niv'] as ChildId[]).map((c) => (
+            <button
+              key={c}
+              onClick={() => setChildId(c)}
+              data-testid={`clinician-child-${c}`}
+              aria-pressed={c === childId}
+              className={`flex-1 rounded-xl px-4 py-2 font-black transition ${c === childId ? 'bg-white text-teal-800 shadow' : 'text-white/90'}`}
+            >
+              {c === 'lavi' ? '🦁 לביא' : '🐢 ניב'}
+            </button>
+          ))}
+        </div>
       </header>
-
-      {/* child selector */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(['lavi', 'niv'] as ChildId[]).map((c) => (
-          <button
-            key={c}
-            onClick={() => setChildId(c)}
-            data-testid={`clinician-child-${c}`}
-            aria-pressed={c === childId}
-            className={`rounded-2xl px-4 py-2 font-bold ${c === childId ? 'bg-teal-700 text-white' : 'bg-white'}`}
-          >
-            {c === 'lavi' ? '🦁 לביא' : '🐢 ניב'}
-          </button>
-        ))}
-      </div>
 
       {loading || !data ? (
         <Spinner />
       ) : (
         <>
-          <WeeklyFocusCard key={`focus-${childId}`} childId={childId} focus={data.focus} onSaved={reload} />
-
           <Link
             to={`/clinician/report/${childId}`}
             data-testid="clinician-report-link"
-            className="flex items-center gap-3 rounded-3xl bg-white p-4 font-bold shadow-sm hover:bg-slate-50"
+            className="group flex items-center gap-4 rounded-3xl bg-gradient-to-l from-indigo-600 to-sky-600 p-5 text-white shadow-lg shadow-indigo-500/20 transition active:scale-[0.99]"
           >
-            <span className="text-2xl" aria-hidden="true">📊</span>
-            <span className="flex-1">דוח התקדמות לקלינאית — {childId === 'lavi' ? 'לביא' : 'ניב'}</span>
-            <span aria-hidden="true">←</span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-3xl" aria-hidden="true">📊</span>
+            <span className="flex-1">
+              <span className="block text-lg font-black">דוח התקדמות — {name}</span>
+              <span className="block text-sm text-indigo-100">הפקה עצמאית עם n, מגמה, בדיקות, הצעת רמה, הדפסה</span>
+            </span>
+            <span className="text-2xl transition group-hover:-translate-x-1" aria-hidden="true">←</span>
           </Link>
 
-          {/* per-sound clinical config */}
+          <WeeklyFocusCard key={`focus-${childId}`} childId={childId} focus={data.focus} onSaved={reload} />
+
+          {/* per-sound clinical plan */}
           <section className="flex flex-col gap-3">
-            <h2 className="font-black">הגדרת צלילים</h2>
-            <div className="flex flex-wrap gap-2">
-              {SOUNDS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setSound(s)}
-                  data-testid={`clinician-sound-${s}`}
-                  aria-pressed={s === sound}
-                  className={`rounded-2xl px-3 py-2 font-bold ${s === sound ? 'bg-teal-700 text-white' : 'bg-white'}`}
-                >
-                  <SoundBadge sound={s} size="sm" />
-                </button>
-              ))}
+            <div className="sticky top-0 z-10 -mx-5 flex flex-col gap-2 bg-slate-100/90 px-5 py-2 backdrop-blur">
+              <h2 className="font-black">תכנית לפי צליל — {name}</h2>
+              <div className="flex gap-2">
+                {SOUNDS.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setSound(s)}
+                    data-testid={`clinician-sound-${s}`}
+                    aria-pressed={s === sound}
+                    className={`relative flex flex-1 items-center justify-center rounded-2xl py-2 transition ${
+                      s === sound ? 'bg-teal-700 shadow-md ring-2 ring-teal-300' : 'bg-white ring-1 ring-slate-200'
+                    }`}
+                  >
+                    <SoundBadge sound={s} size="sm" />
+                    <span
+                      className={`absolute -top-1 left-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${data.enabled.has(s) ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                      title={data.enabled.has(s) ? 'פעיל בתרגול' : 'לא פעיל'}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
             <ClinicalTargetCard
               key={`target-${childId}-${sound}`}
               childId={childId}
               sound={sound}
               target={data.target}
+              config={data.config}
               onSaved={reload}
-            />
-            <ContrastLibraryCard
-              key={`contrast-${sound}`}
-              sound={sound}
-              items={data.contrasts}
             />
             {data.config ? (
               <ConfigForm key={`${childId}-${sound}`} config={data.config} onSaved={reload} />
             ) : (
               <p className="text-slate-500">אין הגדרה לצירוף הזה.</p>
             )}
+            <ContrastLibraryCard key={`contrast-${sound}`} sound={sound} items={data.contrasts} />
           </section>
 
           <PinSettings />
@@ -256,53 +317,52 @@ function WeeklyFocusCard({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm" data-testid="weekly-focus">
-      <h2 className="font-black">מיקוד השבוע</h2>
-      <p className="text-sm text-slate-500">מה הקלינאית ביקשה לתרגל השבוע. מוצג כתזכורת.</p>
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold">צליל</span>
+    <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm" data-testid="weekly-focus">
+      <div>
+        <h2 className="text-lg font-black">🎯 מיקוד השבוע</h2>
+        <p className="text-sm text-slate-500">מה הקלינאית ביקשה לתרגל השבוע. מוצג להורה כתזכורת.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="צליל">
           <select
             value={sound}
             data-testid="focus-sound"
             onChange={(e) => { setSound(e.target.value as TargetSound | ''); setSaved(false); }}
-            className="rounded-xl border border-slate-200 px-3 py-2"
+            className={FIELD}
           >
-            <option value="">—</option>
-            {SOUNDS.map((s) => <option key={s} value={s}>{s}</option>)}
+            <option value="">— ללא —</option>
+            {SOUNDS.map((s) => <option key={s} value={s}>{SOUND_HE[s]}</option>)}
           </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-bold">מיקום במילה</span>
+        </Field>
+        <Field label="מיקום במילה">
           <select
             value={position}
             data-testid="focus-position"
             onChange={(e) => { setPosition(e.target.value as WordPosition | ''); setSaved(false); }}
-            className="rounded-xl border border-slate-200 px-3 py-2"
+            className={FIELD}
           >
-            <option value="">—</option>
+            <option value="">— ללא —</option>
             {POSITIONS.map((p) => <option key={p} value={p}>{POSITION_LABEL[p]}</option>)}
           </select>
-        </label>
+        </Field>
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-bold">הנחיית הקלינאית להשבוע</span>
+      <Field label="הנחיית הקלינאית להשבוע">
         <textarea
           value={note}
           data-testid="focus-note"
           onChange={(e) => { setNote(e.target.value); setSaved(false); }}
           rows={2}
-          placeholder="לדוגמה: להתמקד ב-/s/ בתחילת מילה, רמז ויזואלי של נחש."
-          className="rounded-xl border border-slate-200 px-3 py-2"
+          placeholder="לדוגמה: להתמקד ב-ס בתחילת מילה, רמז ויזואלי של נחש."
+          className={FIELD}
         />
-      </label>
-      <div className="flex items-center gap-3">
-        <Button variant="primary" onClick={save} data-testid="focus-save">שמירת מיקוד</Button>
-        {saved && <span className="text-emerald-600" role="status">נשמר ✓</span>}
-        {focus?.updatedAt && (
-          <span className="text-xs text-slate-400">עודכן: {new Date(focus.updatedAt).toLocaleDateString('he-IL')}</span>
-        )}
-      </div>
+      </Field>
+      <SaveRow
+        onSave={save}
+        testid="focus-save"
+        label="שמירת מיקוד"
+        saved={saved}
+        extra={focus?.updatedAt ? <span className="text-xs text-slate-400">עודכן: {new Date(focus.updatedAt).toLocaleDateString('he-IL')}</span> : null}
+      />
     </section>
   );
 }
@@ -311,16 +371,20 @@ function ClinicalTargetCard({
   childId,
   sound,
   target,
+  config,
   onSaved,
 }: {
   childId: ChildId;
   sound: TargetSound;
   target: ClinicalTargetProfile | undefined;
+  config: ClinicianSoundConfig | undefined;
   onSaved: () => void;
 }) {
-  const [draft, setDraft] = useState<ClinicalTargetProfile>(
-    target ?? makeDefaultClinicalTarget(childId, sound),
-  );
+  // One practice level: the plan's level when set, else the stage practice runs at now.
+  const [draft, setDraft] = useState<ClinicalTargetProfile>(() => {
+    const t = target ?? makeDefaultClinicalTarget(childId, sound);
+    return t.currentPracticeLevel === 'unset' && config ? { ...t, currentPracticeLevel: config.currentStage } : t;
+  });
   const [saved, setSaved] = useState(false);
 
   const update = <K extends keyof ClinicalTargetProfile>(key: K, value: ClinicalTargetProfile[K]) => {
@@ -344,175 +408,118 @@ function ClinicalTargetCard({
 
   const needsContrast = draft.interventionMode === 'minimal_pairs' || draft.interventionMode === 'integrated';
   const isCycles = draft.interventionMode === 'cycles';
+  const pos = draft.targetWordPositions;
 
   return (
-    <section data-testid="clinical-target-card" className="flex flex-col gap-4 rounded-3xl border-2 border-teal-200 bg-white p-5 shadow-sm">
-      <div>
-        <h3 className="font-black">תכנית התערבות — אופי הקושי והגישה</h3>
-        <p className="text-sm text-slate-500">
-          האפליקציה לא בוחרת שיטה. עד שתבחרי מצב, התרגול נשאר ניטרלי. אף ערך כאן אינו מוסק אוטומטית.
-        </p>
-      </div>
-
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">מצב התערבות</span>
-        <select
-          value={draft.interventionMode}
-          data-testid="target-mode"
-          onChange={(e) => update('interventionMode', e.target.value as InterventionMode)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {MODES.map((m) => <option key={m} value={m}>{MODE_LABEL[m]}</option>)}
-        </select>
-      </label>
-
-      {(needsContrast || isCycles) && (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status" data-testid="target-gate-note">
-          {needsContrast
-            ? 'מצב זה ישתמש בפריטי ניגוד רק לאחר שתסמני „פעיל” + „מאושר” לפריטים למטה. אחרת התרגול נשאר ניטרלי.'
-            : 'מצב Cycles אינו מופעל לפי גיל. הקשבה ממוקדת ותרגול קצר יופיעו לפי בחירתך בלבד.'}
-        </p>
-      )}
-
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">אופי השגיאה המשוער</span>
-        <select
-          value={draft.suspectedErrorType}
-          data-testid="target-error"
-          onChange={(e) => update('suspectedErrorType', e.target.value as SuspectedErrorType)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {ERROR_TYPES.map((t) => <option key={t} value={t}>{ERROR_LABEL[t]}</option>)}
-        </select>
-      </label>
-
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-1 flex-col gap-1">
-          <span className="text-sm font-bold">מה הילד הפיק</span>
-          <input
-            value={draft.childProduction ?? ''}
-            data-testid="target-production"
-            onChange={(e) => update('childProduction', e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2"
-          />
-        </label>
-        <label className="flex flex-1 flex-col gap-1">
-          <span className="text-sm font-bold">המטרה</span>
-          <input
-            value={draft.intendedTarget ?? ''}
-            data-testid="target-intended"
-            onChange={(e) => update('intendedTarget', e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2"
-          />
-        </label>
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-1 flex-col gap-1">
-          <span className="text-sm font-bold">יכולת עירור (stimulability)</span>
-          <select
-            value={draft.stimulability}
-            data-testid="target-stimulability"
-            onChange={(e) => update('stimulability', e.target.value as Stimulability)}
-            className="rounded-xl border border-slate-200 px-3 py-2"
-          >
-            {STIMS.map((s) => <option key={s} value={s}>{STIM_LABEL[s]}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-1 flex-col gap-1">
-          <span className="text-sm font-bold">תפיסה שמיעתית</span>
-          <select
-            value={draft.perceptionStatus}
-            data-testid="target-perception"
-            onChange={(e) => update('perceptionStatus', e.target.value as PerceptionStatus)}
-            className="rounded-xl border border-slate-200 px-3 py-2"
-          >
-            {PERCEPTIONS.map((p) => <option key={p} value={p}>{PERCEPTION_LABEL[p]}</option>)}
-          </select>
-        </label>
-      </div>
-
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">רמת תרגול נוכחית</span>
-        <select
-          value={draft.currentPracticeLevel}
-          data-testid="target-level"
-          onChange={(e) => update('currentPracticeLevel', e.target.value as PracticeLevel)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
-        </select>
-      </label>
-
-      <div className="flex flex-col gap-1">
-        <span className="font-bold">מיקומים למיקוד (במילה)</span>
-        <div className="flex gap-2">
-          {POSITIONS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => togglePosition(p)}
-              data-testid={`target-position-${p}`}
-              aria-pressed={draft.targetWordPositions.includes(p)}
-              className={`rounded-xl px-3 py-2 text-sm font-bold ${
-                draft.targetWordPositions.includes(p) ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {POSITION_LABEL[p]}
-            </button>
-          ))}
+    <section data-testid="clinical-target-card" className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm ring-2 ring-teal-100">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-black">תכנית התערבות — {SOUND_HE[sound]}</h3>
+          <p className="text-sm text-slate-500">האפליקציה לא בוחרת שיטה ולא מסיקה ערכים. עד שתבחרי מצב, התרגול נשאר ניטרלי.</p>
         </div>
-        <span className="text-xs text-slate-400">
-          מיקום אחד = ריכוז עליו. כמה מיקומים = מעורב (ללא ריכוז). ריק = ברירת מחדל.
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${draft.clinicianApproved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}
+        >
+          {draft.clinicianApproved ? '✓ מאושר' : 'טיוטה'}
         </span>
       </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">שיעור ריכוז על המיקוד: {Math.round(draft.weeklyFocusRatio * 100)}%</span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={draft.weeklyFocusRatio}
-          data-testid="target-ratio"
-          onChange={(e) => update('weeklyFocusRatio', Number(e.target.value))}
-        />
-      </label>
+      <Group icon="🔎" title="תמונה קלינית">
+        <Field label="אופי השגיאה המשוער">
+          <select value={draft.suspectedErrorType} data-testid="target-error" onChange={(e) => update('suspectedErrorType', e.target.value as SuspectedErrorType)} className={FIELD}>
+            {ERROR_TYPES.map((t) => <option key={t} value={t}>{ERROR_LABEL[t]}</option>)}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="מה הילד הפיק">
+            <input value={draft.childProduction ?? ''} data-testid="target-production" onChange={(e) => update('childProduction', e.target.value)} placeholder="למשל: שוס" className={FIELD} />
+          </Field>
+          <Field label="המטרה">
+            <input value={draft.intendedTarget ?? ''} data-testid="target-intended" onChange={(e) => update('intendedTarget', e.target.value)} placeholder="למשל: סוס" className={FIELD} />
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="יכולת עירור">
+            <select value={draft.stimulability} data-testid="target-stimulability" onChange={(e) => update('stimulability', e.target.value as Stimulability)} className={FIELD}>
+              {STIMS.map((s) => <option key={s} value={s}>{STIM_LABEL[s]}</option>)}
+            </select>
+          </Field>
+          <Field label="תפיסה שמיעתית">
+            <select value={draft.perceptionStatus} data-testid="target-perception" onChange={(e) => update('perceptionStatus', e.target.value as PerceptionStatus)} className={FIELD}>
+              {PERCEPTIONS.map((p) => <option key={p} value={p}>{PERCEPTION_LABEL[p]}</option>)}
+            </select>
+          </Field>
+        </div>
+      </Group>
 
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">ניסוח רמז</span>
-        <input
-          value={draft.cueText}
-          data-testid="target-cue"
-          onChange={(e) => update('cueText', e.target.value)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">הערות</span>
-        <textarea
-          value={draft.notes}
-          data-testid="target-notes"
-          onChange={(e) => update('notes', e.target.value)}
-          rows={2}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        />
-      </label>
+      <Group icon="🧭" title="גישה">
+        <Field label="מצב התערבות">
+          <select value={draft.interventionMode} data-testid="target-mode" onChange={(e) => update('interventionMode', e.target.value as InterventionMode)} className={FIELD}>
+            {MODES.map((m) => <option key={m} value={m}>{MODE_LABEL[m]}</option>)}
+          </select>
+        </Field>
+        {(needsContrast || isCycles) && (
+          <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status" data-testid="target-gate-note">
+            {needsContrast
+              ? 'מצב זה ישתמש בפריטי ניגוד רק לאחר שתסמני „פעיל” + „מאושר” לפריטים בספריית הניגודים. אחרת התרגול נשאר ניטרלי.'
+              : 'מצב Cycles אינו מופעל לפי גיל. הקשבה ממוקדת ותרגול קצר יופיעו לפי בחירתך בלבד.'}
+          </p>
+        )}
+      </Group>
 
-      <div className="flex items-center gap-3">
-        <label className="flex items-center gap-2 text-sm">
+      <Group icon="🏠" title="מה מתרגלים בבית">
+        <Field
+          label="רמת תרגול"
+          hint={
+            childId === 'lavi'
+              ? 'קובעת את תוכן המשימה: צליל לבד, מילים או משפטים. הדוח יכול להציע שינוי — הוא מוחל רק בלחיצה שלך.'
+              : 'אצל ניב (גיל גן) מבנה המשחק קבוע: הקשבה, בחירת תמונה ואמירת מילה. הרמה נשמרת לתיעוד ולדוח.'
+          }
+        >
+          <select value={draft.currentPracticeLevel} data-testid="target-level" onChange={(e) => update('currentPracticeLevel', e.target.value as PracticeLevel)} className={FIELD}>
+            {LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
+          </select>
+        </Field>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-bold text-slate-700">מיקום הצליל במילה</span>
+          <PositionToggles value={pos} onToggle={togglePosition} testid="target-position" />
+          <span className="text-xs text-slate-400">
+            {pos.length === 0 ? 'ללא בחירה: כל המיקומים (או מיקוד השבוע, אם נקבע לצליל הזה).' : pos.length === 1 ? `ריכוז על ${POSITION_LABEL[pos[0]!]}.` : 'כמה מיקומים: תרגול מעורב, ללא ריכוז.'}
+          </span>
+        </div>
+        <Field label={`ריכוז על המיקוד: ${Math.round(draft.weeklyFocusRatio * 100)}% מהמילים`}>
           <input
-            type="checkbox"
-            checked={draft.clinicianApproved}
-            data-testid="target-approve"
-            onChange={(e) => update('clinicianApproved', e.target.checked)}
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={draft.weeklyFocusRatio}
+            data-testid="target-ratio"
+            onChange={(e) => update('weeklyFocusRatio', Number(e.target.value))}
+            className="accent-teal-700"
           />
-          מאושר קלינאית
-        </label>
-        <Button variant="primary" onClick={save} data-testid="target-save">שמירת תכנית</Button>
-        {saved && <span className="text-emerald-600" role="status">נשמר ✓</span>}
-      </div>
+        </Field>
+        <Field label="רמז להורה — מוצג בזמן התרגול" hint="יופיע להורה תחת „💡 להורה” במסך התרגול.">
+          <input value={draft.cueText} data-testid="target-cue" onChange={(e) => update('cueText', e.target.value)} placeholder={config?.verbalCue || 'למשל: חיוך גדול, שיניים כמעט נוגעות, אוויר ארוך'} className={FIELD} />
+        </Field>
+      </Group>
+
+      <Field label="הערות קליניות">
+        <textarea value={draft.notes} data-testid="target-notes" onChange={(e) => update('notes', e.target.value)} rows={2} className={FIELD} />
+      </Field>
+
+      <SaveRow
+        onSave={save}
+        testid="target-save"
+        label="שמירת תכנית"
+        saved={saved}
+        extra={
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <input type="checkbox" checked={draft.clinicianApproved} data-testid="target-approve" onChange={(e) => update('clinicianApproved', e.target.checked)} className={CHECK} />
+            מאושר קלינאית
+          </label>
+        }
+      />
     </section>
   );
 }
@@ -537,69 +544,62 @@ function ContrastLibraryCard({
 
   return (
     <section data-testid="contrast-library" className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm">
-      <h3 className="font-black">ספריית ניגודים (זוגות מינימליים)</h3>
-      <p className="text-sm text-slate-500">
-        מופיע בתרגול רק במצב „זוגות מינימליים” / „משולב”, ורק לפריטים שסומנו „פעיל” + „מאושר”.
-        סוג הפריט מצוין במדויק — מה שאינו זוג מינימלי אמיתי לא יוצג ככזה.
-      </p>
+      <div>
+        <h3 className="text-lg font-black">↔️ ספריית ניגודים</h3>
+        <p className="text-sm text-slate-500">
+          מופיע בתרגול רק במצב „זוגות מינימליים” / „משולב”, ורק לפריטים שסומנו „פעיל” + „מאושר”.
+          סוג הפריט מצוין במדויק — מה שאינו זוג מינימלי אמיתי לא יוצג ככזה.
+        </p>
+      </div>
       {forSound.length === 0 ? (
-        <p className="text-sm text-slate-400">אין פריטי ניגוד לצליל זה.</p>
+        <p className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-400">אין פריטי ניגוד לצליל זה.</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {forSound.map((item) => (
-            <li key={item.id} data-testid={`contrast-item-${item.id}`} className="rounded-2xl border border-slate-200 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-lg font-black" lang="he">
-                  {item.targetWithNikud ?? item.targetWord} ↔ {item.contrastWithNikud ?? item.contrastWord}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                    item.kind === 'true_minimal_pair' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {CONTRAST_KIND_LABEL[item.kind]}
-                </span>
-              </div>
-              {!item.clinicallyReviewed && (
-                <p className="mt-1 text-xs text-amber-700">לא נבדק קלינית</p>
-              )}
-              <div className="mt-2 flex flex-wrap gap-4 text-sm">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={item.clinicallyReviewed}
-                    data-testid={`contrast-reviewed-${item.id}`}
-                    onChange={(e) => toggle(item, { clinicallyReviewed: e.target.checked })}
-                  />
-                  נבדק קלינית
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={item.clinicianApproved}
-                    data-testid={`contrast-approve-${item.id}`}
-                    onChange={(e) => toggle(item, { clinicianApproved: e.target.checked })}
-                  />
-                  מאושר
-                </label>
-                <label className="flex items-center gap-2 font-bold">
-                  <input
-                    type="checkbox"
-                    checked={item.enabled}
-                    data-testid={`contrast-enable-${item.id}`}
-                    onChange={(e) => toggle(item, { enabled: e.target.checked })}
-                  />
-                  פעיל בתרגול
-                </label>
-              </div>
-            </li>
-          ))}
+          {forSound.map((item) => {
+            const live = item.enabled && item.clinicianApproved;
+            return (
+              <li
+                key={item.id}
+                data-testid={`contrast-item-${item.id}`}
+                className={`rounded-2xl p-3 ring-1 transition ${live ? 'bg-emerald-50/60 ring-emerald-200' : 'ring-slate-200'}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xl font-black" lang="he">
+                    {item.targetWithNikud ?? item.targetWord} <span className="text-slate-300">↔</span> {item.contrastWithNikud ?? item.contrastWord}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                      item.kind === 'true_minimal_pair' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {CONTRAST_KIND_LABEL[item.kind]}
+                  </span>
+                </div>
+                {!item.clinicallyReviewed && <p className="mt-1 text-xs font-bold text-amber-700">⚠️ לא נבדק קלינית</p>}
+                <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                  {(
+                    [
+                      ['clinicallyReviewed', 'נבדק קלינית', `contrast-reviewed-${item.id}`],
+                      ['clinicianApproved', 'מאושר', `contrast-approve-${item.id}`],
+                      ['enabled', 'פעיל בתרגול', `contrast-enable-${item.id}`],
+                    ] as const
+                  ).map(([k, label, tid]) => (
+                    <label key={k} className={`flex items-center gap-2 rounded-xl px-2 py-2 font-bold ring-1 ${item[k] ? 'bg-teal-50 text-teal-800 ring-teal-200' : 'bg-white text-slate-600 ring-slate-200'}`}>
+                      <input type="checkbox" checked={item[k]} data-testid={tid} onChange={(e) => toggle(item, { [k]: e.target.checked })} className={CHECK} />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
   );
 }
 
+// Home-practice settings for this sound (the plan above sets WHAT is practised).
 function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved: () => void }) {
   const [draft, setDraft] = useState<ClinicianSoundConfig>(config);
   const [saved, setSaved] = useState(false);
@@ -608,104 +608,62 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
     setDraft((d) => ({ ...d, [key]: value }));
     setSaved(false);
   };
-  const togglePosition = (pos: WordPosition) => {
-    setDraft((d) => ({
-      ...d,
-      targetPositions: d.targetPositions.includes(pos)
-        ? d.targetPositions.filter((p) => p !== pos)
-        : [...d.targetPositions, pos],
-    }));
-    setSaved(false);
-  };
 
   const save = async () => {
-    await repo.updateClinicianConfig(draft);
+    // The stage follows the plan's level (set above): never write back a stale copy.
+    const cur = await repo.getClinicianConfig(draft.childId, draft.sound);
+    await repo.updateClinicianConfig({ ...draft, currentStage: cur?.currentStage ?? draft.currentStage });
     setSaved(true);
     onSaved();
   };
+  const reps = draft.maxRepetitions || 3;
 
   return (
     <section data-testid="clinician-form" className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm">
-      <label className="flex items-center justify-between">
-        <span className="font-bold">צליל פעיל לתרגול</span>
-        <input
-          type="checkbox"
-          checked={draft.enabled}
-          data-testid="clinician-enabled"
-          onChange={(e) => update('enabled', e.target.checked)}
-          className="h-6 w-6"
-        />
+      <label className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+        <span>
+          <span className="block font-black">צליל פעיל לתרגול</span>
+          <span className="block text-xs text-slate-500">כבוי = הצליל לא מוצג לילד במסך הבית</span>
+        </span>
+        <input type="checkbox" checked={draft.enabled} data-testid="clinician-enabled" onChange={(e) => update('enabled', e.target.checked)} className="h-7 w-7 accent-teal-700" />
       </label>
 
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">שלב נוכחי</span>
-        <select
-          value={draft.currentStage}
-          data-testid="clinician-stage"
-          onChange={(e) => update('currentStage', e.target.value as ClinicalStage)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
-        </select>
-      </label>
-
-      <div className="flex flex-col gap-1">
-        <span className="font-bold">מיקומים למיקוד</span>
-        <div className="flex gap-2">
-          {POSITIONS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => togglePosition(p)}
-              data-testid={`clinician-position-${p}`}
-              aria-pressed={draft.targetPositions.includes(p)}
-              className={`rounded-xl px-3 py-2 text-sm font-bold ${
-                draft.targetPositions.includes(p) ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {POSITION_LABEL[p]}
-            </button>
-          ))}
+      <div className="flex items-center justify-between gap-3">
+        <span>
+          <span className="block text-sm font-bold text-slate-700">הפקות לכל מילה</span>
+          <span className="block text-xs text-slate-400">ההקלטה + חזרות מהירות שההורה מדרג</span>
+        </span>
+        <div className="flex items-center gap-1 rounded-2xl bg-slate-50 p-1 ring-1 ring-slate-200" data-testid="clinician-reps">
+          <button type="button" onClick={() => update('maxRepetitions', Math.max(1, reps - 1))} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="פחות">−</button>
+          <span className="w-8 text-center text-lg font-black" dir="ltr">{reps}</span>
+          <button type="button" onClick={() => update('maxRepetitions', Math.min(6, reps + 1))} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="יותר">+</button>
         </div>
       </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">רמז מילולי</span>
-        <input value={draft.verbalCue} onChange={(e) => update('verbalCue', e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2" />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">רמז חזותי</span>
-        <input value={draft.visualCue} onChange={(e) => update('visualCue', e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2" />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">מילים להימנע מהן (מופרדות בפסיק)</span>
+      <Field label="מילים להימנע מהן" hint="מופרדות בפסיק. למשל מילים שהילד מתוסכל מהן כרגע.">
         <input
           value={draft.avoidWords.join(', ')}
           data-testid="clinician-avoid"
           onChange={(e) => update('avoidWords', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
-          className="rounded-xl border border-slate-200 px-3 py-2"
+          className={FIELD}
         />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">הערות</span>
-        <textarea value={draft.notes} onChange={(e) => update('notes', e.target.value)} rows={2} className="rounded-xl border border-slate-200 px-3 py-2" />
-      </label>
+      </Field>
+      <Field label="הערות להורה">
+        <textarea value={draft.notes} onChange={(e) => update('notes', e.target.value)} rows={2} className={FIELD} />
+      </Field>
 
-      <div className="flex items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-xs font-bold ${draft.clinicianApproved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-          {draft.clinicianApproved ? 'מאושר קלינאית' : 'ממתין לאישור קלינאית'}
-        </span>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={draft.clinicianApproved} onChange={(e) => update('clinicianApproved', e.target.checked)} />
-          סמן כמאושר
-        </label>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <Button variant="primary" onClick={save} data-testid="clinician-save">שמירה</Button>
-        {saved && <span className="text-emerald-600" role="status">נשמר ✓</span>}
-      </div>
+      <SaveRow
+        onSave={save}
+        testid="clinician-save"
+        label="שמירה"
+        saved={saved}
+        extra={
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <input type="checkbox" checked={draft.clinicianApproved} onChange={(e) => update('clinicianApproved', e.target.checked)} className={CHECK} />
+            מאושר קלינאית
+          </label>
+        }
+      />
     </section>
   );
 }
-

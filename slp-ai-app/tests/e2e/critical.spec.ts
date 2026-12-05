@@ -329,7 +329,15 @@ test.describe('SLP-AI critical flows', () => {
 
     // Per-sound clinical config (full hierarchy incl. syllable) is editable.
     await page.getByTestId('clinician-sound-sh').click();
-    await page.getByTestId('clinician-stage').selectOption('syllable');
+    await page.getByTestId('target-level').selectOption('syllable');
+    await page.getByTestId('target-save').click();
+    // One practice level: the plan's level is what the mission engine uses.
+    await expect
+      .poll(async () => {
+        const rows = await readStore<{ childId: string; sound: string; currentStage: string }>(page, 'clinicianConfigs');
+        return rows.find((r) => r.childId === 'lavi' && r.sound === 'sh')?.currentStage;
+      })
+      .toBe('syllable');
     await page.getByTestId('clinician-save').click();
 
     // Report opens and reflects per-child data.
