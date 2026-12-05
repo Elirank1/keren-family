@@ -181,6 +181,28 @@ function Bud() {
 function HabitatDecor({ animal, awake }: { animal: AnimalKind; awake: boolean }) {
   const dim = awake ? 1 : 0.55;
   switch (animal) {
+    case 'horse':
+      return (
+        <group>
+          {/* a little fence and a haystack */}
+          {[-0.5, 0, 0.5].map((x, i) => (
+            <mesh key={i} position={[1.2 + x, 0.25, -0.9]}>
+              <boxGeometry args={[0.08, 0.5, 0.08]} />
+              <meshStandardMaterial color="#a16207" />
+            </mesh>
+          ))}
+          {[0.18, 0.38].map((y, i) => (
+            <mesh key={i} position={[1.2, y, -0.9]}>
+              <boxGeometry args={[1.15, 0.06, 0.05]} />
+              <meshStandardMaterial color="#ca8a04" />
+            </mesh>
+          ))}
+          <mesh position={[-1.1, 0.22, -0.7]}>
+            <cylinderGeometry args={[0.32, 0.38, 0.42, 14]} />
+            <meshStandardMaterial color={awake ? '#facc15' : '#d6c27a'} roughness={1} />
+          </mesh>
+        </group>
+      );
     case 'turtle':
       return (
         <group>

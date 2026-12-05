@@ -125,11 +125,14 @@ export function TeacherPanel({
 
   const live = livePose(sound, viseme, air);
   const shown = override ?? { pose: live.pose, air: live.air, highlight: null, viseme };
-  const width = compact ? 'max-w-[12.25rem]' : 'max-w-[15rem]';
+  // Short phones (iPhone SE: 568–667px tall) get a smaller cutaway so the
+  // record and save buttons stay above the fold.
+  const short = useShortScreen();
+  const cut = compact ? (short ? 150 : 196) : short ? 180 : 240;
 
   return (
     <div className="flex w-full flex-col items-center gap-2" data-testid="teacher-panel">
-      <div className={`relative w-full ${width} ${bubble ? 'pt-12' : ''}`}>
+      <div className={`relative w-full ${bubble ? 'pt-12' : ''}`} style={{ maxWidth: cut }}>
         {bubble}
         <div className={`overflow-hidden rounded-[1.8rem] ${arena ? 'shadow-xl shadow-cyan-500/20 ring-2 ring-cyan-300/30' : 'shadow-lg ring-1 ring-emerald-100'}`}>
           <MouthCutaway
@@ -137,7 +140,7 @@ export function TeacherPanel({
             air={shown.air}
             highlight={shown.highlight}
             labels={arena && !compact}
-            size={compact ? 196 : 240}
+            size={cut}
             tweenMs={override ? 650 : 170}
           />
         </div>
@@ -148,7 +151,7 @@ export function TeacherPanel({
             viseme={shown.viseme}
             air={shown.air === 'thin' ? 'stream' : shown.air === 'wide' ? 'puff' : null}
             mood={mood}
-            size={compact ? 56 : 74}
+            size={compact || short ? 56 : 74}
           />
         </div>}
         {/* the face inset's corner is free when the companion is on screen */}
@@ -188,4 +191,17 @@ export function TeacherPanel({
       )}
     </div>
   );
+}
+
+function useShortScreen(limit = 700): boolean {
+  const q = `(max-height: ${limit}px)`;
+  const [short, setShort] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(q);
+    if (!m) return;
+    const on = () => setShort(m.matches);
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, [q]);
+  return short;
 }

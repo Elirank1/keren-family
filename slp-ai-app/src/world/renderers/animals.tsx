@@ -239,5 +239,84 @@ export function Cheetah({ happy, awake }: AnimalProps) {
   );
 }
 
-export const ANIMALS = { turtle: Turtle, sheep: Sheep, bird: Bird, cheetah: Cheetah } as const;
+// The horse (סוס) lives in Niv's ס place: the animal's own name carries the sound.
+export function Horse({ happy, awake }: AnimalProps) {
+  const ref = useBob(happy, awake, 2.4);
+  const tail = useRef<THREE.Group>(null);
+  useClock((t) => {
+    if (tail.current) tail.current.rotation.x = 0.5 + Math.sin(t * (awake ? 4 : 1.2)) * (awake ? 0.25 : 0.06);
+  });
+  const coat = '#c08457';
+  const mane = '#7c2d12';
+  return (
+    <group ref={ref}>
+      {/* body */}
+      <mesh position={[0, 0.72, 0]} scale={[0.78, 0.72, 1.15]}>
+        <sphereGeometry args={[0.4, 18, 14]} />
+        <meshStandardMaterial color={coat} roughness={0.7} />
+      </mesh>
+      {/* legs + hooves */}
+      {[[0.2, 0.28], [-0.2, 0.28], [0.2, -0.28], [-0.2, -0.28]].map(([x, z], i) => (
+        <group key={i} position={[x!, 0, z!]}>
+          <mesh position={[0, 0.3, 0]}>
+            <cylinderGeometry args={[0.065, 0.07, 0.5, 8]} />
+            <meshStandardMaterial color={coat} />
+          </mesh>
+          <mesh position={[0, 0.06, 0]}>
+            <cylinderGeometry args={[0.08, 0.085, 0.1, 8]} />
+            <meshStandardMaterial color="#44403c" />
+          </mesh>
+        </group>
+      ))}
+      {/* neck + head */}
+      <mesh position={[0, 1.05, 0.38]} rotation={[0.55, 0, 0]}>
+        <cylinderGeometry args={[0.14, 0.2, 0.5, 12]} />
+        <meshStandardMaterial color={coat} roughness={0.7} />
+      </mesh>
+      <group position={[0, 1.3, 0.55]}>
+        <mesh scale={[0.85, 0.9, 1.25]}>
+          <sphereGeometry args={[0.2, 16, 14]} />
+          <meshStandardMaterial color={coat} roughness={0.7} />
+        </mesh>
+        {/* muzzle */}
+        <mesh position={[0, -0.07, 0.2]} scale={[0.9, 0.75, 0.8]}>
+          <sphereGeometry args={[0.14, 14, 12]} />
+          <meshStandardMaterial color="#f5d0a9" roughness={0.8} />
+        </mesh>
+        {/* ears */}
+        {[0.09, -0.09].map((x, i) => (
+          <mesh key={i} position={[x, 0.2, -0.04]} rotation={[0, 0, x > 0 ? -0.25 : 0.25]}>
+            <coneGeometry args={[0.05, 0.14, 6]} />
+            <meshStandardMaterial color={coat} />
+          </mesh>
+        ))}
+        {/* forelock */}
+        <mesh position={[0, 0.17, 0.05]}>
+          <icosahedronGeometry args={[0.07, 0]} />
+          <meshStandardMaterial color={mane} flatShading />
+        </mesh>
+        <Eye position={[0.11, 0.05, 0.12]} />
+        <Eye position={[-0.11, 0.05, 0.12]} />
+        <Cheek position={[0.15, -0.06, 0.12]} happy={happy} />
+        <Cheek position={[-0.15, -0.06, 0.12]} happy={happy} />
+      </group>
+      {/* mane along the neck */}
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} position={[0, 1.2 - i * 0.12, 0.42 - i * 0.1]}>
+          <icosahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial color={mane} flatShading />
+        </mesh>
+      ))}
+      {/* tail */}
+      <group ref={tail} position={[0, 0.85, -0.45]}>
+        <mesh position={[0, -0.18, 0]}>
+          <coneGeometry args={[0.09, 0.4, 7]} />
+          <meshStandardMaterial color={mane} flatShading />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+export const ANIMALS = { horse: Horse, turtle: Turtle, sheep: Sheep, bird: Bird, cheetah: Cheetah } as const;
 export type AnimalKind = keyof typeof ANIMALS;
