@@ -496,6 +496,11 @@ test.describe('Avatar coach + dose', () => {
     const attempts = await readStore<{ extraReps?: string[]; promptType: string }>(page, 'attempts');
     const warm = attempts.find((a) => a.promptType === 'isolated_sound');
     expect(warm?.extraReps?.length).toBe(taps);
+
+    // Every repetition rated: the step moves on by itself (no extra tap).
+    await expect(page.getByTestId('continue-step')).toHaveAttribute('data-auto', 'true');
+    await expect(page.getByTestId('record-start')).toBeVisible({ timeout: 6000 });
+    await expect(page.getByTestId('rep-counter')).toHaveAttribute('data-done', '0');
   });
   async function openParentArea(page: import('@playwright/test').Page) {
     await page.getByTestId('open-parent').click();

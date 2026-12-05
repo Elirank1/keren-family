@@ -578,6 +578,16 @@ function RecordRateBlock({
 
   const done = 1 + extra.length;
   const repsLeft = attempt && rating ? reps - done : 0;
+  // All repetitions rated: the step is finished, so it moves on by itself after
+  // the cheer (the button shows the countdown and still skips the wait).
+  const allDone = !!attempt && !!rating && reps > 1 && repsLeft <= 0;
+  const advanceRef = useRef(onAdvance);
+  advanceRef.current = onAdvance;
+  useEffect(() => {
+    if (!allDone) return;
+    const t = setTimeout(() => advanceRef.current(), AUTO_ADVANCE_MS);
+    return () => clearTimeout(t);
+  }, [allDone]);
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
@@ -652,7 +662,14 @@ function RecordRateBlock({
               {reps > 1 ? (ratingTheme === 'arena' ? `⚡ ${reps} חזרות — כוח!` : `🌟 ${reps} פעמים — כל הכבוד!`) : '⭐'}
             </p>
           )}
-          <Button variant={ratingTheme} onClick={onAdvance} data-testid="continue-step">
+          <Button
+            variant={ratingTheme}
+            onClick={onAdvance}
+            data-testid="continue-step"
+            data-auto={allDone || undefined}
+            className={allDone ? 'auto-advance' : undefined}
+            style={allDone ? ({ '--auto-ms': `${AUTO_ADVANCE_MS}ms` } as React.CSSProperties) : undefined}
+          >
             {ratingTheme === 'arena' ? 'עוברים לאתגר הבא' : 'הלאה'}
           </Button>
         </div>
@@ -662,6 +679,8 @@ function RecordRateBlock({
     </div>
   );
 }
+
+const AUTO_ADVANCE_MS = 2600;
 
 function RepCounter({ total, done, theme }: { total: number; done: number; theme: 'arena' | 'garden' }) {
   return (
