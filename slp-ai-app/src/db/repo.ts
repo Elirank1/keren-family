@@ -149,6 +149,20 @@ export const repo = {
   async setWordEnabled(id: string, enabled: boolean): Promise<void> {
     await db.words.update(id, { enabled });
   },
+  async updateWord(id: string, patch: Partial<Pick<PracticeWord, 'clinicianApproved' | 'enabled' | 'textWithNikud'>>): Promise<void> {
+    await db.words.update(id, patch);
+  },
+
+  // ---------- Sentences (clinician review) ----------
+  async getAllSentences(): Promise<PracticeSentence[]> {
+    return db.sentences.toArray();
+  },
+  async updateSentence(
+    id: string,
+    patch: Partial<Pick<PracticeSentence, 'clinicianApproved' | 'enabled' | 'textWithNikud'>>,
+  ): Promise<void> {
+    await db.sentences.update(id, patch);
+  },
 
   // ---------- Audio blobs ----------
   // Stored as ArrayBuffer to survive iOS Safari's IndexedDB Blob bug.

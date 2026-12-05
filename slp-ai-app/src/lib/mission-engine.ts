@@ -207,7 +207,9 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
     if (mode !== 'speech_perception') warmup();
 
     // Sentences for this sound: the mission's own first, then the rest.
-    const soundSentences = input.sentences.filter((x) => x.sound === input.sound && x.ageBands.includes(input.ageBand));
+    const soundSentences = input.sentences.filter(
+      (x) => x.sound === input.sound && x.ageBands.includes(input.ageBand) && (x.enabled ?? true),
+    );
     const boss = input.bossSentenceIds ?? [];
     const orderedSentences = [
       ...boss.map((id) => soundSentences.find((x) => x.id === id)).filter((x): x is PracticeSentence => !!x),

@@ -241,6 +241,8 @@ export default function ClinicianArea() {
             <span className="text-2xl transition group-hover:-translate-x-1" aria-hidden="true">←</span>
           </Link>
 
+          <ReviewLink />
+
           <WeeklyFocusCard key={`focus-${childId}`} childId={childId} focus={data.focus} onSaved={reload} />
 
           {/* per-sound clinical plan */}
@@ -665,5 +667,36 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
         }
       />
     </section>
+  );
+}
+
+// Entry to the content review queue, with how much is still waiting.
+function ReviewLink() {
+  const { data } = useAsync(async () => {
+    const [s, w, m] = await Promise.all([repo.getAllSentences(), repo.getWords(), repo.getModelAudioList()]);
+    const all = [...s, ...w, ...m];
+    return { pending: all.filter((x) => !x.clinicianApproved).length, total: all.length };
+  }, []);
+  if (!data) return null;
+  const done = data.pending === 0;
+  return (
+    <Link
+      to="/clinician/review"
+      data-testid="clinician-review-link"
+      className={`group flex items-center gap-4 rounded-3xl p-4 shadow-sm ring-1 transition active:scale-[0.99] ${
+        done ? 'bg-white ring-emerald-200' : 'bg-amber-50 ring-amber-200'
+      }`}
+    >
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-2xl shadow-sm" aria-hidden="true">
+        {done ? '✅' : '📝'}
+      </span>
+      <span className="flex-1">
+        <span className="block font-black">אישור תוכן</span>
+        <span className={`block text-sm font-bold ${done ? 'text-emerald-800' : 'text-amber-900'}`}>
+          {done ? 'כל התוכן אושר' : `${data.pending} פריטים מחכים לעין שלך (משפטים, מילים, הקלטות)`}
+        </span>
+      </span>
+      <span className="text-2xl text-slate-600 transition group-hover:-translate-x-1" aria-hidden="true">←</span>
+    </Link>
   );
 }

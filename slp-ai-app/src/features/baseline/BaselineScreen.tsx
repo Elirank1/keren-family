@@ -69,7 +69,7 @@ export default function BaselineScreen() {
       }
       if (childId === 'lavi') {
         const sentences = await repo.getSentencesBySound(sound);
-        const s: PracticeSentence | undefined = sentences[0];
+        const s: PracticeSentence | undefined = sentences.find((x) => x.enabled ?? true);
         if (s) {
           prompts.push({
             key: `${sound}-s-${s.id}`,

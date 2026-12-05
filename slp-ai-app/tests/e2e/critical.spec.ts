@@ -690,5 +690,44 @@ test.describe('Avatar coach + dose', () => {
     await tile.click();
     await expect(tile).toHaveClass(/ring-amber-400/);
   });
+
+  test('26. Clinician content review: approve, fix nikud and hide a sentence; hidden sentences leave practice', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('open-clinician').click();
+    await page.getByTestId('pin-input').fill('2468');
+    await page.getByTestId('pin-submit').click();
+    await expect(page.getByTestId('clinician-review-link')).toContainText('מחכים');
+    await page.getByTestId('clinician-review-link').click();
+    await expect(page.getByTestId('review-group-sentence')).toBeVisible();
+
+    await page.getByTestId('review-approve-s_sentence_3').click();
+    await expect(page.getByTestId('review-sentence-s_sentence_3')).toHaveAttribute('data-approved', 'true');
+    await page.getByTestId('review-nikud-s_sentence_4').click();
+    await page.getByTestId('review-nikud-input-s_sentence_4').fill('בְּדִיקַת נִקּוּד');
+    await page.getByTestId('review-nikud-input-s_sentence_4').press('Enter');
+    await expect(page.getByTestId('review-sentence-s_sentence_4')).toContainText('בְּדִיקַת נִקּוּד');
+    await page.getByTestId('review-hide-s_sentence_5').click();
+    await expect(page.getByTestId('review-sentence-s_sentence_5')).toContainText('מוסתר מהתרגול');
+
+    type S = { id: string; clinicianApproved: boolean; enabled?: boolean; textWithNikud?: string };
+    await expect
+      .poll(async () => {
+        const rows = await readStore<S>(page, 'sentences');
+        const by = (id: string) => rows.find((r) => r.id === id);
+        return [by('s_sentence_3')?.clinicianApproved, by('s_sentence_4')?.textWithNikud, by('s_sentence_5')?.enabled];
+      })
+      .toEqual([true, 'בְּדִיקַת נִקּוּד', false]);
+
+    // Approve-all for the words of this sound, then the count persists after reopening.
+    await page.getByTestId('review-approve-all-word').click();
+    await expect
+      .poll(async () => {
+        const words = await readStore<{ sound: string; clinicianApproved: boolean }>(page, 'words');
+        return words.filter((w) => w.sound === 's' && !w.clinicianApproved).length;
+      })
+      .toBe(0);
+    await page.reload();
+    await expect(page.getByTestId('review-group-word')).toHaveCount(0);
+  });
 });
 

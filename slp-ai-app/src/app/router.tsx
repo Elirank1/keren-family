@@ -18,6 +18,7 @@ import RecordingsReview from '@/features/parent/RecordingsReview';
 import ContentEditor from '@/features/parent/ContentEditor';
 import ClinicianArea from '@/features/parent/clinician/ClinicianArea';
 import ClinicianReport from '@/features/parent/clinician/ClinicianReport';
+import ClinicianReview from '@/features/parent/clinician/ClinicianReview';
 import ExportScreen from '@/features/parent/ExportScreen';
 import { ParentGate } from '@/features/parent/ParentGate';
 import { ClinicianGate } from '@/features/parent/ClinicianGate';
@@ -46,6 +47,7 @@ export const router = createHashRouter([
         children: [
           { path: '/clinician', element: <ClinicianArea /> },
           { path: '/clinician/report/:childId', element: <ClinicianReport /> },
+          { path: '/clinician/review', element: <ClinicianReview /> },
           { path: '/clinician/calibration', element: <Calibration back="/clinician" /> },
         ],
       },

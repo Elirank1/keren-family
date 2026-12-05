@@ -84,6 +84,8 @@ export interface PracticeSentence {
   ageBands: AgeBand[];
   difficulty: 1 | 2 | 3;
   clinicianApproved: boolean;
+  /** The clinician can take a sentence out of practice (default: in). */
+  enabled?: boolean;
 }
 
 export interface ClinicianSoundConfig {
