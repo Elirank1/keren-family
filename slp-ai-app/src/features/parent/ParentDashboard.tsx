@@ -139,7 +139,7 @@ export default function ParentDashboard() {
       {NAV_GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className="mb-2 text-sm font-black text-slate-600">{g.title}</h2>
-          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <nav aria-label={g.title} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {g.items.map((item) => (
               <Link
                 key={item.to}

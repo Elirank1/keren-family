@@ -55,6 +55,39 @@
     "clinicianApproved": false
   },
   {
+    "id": "s_sentence_6",
+    "sound": "s",
+    "text": "סבא מסתכל על הסוס.",
+    "textWithNikud": "סָבָא מִסְתַּכֵּל עַל הַסּוּס.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "s_sentence_7",
+    "sound": "s",
+    "text": "הסבון בתוך הסל.",
+    "textWithNikud": "הַסַּבּוֹן בְּתוֹךְ הַסַּל.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "s_sentence_8",
+    "sound": "s",
+    "text": "הנסיכה מסתכלת בפנס.",
+    "textWithNikud": "הַנְּסִיכָה מִסְתַּכֶּלֶת בַּפָּנָס.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
     "id": "sh_sentence_1",
     "sound": "sh",
     "text": "השמש זורחת מעל השטיח.",
@@ -92,6 +125,50 @@
     "sound": "sh",
     "text": "יש לי שני שעונים.",
     "textWithNikud": "יֵשׁ לִי שְׁנֵי שְׁעוֹנִים.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_5",
+    "sound": "sh",
+    "text": "השועל ישן ליד השעון.",
+    "textWithNikud": "הַשּׁוּעָל יָשֵׁן לְיַד הַשָּׁעוֹן.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_6",
+    "sound": "sh",
+    "text": "השבלול שותה מים בשקט.",
+    "textWithNikud": "הַשַּׁבְּלוּל שׁוֹתֶה מַיִם בְּשֶׁקֶט.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_7",
+    "sound": "sh",
+    "text": "הנחש מתחבא ליד האש.",
+    "textWithNikud": "הַנָּחָשׁ מִתְחַבֵּא לְיַד הָאֵשׁ.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "sh_sentence_8",
+    "sound": "sh",
+    "text": "יש קשת בשמיים.",
+    "textWithNikud": "יֵשׁ קֶשֶׁת בַּשָּׁמַיִם.",
     "ageBands": [
       "7-9"
     ],
@@ -143,6 +220,50 @@
     "clinicianApproved": false
   },
   {
+    "id": "ts_sentence_5",
+    "sound": "ts",
+    "text": "הצב אוכל צנון.",
+    "textWithNikud": "הַצָּב אוֹכֵל צְנוֹן.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_6",
+    "sound": "ts",
+    "text": "הצב מצא צעצוע.",
+    "textWithNikud": "הַצָּב מָצָא צַעֲצוּעַ.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_7",
+    "sound": "ts",
+    "text": "אני מצלם צב קטן.",
+    "textWithNikud": "אֲנִי מְצַלֵּם צָב קָטָן.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
+    "id": "ts_sentence_8",
+    "sound": "ts",
+    "text": "בבוקר אוכלים ביצה וצנון.",
+    "textWithNikud": "בַּבֹּקֶר אוֹכְלִים בֵּיצָה וּצְנוֹן.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false
+  },
+  {
     "id": "ch_sentence_1",
     "sound": "ch",
     "text": "צ׳ארלי אכל צ׳יפס עם קטשופ.",
@@ -156,23 +277,85 @@
   {
     "id": "ch_sentence_2",
     "sound": "ch",
-    "text": "הצ׳יטה גדולה וחזקה.",
-    "textWithNikud": "הַצִ׳יטָה גְּדוֹלָה וַחֲזָקָה.",
+    "text": "הצ׳יטה ראתה את צ׳ארלי.",
+    "textWithNikud": "הַצִ׳יטָה רָאֲתָה אֶת צ׳אַרְלִי.",
     "ageBands": [
       "7-9"
     ],
     "difficulty": 1,
-    "clinicianApproved": false
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
   },
   {
     "id": "ch_sentence_3",
     "sound": "ch",
-    "text": "אני מנגן בצ׳לו.",
-    "textWithNikud": "אֲנִי מְנַגֵּן בְּצֶ׳לוֹ.",
+    "text": "צ׳ארלי ואני מנגנים בצ׳לו.",
+    "textWithNikud": "צ׳אַרְלִי וַאֲנִי מְנַגְּנִים בְּצֶ׳לוֹ.",
     "ageBands": [
       "7-9"
     ],
     "difficulty": 1,
-    "clinicianApproved": false
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
+  },
+  {
+    "id": "ch_sentence_4",
+    "sound": "ch",
+    "text": "הצ׳יוואווה קיבלה צ׳ופר.",
+    "textWithNikud": "הַצִ׳יוּאָווָה קִבְּלָה צ׳וּפָּר.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
+  },
+  {
+    "id": "ch_sentence_5",
+    "sound": "ch",
+    "text": "צ׳ארלי פותח את הריצ׳רץ׳.",
+    "textWithNikud": "צ׳אַרְלִי פּוֹתֵחַ אֶת הָרִיצ׳רָץ׳.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
+  },
+  {
+    "id": "ch_sentence_6",
+    "sound": "ch",
+    "text": "קיבלתי צ׳ופר צ׳יק־צ׳ק!",
+    "textWithNikud": "קִבַּלְתִּי צ׳וּפָּר צ׳יק־צ׳ק!",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
+  },
+  {
+    "id": "ch_sentence_7",
+    "sound": "ch",
+    "text": "הצ׳יטה בורחת צ׳יק־צ׳ק.",
+    "textWithNikud": "הַצִ׳יטָה בּוֹרַחַת צ׳יק־צ׳ק.",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
+  },
+  {
+    "id": "ch_sentence_8",
+    "sound": "ch",
+    "text": "קוצ׳י־קוצ׳י, אמא מדגדגת!",
+    "textWithNikud": "קוּצִ׳י־קוּצִ׳י, אִמָּא מְדַגְדֶּגֶת!",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "ttsHint": "Every צ׳ is the English \"ch\" sound (tʃ), never \"ts\"."
   }
 ]

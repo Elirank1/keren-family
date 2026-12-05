@@ -89,6 +89,31 @@ describe('dose migration (seed v4)', () => {
   });
 });
 
+describe('sentence pools', () => {
+  const has: Record<TargetSound, (t: string) => boolean> = {
+    s: (t) => /ס/.test(t),
+    sh: (t) => /ש/.test(t),
+    ts: (t) => /צ(?!׳)/.test(t),
+    ch: (t) => /צ׳/.test(t),
+  };
+  it('every sound has at least 7 sentences, enough for the sentence level (4) with variety', () => {
+    for (const snd of ['s', 'sh', 'ts', 'ch'] as TargetSound[]) {
+      expect(seedSentences.filter((x) => x.sound === snd && (x.enabled ?? true)).length).toBeGreaterThanOrEqual(7);
+    }
+  });
+  it('each sentence carries its target sound at least twice', () => {
+    for (const x of seedSentences) {
+      const n = x.text.split(/[\s־]+/).filter((w) => has[x.sound](w)).length;
+      expect(n, x.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('the sentence level gets four sentences for every sound', () => {
+    for (const snd of ['s', 'sh', 'ts', 'ch'] as TargetSound[]) {
+      expect(mission('lavi', snd, 'sentence').steps.filter((x) => x.kind === 'sentence').length).toBe(4);
+    }
+  });
+});
+
 describe('word pools', () => {
   it('every sound has at least 12 practice words for the school-age child and 6 for the preschooler', () => {
     for (const s of ['s', 'sh', 'ts', 'ch'] as TargetSound[]) {

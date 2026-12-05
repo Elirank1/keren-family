@@ -104,7 +104,8 @@ function buildJobs() {
   }
   for (const s of sentences) {
     const say = s.textWithNikud || s.text;
-    jobs.push({ key: `sentence:${s.id}`, kind: 'sentence', sound: s.sound, text: s.text, prompt: `${STYLE.sentence} ${say}` });
+    const hint = s.ttsHint ? ` (${s.ttsHint})` : '';
+    jobs.push({ key: `sentence:${s.id}`, kind: 'sentence', sound: s.sound, text: s.text, prompt: `${STYLE.sentence} ${say}${hint}` });
   }
   for (const [id, l] of Object.entries(lines)) {
     jobs.push({ key: `line:${id}`, kind: 'line', text: l.text, prompt: `${STYLE.line} ${l.speak}` });

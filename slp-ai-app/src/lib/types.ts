@@ -88,6 +88,8 @@ export interface PracticeSentence {
   clinicianApproved: boolean;
   /** The clinician can take a sentence out of practice (default: in). */
   enabled?: boolean;
+  /** Pronunciation note for the voice generator only (e.g. צ׳ is "ch"). */
+  ttsHint?: string;
 }
 
 export interface ClinicianSoundConfig {
