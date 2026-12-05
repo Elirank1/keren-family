@@ -37,6 +37,9 @@ describe.skipIf(!hasFfmpeg)('hiss analysis on the avatar clips', () => {
     console.log(`good ${good}/${rows.length}, wrong: ${wrong.map((w) => w.key).join(', ')}`);
     expect(rows.every((r) => r.a.found)).toBe(true);
     expect(good / rows.length).toBeGreaterThan(0.85);
+    // Release gate for newly generated clips: no clip may land on the wrong
+    // side (e.g. a צ׳ said as צ — "ציטה"). "unclear" is tolerated, "wrong" is not.
+    expect(wrong.map((w) => w.key)).toEqual([]);
   }, 30000);
 
   it('catches a swap: a ש word judged as if it should be ס, and the other way round', () => {

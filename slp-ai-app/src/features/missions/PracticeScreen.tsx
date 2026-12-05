@@ -881,6 +881,7 @@ function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }
         promptType="sentence"
         intro="boss"
         refs={{ sentenceId: sentence.id }}
+        targetText={sentence.textWithNikud ?? sentence.text}
         sound={mission.sound}
         onRecord={onRecord}
         onAdvance={onAdvance}

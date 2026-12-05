@@ -797,4 +797,73 @@ test.describe('Voice order', () => {
     expect(l.slice(tts + 1, turn)).toEqual([]);
     expect(l.some((x) => x.startsWith('line-your_turn-en'))).toBe(false);
   });
+
+  test('28. Sentences too: with no clip, the avatar reads the sentence aloud right before "עכשיו אתה"', async ({ page }) => {
+    // A device Hebrew voice (as on iOS) and a log of what is played, in order.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __log: string[] };
+      w.__log = [];
+      const realFetch = window.fetch.bind(window);
+      window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const u = String(input instanceof Request ? input.url : input);
+        if (u.endsWith('.mp3')) w.__log.push(u.split('/').pop()!);
+        return realFetch(input, init);
+      };
+      class Utt {
+        text: string;
+        voice: unknown = null;
+        lang = '';
+        rate = 1;
+        volume = 1;
+        onend: null | (() => void) = null;
+        onerror: null | ((e: { error: string }) => void) = null;
+        constructor(t: string) {
+          this.text = t;
+        }
+      }
+      const fake = {
+        getVoices: () => [{ lang: 'he-IL', name: 'Carmit' }],
+        speak: (u: Utt) => {
+          if (u.text.trim()) w.__log.push('tts:' + u.text);
+          setTimeout(() => u.onend?.(), 300);
+        },
+        cancel: () => {},
+        addEventListener: () => {},
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utt, configurable: true });
+    });
+    await page.route('**/generated/voice/manifest.json', async (route) => {
+      const res = await route.fetch();
+      const m = await res.json();
+      for (const k of Object.keys(m.clips)) if (k.startsWith('sentence:')) delete m.clips[k];
+      await route.fulfill({ response: res, json: m });
+    });
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await expect(page.getByTestId('avatar-coach')).toBeVisible();
+    // Skip the warm-up and the words to the challenge sentence.
+    const boss = page.getByRole('heading', { name: /אתגר הבוס/ });
+    for (let i = 0; i < 20 && !(await boss.isVisible().catch(() => false)); i++) {
+      await page.getByTestId('skip-step').click();
+      await page.waitForTimeout(150);
+    }
+    await expect(boss).toBeVisible();
+    const log = () => page.evaluate(() => (window as unknown as { __log: string[] }).__log);
+    const sentenceTts = async () => (await log()).findIndex((x) => x.startsWith('tts:') && x.trim().split(/\s+/).length >= 3);
+    await expect.poll(sentenceTts, { timeout: 15000 }).toBeGreaterThan(-1);
+    await expect
+      .poll(async () => {
+        const l = await log();
+        return l.slice((await sentenceTts()) + 1).some((x) => /^line-your_turn(-fast)?\.mp3$/.test(x));
+      }, { timeout: 15000 })
+      .toBe(true);
+    const l = await log();
+    const tts = await sentenceTts();
+    const turn = l.findIndex((x, i) => i > tts && /^line-your_turn(-fast)?\.mp3$/.test(x));
+    expect(l.slice(tts + 1, turn)).toEqual([]);
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-voice', 'device');
+  });
 });
