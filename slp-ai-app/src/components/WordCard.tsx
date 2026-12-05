@@ -32,10 +32,12 @@ const WORD_EMOJI: Record<string, string> = {
   s_mesiba: '🎉', s_nesikha: '👸', s_asita: '👍', s_ose: '🙌', s_asar: '🔟', s_masait: '🚚',
   sh_shemesh: '☀️', sh_shir: '🎵', sh_shoko: '🥛', sh_dvash: '🍯', sh_hadash: '✨', sh_shokolad: '🍫',
   sh_mivreshet: '🪥', sh_mishkafaim: '👓', sh_hodesh: '📅', sh_shtiah: '🧶', sh_bikush: '🙋',
+  sh_shual: '🦊', sh_shaon: '⏰', sh_shablul: '🐌', sh_esh: '🔥', sh_nachash: '🐍', sh_keshet: '🌈', sh_hipushit: '🐞', sh_kvish: '🛣️',
   ts_tzav: '🐢', ts_tzel: '👤', ts_etz: '🌳', ts_hetz: '🏹', ts_beytsa: '🥚', ts_tzipor: '🐦',
   ts_tzalahat: '🍽️', ts_tznon: '🥗', ts_tzaatzua: '🧸', ts_matzlema: '📷', ts_kotz: '🌵', ts_notzetz: '✨',
   ts_nitzan: '🌱', ts_otzer: '🛑',
   ch_chips: '🍟', ch_chita: '🐆', ch_chili: '🌶️', ch_charlie: '🐶', ch_ketchup: '🍅', ch_sandwich: '🥪',
+  ch_chupar: '🍬', ch_kuchi: '🤭', ch_cello: '🎻', ch_cheeseburger: '🍔', ch_richrach: '🧥', ch_chihuahua: '🐕',
   ch_chikchak: '⚡',
 };
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { generateMission } from '@/lib/mission-engine';
-import { getLaviMeta, getNivMeta, seedSentences, seedWords } from '@/content';
+import { getLaviMeta, getNivMeta, SEED_VERSION, seedSentences, seedWords } from '@/content';
 import { db } from '@/db/db';
 import { ensureSeeded, DEFAULT_LAVI_REPS } from '@/db/seed';
 import type { ClinicalStage, MissionStep, TargetSound } from '@/lib/types';
@@ -75,6 +75,26 @@ describe('dose migration (seed v4)', () => {
     const after = await db.clinicianConfigs.where('childId').equals('lavi').toArray();
     expect(after.find((x) => x.sound === lavi[0].sound)?.maxRepetitions).toBe(DEFAULT_LAVI_REPS);
     expect(after.find((x) => x.sound === lavi[1].sound)?.maxRepetitions).toBe(4);
-    expect((await db.settings.get('singleton'))?.seededVersion).toBe(4);
+    expect((await db.settings.get('singleton'))?.seededVersion).toBe(SEED_VERSION);
+  });
+  it('adds the new words and hides the abstract one on installed devices', async () => {
+    await ensureSeeded();
+    await db.words.bulkDelete(['ch_chupar', 'sh_shual']);
+    await db.words.update('sh_bikush', { enabled: true });
+    await db.settings.update('singleton', { seededVersion: 4 });
+    await ensureSeeded();
+    expect(await db.words.get('ch_chupar')).toBeTruthy();
+    expect(await db.words.get('sh_shual')).toBeTruthy();
+    expect((await db.words.get('sh_bikush'))?.enabled).toBe(false);
+  });
+});
+
+describe('word pools', () => {
+  it('every sound has at least 12 practice words for the school-age child and 6 for the preschooler', () => {
+    for (const s of ['s', 'sh', 'ts', 'ch'] as TargetSound[]) {
+      const live = seedWords.filter((w) => w.sound === s && (w.enabled ?? true));
+      expect(live.filter((w) => w.ageBands.includes('7-9')).length).toBeGreaterThanOrEqual(12);
+      expect(live.filter((w) => w.ageBands.includes('3-4')).length).toBeGreaterThanOrEqual(6);
+    }
   });
 });

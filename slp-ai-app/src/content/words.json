@@ -589,6 +589,164 @@
     "clinicianApproved": false,
     "imageAsset": null,
     "modelAudioAsset": null,
+    "enabled": false
+  },
+  {
+    "id": "sh_shual",
+    "text": "שועל",
+    "textWithNikud": "שׁוּעָל",
+    "sound": "sh",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "animals",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_shaon",
+    "text": "שעון",
+    "textWithNikud": "שָׁעוֹן",
+    "sound": "sh",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "objects",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_shablul",
+    "text": "שבלול",
+    "textWithNikud": "שַׁבְּלוּל",
+    "sound": "sh",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "animals",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_esh",
+    "text": "אש",
+    "textWithNikud": "אֵשׁ",
+    "sound": "sh",
+    "positions": [
+      "final"
+    ],
+    "syllables": 1,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "nature",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_nachash",
+    "text": "נחש",
+    "textWithNikud": "נָחָשׁ",
+    "sound": "sh",
+    "positions": [
+      "final"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "animals",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_keshet",
+    "text": "קשת",
+    "textWithNikud": "קֶשֶׁת",
+    "sound": "sh",
+    "positions": [
+      "medial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "nature",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_hipushit",
+    "text": "חיפושית",
+    "textWithNikud": "חִפּוּשִׁית",
+    "sound": "sh",
+    "positions": [
+      "medial"
+    ],
+    "syllables": 3,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "animals",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true
+  },
+  {
+    "id": "sh_kvish",
+    "text": "כביש",
+    "textWithNikud": "כְּבִישׁ",
+    "sound": "sh",
+    "positions": [
+      "final"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "places",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
     "enabled": true
   },
   {
@@ -1007,5 +1165,128 @@
     "imageAsset": null,
     "modelAudioAsset": null,
     "enabled": true
+  },
+  {
+    "id": "ch_chupar",
+    "text": "צ׳ופר",
+    "textWithNikud": "צ׳וּפָּר",
+    "sound": "ch",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "objects",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "Pronounce צ׳ as English \"ch\" (tʃ): \"choo-PAR\", a treat."
+  },
+  {
+    "id": "ch_kuchi",
+    "text": "קוצ׳י־קוצ׳י",
+    "textWithNikud": "קוּצִ׳י־קוּצִ׳י",
+    "sound": "ch",
+    "positions": [
+      "medial"
+    ],
+    "syllables": 4,
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "category": "actions",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "Playful tickling sound: \"KOO-chee KOO-chee\", with English \"ch\" (tʃ)."
+  },
+  {
+    "id": "ch_cello",
+    "text": "צ׳לו",
+    "textWithNikud": "צ׳ֶלוֹ",
+    "sound": "ch",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "objects",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "The instrument cello: \"CHEL-lo\", English \"ch\" (tʃ)."
+  },
+  {
+    "id": "ch_cheeseburger",
+    "text": "צ׳יזבורגר",
+    "textWithNikud": "צִ׳יזְבּוּרְגֶּר",
+    "sound": "ch",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 3,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "food",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "\"cheeseburger\" with an Israeli accent: \"CHEEZ-boor-ger\"."
+  },
+  {
+    "id": "ch_richrach",
+    "text": "ריצ׳רץ׳",
+    "textWithNikud": "רִיצ׳רָץ׳",
+    "sound": "ch",
+    "positions": [
+      "medial",
+      "final"
+    ],
+    "syllables": 2,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "category": "objects",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "Israeli word for a zipper: \"rich-RACH\", both with English \"ch\" (tʃ)."
+  },
+  {
+    "id": "ch_chihuahua",
+    "text": "צ׳יוואווה",
+    "textWithNikud": "צִ׳יוּאָווָה",
+    "sound": "ch",
+    "positions": [
+      "initial"
+    ],
+    "syllables": 3,
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "category": "animals",
+    "clinicianApproved": false,
+    "imageAsset": null,
+    "modelAudioAsset": null,
+    "enabled": true,
+    "ttsHint": "The dog breed chihuahua: \"chee-WAH-wah\", English \"ch\" (tʃ)."
   }
 ]

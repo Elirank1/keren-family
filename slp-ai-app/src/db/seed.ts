@@ -150,6 +150,13 @@ export async function ensureSeeded(): Promise<void> {
           }
         }
 
+        // v5: hide an abstract adult word (ביקוש, "demand") no child pictures.
+        // Left visible in the clinician review, and kept if someone approved it.
+        if (existing.seededVersion < 5) {
+          const w = await db.words.get('sh_bikush');
+          if (w && !w.clinicianApproved && (w.enabled ?? true)) await db.words.update('sh_bikush', { enabled: false });
+        }
+
         await db.settings.update('singleton', { seededVersion: SEED_VERSION });
       }
     },
