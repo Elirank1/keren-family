@@ -6,6 +6,8 @@
 // context, once resumed inside any tap, stays running — so we unlock it on the
 // first touch anywhere and play everything as decoded buffers through it.
 
+import { primeDeviceSpeech } from '@/voice/deviceSpeech';
+
 let ctx: AudioContext | null = null;
 
 export function getAudioCtx(): AudioContext | null {
@@ -23,6 +25,7 @@ export function getAudioCtx(): AudioContext | null {
 // Call inside a user gesture. Resumes the context and plays one silent sample,
 // which is what finally unmutes WebAudio on iOS.
 export function unlockAudio(): void {
+  primeDeviceSpeech();
   const c = getAudioCtx();
   if (!c) return;
   if (c.state !== 'running') void c.resume().catch(() => {});

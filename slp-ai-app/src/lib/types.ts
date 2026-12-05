@@ -60,6 +60,8 @@ export interface SoundDef {
 }
 
 export interface PracticeWord {
+  /** Generator-only pronunciation note (see generate-voice.mjs). */
+  ttsHint?: string;
   id: string;
   text: string;
   textWithNikud?: string;

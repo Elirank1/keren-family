@@ -9,6 +9,8 @@
 //        --voice <name> Gemini prebuilt voice (default Sulafat — warm)
 //        --model <id>   TTS model (default gemini-2.5-pro-preview-tts)
 //        --force        regenerate even when cached
+//        --keys <k1,k2> only these clips (e.g. word:ch_chita,sentence:s_sentence_3);
+//                       with --force, a blocked clip is retried
 //
 // Output: public/generated/voice/*.mp3 (or .wav without ffmpeg) + manifest.json
 // matching src/voice/voice.ts. Each clip carries a content hash: the app binds a
@@ -25,13 +27,14 @@ const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const FALLBACK_MODEL = 'gemini-2.5-flash-preview-tts';
 
 function parse(argv = process.argv.slice(2)) {
-  const a = { dryRun: false, force: false, limit: Infinity, only: null, env: null, voice: 'Sulafat', model: 'gemini-2.5-pro-preview-tts', delay: 1500 };
+  const a = { dryRun: false, force: false, limit: Infinity, only: null, keys: null, env: null, voice: 'Sulafat', model: 'gemini-2.5-pro-preview-tts', delay: 1500 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--dry-run') a.dryRun = true;
     else if (k === '--force') a.force = true;
     else if (k === '--limit') a.limit = Number(argv[++i]);
     else if (k === '--only') a.only = argv[++i];
+    else if (k === '--keys') a.keys = new Set(argv[++i].split(',').map((x) => x.trim()).filter(Boolean));
     else if (k === '--env') a.env = argv[++i];
     else if (k === '--voice') a.voice = argv[++i];
     else if (k === '--model') a.model = argv[++i];
@@ -94,7 +97,10 @@ function buildJobs() {
   }
   for (const w of words) {
     const say = w.textWithNikud || w.text;
-    jobs.push({ key: `word:${w.id}`, kind: 'word', sound: w.sound, text: w.text, prompt: `${STYLE.word} ${say}` });
+    // ttsHint: an optional pronunciation note for words the model gets wrong
+    // (e.g. צ׳ read as צ). It only changes that word's prompt and hash.
+    const hint = w.ttsHint ? ` (${w.ttsHint})` : '';
+    jobs.push({ key: `word:${w.id}`, kind: 'word', sound: w.sound, text: w.text, prompt: `${STYLE.word} ${say}${hint}` });
   }
   for (const s of sentences) {
     const say = s.textWithNikud || s.text;
@@ -185,7 +191,7 @@ function writeClip(base, pcm, rate) {
 
 export async function generateVoice(args = parse()) {
   const envFile = loadEnv(args.env);
-  const jobs = buildJobs().filter((j) => !args.only || j.kind === args.only);
+  const jobs = buildJobs().filter((j) => (!args.only || j.kind === args.only) && (!args.keys || args.keys.has(j.key)));
   const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { schemaVersion: 1, clips: {} };
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey && !args.dryRun) {
@@ -220,6 +226,7 @@ export async function generateVoice(args = parse()) {
       }
       const base = job.key.replace(/[^a-zA-Z0-9_-]/g, '-');
       const file = writeClip(base, out.pcm, out.rate);
+      if (manifest.blocked?.[job.key]) delete manifest.blocked[job.key]; // retried and regenerated: re-check by ear/QA
       manifest.clips[job.key] = {
         key: job.key, file: `generated/voice/${file}`, text: job.text, kind: job.kind,
         ...(job.sound ? { sound: job.sound } : {}),

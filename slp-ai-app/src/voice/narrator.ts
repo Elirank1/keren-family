@@ -7,6 +7,7 @@
 import { getAudioCtx, playUrl, type Playing } from '@/lib/audio';
 import { assetUrl, isMuted, loadMediaManifest } from '@/lib/media';
 import { getVoiceClip, lineClipUrl } from './voice';
+import { cancelDeviceSpeech } from './deviceSpeech';
 import LINES from './lines.json';
 
 export type LineId = keyof typeof LINES;
@@ -23,10 +24,12 @@ export function lineInfo(id: LineId): Line {
 }
 
 // The clips for a line, in play order: English (if any), then Hebrew.
-export async function lineUrls(id: LineId): Promise<string[]> {
+// heOnly: just the Hebrew (right after a word model, so the word is followed
+// directly by "עכשיו אתה" with no English in between).
+export async function lineUrls(id: LineId, heOnly = false): Promise<string[]> {
   const l = lineInfo(id);
   const urls: string[] = [];
-  if (l.en) {
+  if (l.en && !heOnly) {
     const en = await getVoiceClip(`line:${id}@en`);
     if (en) urls.push(lineClipUrl(en));
     else if (l.legacy) {
@@ -83,6 +86,7 @@ export async function playVoice(url: string, analyser?: AnalyserNode): Promise<P
   const my = ++gen;
   current?.stop();
   current = null;
+  cancelDeviceSpeech();
   const shared = getVoiceAnalyser();
   const taps = [analyser, shared].filter(Boolean) as AnalyserNode[];
   const p = await playUrl(url, taps);
@@ -99,6 +103,7 @@ export async function playVoice(url: string, analyser?: AnalyserNode): Promise<P
 
 export function stopVoice(): void {
   gen++;
+  cancelDeviceSpeech();
   current?.stop();
   current = null;
 }

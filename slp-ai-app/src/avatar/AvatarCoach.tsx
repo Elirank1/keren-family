@@ -3,7 +3,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { ChildId, PromptType, TargetSound } from '@/lib/types';
 import { isMuted } from '@/lib/media';
 import { unlockAudio } from '@/lib/audio';
-import { resolveModelAudio, voiceKey, type ModelSource } from '@/voice/voice';
+import { deviceFallbackAllowed, resolveModelAudio, voiceKey, type ModelSource } from '@/voice/voice';
 import { lineInfo, lineUrls, voiceIdle, stopVoice, setCaption, type LineId } from '@/voice/narrator';
 import { InlineApproval } from '@/voice/InlineApproval';
 import type { AvatarMood } from './AvatarFace';
@@ -33,19 +33,21 @@ export const AvatarCoach = forwardRef<
     sentenceId?: string;
     targetText?: string; // what the child will say (shown in the bubble)
     mood?: AvatarMood; // externally driven: listening while recording, happy after a rep
-    autoModel?: boolean; // model once on entry
     intro?: LineId; // what to do in this step, said before the model
     compact?: boolean;
     helpTarget?: HTMLElement | null; // where the parent-only help goes (default: under the panel)
   }
 >(function AvatarCoach(
-  { childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, autoModel = true, intro, compact = false, helpTarget },
+  { childId, sound, promptType, wordId, sentenceId, targetText, mood: moodProp, intro, compact = false, helpTarget },
   ref,
 ) {
   const lip = useLipSync(sound);
   const [source, setSource] = useState<ModelSource | null>(null);
   const [srcRound, setSrcRound] = useState(0);
   const sourceRef = useRef<ModelSource | null>(null);
+  // No clip at all for this word/sentence: the device voice says it instead.
+  const deviceRef = useRef(false);
+  const [deviceVoice, setDeviceVoice] = useState(false);
   const modelOnResolve = useRef(false);
   const modelRef = useRef<() => Promise<void>>(async () => {});
   const seq = useRef(0); // bumps on unmount / new sequence: stale steps stop
@@ -63,7 +65,10 @@ export const AvatarCoach = forwardRef<
 
   useEffect(() => {
     let alive = true;
-    void resolveModelAudio(sound, promptType, wordId, sentenceId).then((s) => {
+    void Promise.all([
+      resolveModelAudio(sound, promptType, wordId, sentenceId),
+      deviceFallbackAllowed(sound, promptType, wordId, sentenceId),
+    ]).then(([s, device]) => {
       if (!alive) {
         if (s.kind !== 'none') s.revoke();
         return;
@@ -71,6 +76,8 @@ export const AvatarCoach = forwardRef<
       const old = sourceRef.current;
       if (old && old.kind !== 'none') old.revoke();
       sourceRef.current = s;
+      deviceRef.current = s.kind === 'none' && device && !!targetText;
+      setDeviceVoice(deviceRef.current);
       setSource(s);
       if (modelOnResolve.current) {
         modelOnResolve.current = false;
@@ -80,6 +87,8 @@ export const AvatarCoach = forwardRef<
     return () => {
       alive = false;
     };
+    // targetText follows the same ids; it is read when the source resolves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sound, promptType, wordId, sentenceId, srcRound]);
 
   useEffect(
@@ -93,11 +102,11 @@ export const AvatarCoach = forwardRef<
 
   // Guidance lines are not pronunciation models, so they play without approval.
   const sayIn = useCallback(
-    async (lineId: LineId, my: number) => {
+    async (lineId: LineId, my: number, heOnly = false) => {
       const l = lineInfo(lineId);
-      setCaption({ he: l.text, en: l.en });
+      setCaption({ he: l.text, en: heOnly ? undefined : l.en });
       if (isMuted()) return;
-      for (const url of await lineUrls(lineId)) {
+      for (const url of await lineUrls(lineId, heOnly)) {
         if (seq.current !== my) return;
         await lip.speak(url);
       }
@@ -110,11 +119,13 @@ export const AvatarCoach = forwardRef<
       const s = sourceRef.current;
       setCaption({ he: targetText ? `תקשיב: ${targetText}` : cue.kid });
       if (s && s.kind !== 'none' && !isMuted()) await lip.speak(s.url);
+      else if (deviceRef.current && targetText && !isMuted()) await lip.speakText(targetText, arena ? 1 : 0.9);
       else await lip.demonstrate(promptType === 'isolated_sound' ? 2000 : 1400);
       if (seq.current !== my) return;
-      await sayIn('your_turn', my);
+      // Straight from the word to "עכשיו אתה" (Hebrew), no English in between.
+      await sayIn('your_turn', my, true);
     },
-    [cue.kid, lip, promptType, sayIn, targetText],
+    [arena, cue.kid, lip, promptType, sayIn, targetText],
   );
 
   const model = useCallback(async () => {
@@ -141,11 +152,11 @@ export const AvatarCoach = forwardRef<
       if (seq.current !== my) return;
       if (intro) await sayIn(intro, my);
       if (seq.current !== my) return;
-      if (autoModel) await modelIn(my);
-      else if (!intro) setCaption({ he: lineInfo('your_turn').text, en: lineInfo('your_turn').en });
-      else await sayIn('your_turn', my);
+      // "עכשיו אתה" is always preceded by the word itself, at every phase. Faded
+      // support (consolidation) only means no re-model between repetitions.
+      await modelIn(my);
     })();
-  }, [autoModel, intro, modelIn, sayIn, source]);
+  }, [intro, modelIn, sayIn, source]);
 
   const mood: AvatarMood = lip.speaking ? 'speaking' : (moodProp ?? 'idle');
 
@@ -181,7 +192,9 @@ export const AvatarCoach = forwardRef<
           <p data-testid="avatar-cue" className="mt-1">{cue.cue}</p>
           {source?.kind === 'none' && (
             <p className="mt-1 text-xs opacity-70" data-testid="avatar-no-audio">
-              אין עדיין קול מאושר לדוגמה: ההורה אומר/ת את המילה, והדמות מראה את הפה.
+              {deviceVoice
+                ? 'אין עדיין הקלטה לזה: הקול של המכשיר אומר את המילה. הקלטה שלכם (הקלטות דוגמה) תחליף אותו.'
+                : 'אין עדיין קול מאושר לדוגמה: ההורה אומר/ת את המילה, והדמות מראה את הפה.'}
             </p>
           )}
         </details>
@@ -190,7 +203,7 @@ export const AvatarCoach = forwardRef<
   );
 
   return (
-    <div className="flex w-full flex-col items-center gap-2" data-testid="avatar-coach" data-model-source={source?.kind ?? 'loading'}>
+    <div className="flex w-full flex-col items-center gap-2" data-testid="avatar-coach" data-model-source={source?.kind ?? 'loading'} data-model-voice={source?.kind === 'none' ? (deviceVoice ? 'device' : 'silent') : source?.kind ?? 'loading'}>
       <TeacherPanel
         childId={childId}
         sound={sound}

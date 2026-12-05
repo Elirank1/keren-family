@@ -907,7 +907,8 @@
     "clinicianApproved": false,
     "imageAsset": null,
     "modelAudioAsset": null,
-    "enabled": true
+    "enabled": true,
+    "ttsHint": "Pronounce צ׳ as the English \"ch\" in \"cheetah\" — tʃ, not ts. The word is the animal cheetah: \"chee-tah\"."
   },
   {
     "id": "ch_chili",

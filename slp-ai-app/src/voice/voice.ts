@@ -112,6 +112,20 @@ export type ModelSource =
   | { kind: 'generated'; url: string; revoke: () => void }
   | { kind: 'none' };
 
+// When nothing was recorded or generated for a word/sentence at all, may the
+// device's own Hebrew voice say it? Not for the isolated sound, not in strict
+// mode, and not when a clip exists that the parent rejected or has not approved.
+export async function deviceFallbackAllowed(
+  sound: TargetSound,
+  promptType: PromptType,
+  wordId?: string,
+  sentenceId?: string,
+): Promise<boolean> {
+  if (promptType === 'isolated_sound') return false;
+  const [clip, settings] = await Promise.all([getVoiceClip(voiceKey(promptType, sound, wordId, sentenceId)), repo.getSettings()]);
+  return !clip && !settings?.voiceRequireApproval;
+}
+
 // Which audio should the avatar mouth for this target? Human > approved generated > none.
 export async function resolveModelAudio(
   sound: TargetSound,

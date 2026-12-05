@@ -17,6 +17,7 @@ import type {
   PracticeWord,
   PromptType,
   RecordingAttempt,
+  TargetSound,
 } from '@/lib/types';
 import type { RecordingResult } from '@/lib/recorder';
 import { Button, Spinner } from '@/components/ui';
@@ -38,7 +39,8 @@ import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
 import type { AvatarMood } from '@/avatar/AvatarFace';
 import { TeacherPanel } from '@/avatar/TeacherPanel';
 import { useLipSync } from '@/avatar/useLipSync';
-import { resolveModelAudio, voiceKey } from '@/voice/voice';
+import { deviceFallbackAllowed, resolveModelAudio, voiceKey } from '@/voice/voice';
+import { speakHebrew } from '@/voice/deviceSpeech';
 import { lineUrls, narrate, playVoice, setCaption, stopVoice, voiceIdle, type LineId } from '@/voice/narrator';
 import { Companion, cheerCompanion } from '@/avatar/Companion';
 import { InlineApproval } from '@/voice/InlineApproval';
@@ -514,7 +516,6 @@ function RecordRateBlock({
         sentenceId={refs.sentenceId}
         targetText={targetText}
         mood={mood}
-        autoModel={autoModel}
         intro={intro}
         compact={!!attempt}
         helpTarget={helpEl}
@@ -824,13 +825,7 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
       for (const w of items) {
         if (!alive.current) return;
         setCurrent(w.id);
-        const src = await resolveModelAudio(mission.sound, 'word', w.id);
-        if (src.kind !== 'none' && !isMuted()) {
-          await lip.speak(src.url);
-          src.revoke();
-        } else {
-          await lip.demonstrate(1100);
-        }
+        await sayWordModel(lip, mission.sound, w);
         await new Promise((r) => setTimeout(r, 350));
       }
     } finally {
@@ -850,11 +845,7 @@ function FocusedListeningStep({ step, childId, words, mission, onAdvance }: Step
     busy.current = true;
     setCurrent(w.id);
     try {
-      const src = await resolveModelAudio(mission.sound, 'word', w.id);
-      if (src.kind !== 'none' && !isMuted()) {
-        await lip.speak(src.url);
-        src.revoke();
-      } else await lip.demonstrate(1100);
+      await sayWordModel(lip, mission.sound, w);
     } finally {
       busy.current = false;
       if (alive.current) setCurrent(null);
@@ -1012,6 +1003,18 @@ function ContrastStep({ step, contrasts, mission, theme, onAdvance }: StepViewPr
   );
 }
 
+// Say one word as a model: human recording > generated clip > the device's
+// Hebrew voice (only when nothing exists for it) > the mouth alone.
+async function sayWordModel(lip: ReturnType<typeof useLipSync>, sound: TargetSound, w: PracticeWord) {
+  const src = await resolveModelAudio(sound, 'word', w.id);
+  if (src.kind !== 'none' && !isMuted()) {
+    await lip.speak(src.url);
+    src.revoke();
+  } else if (!isMuted() && (await deviceFallbackAllowed(sound, 'word', w.id))) {
+    await lip.speakText(w.textWithNikud ?? w.text, 0.85);
+  } else await lip.demonstrate(1100);
+}
+
 function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
   const target = step.wordId ? words[step.wordId] : undefined;
   // "Where is it?" (EN → HE), then the word itself.
@@ -1023,7 +1026,9 @@ function ListenChooseStep({ step, words, mission, onAdvance }: StepViewProps) {
       await narrate('which_one');
       if (!alive || !target || isMuted()) return;
       const src = await resolveModelAudio(mission.sound, 'word', target.id);
-      if (alive && src.kind !== 'none') await playVoice(src.url);
+      if (!alive) return;
+      if (src.kind !== 'none') await playVoice(src.url);
+      else if (await deviceFallbackAllowed(mission.sound, 'word', target.id)) await speakHebrew(target.textWithNikud ?? target.text);
     })();
     return () => {
       alive = false;

@@ -3,6 +3,7 @@ import type { TargetSound } from '@/lib/types';
 import { SOUND_POSE, type Viseme } from './visemes';
 import { getAudioCtx, type Playing } from '@/lib/audio';
 import { playVoice } from '@/voice/narrator';
+import { cancelDeviceSpeech, speakHebrew } from '@/voice/deviceSpeech';
 
 // Drives the avatar mouth from real audio: loudness opens the mouth, and when
 // the energy shifts to high frequencies (a hiss) the mouth snaps to the target
@@ -24,6 +25,7 @@ export function useLipSync(sound: TargetSound) {
     timers.current = [];
     playing.current?.stop();
     playing.current = null;
+    cancelDeviceSpeech();
     setViseme('rest');
     setAir(null);
     setSpeaking(false);
@@ -112,5 +114,31 @@ export function useLipSync(sound: TargetSound) {
     [demonstrate, pose, stop],
   );
 
-  return { viseme, air, speaking, speak, demonstrate, stop };
+  // Device speech (no audio to analyse): the mouth runs a speech-like cycle,
+  // with the target pose on the hiss, for as long as the device is speaking.
+  // Falls back to the silent demonstration when the device has no Hebrew voice.
+  const speakText = useCallback(
+    async (text: string, rate = 0.9): Promise<void> => {
+      stop();
+      const mine = token.current;
+      setSpeaking(true);
+      const cycle: Viseme[] = ['open', 'tap', pose.viseme, 'open', 'rest', 'tap'];
+      let i = 0;
+      const iv = setInterval(() => {
+        const v = cycle[i++ % cycle.length]!;
+        setViseme(v);
+        setAir(v === pose.viseme ? pose.air : null);
+      }, 140);
+      const ok = await speakHebrew(text, rate);
+      clearInterval(iv);
+      if (mine !== token.current) return;
+      setViseme('rest');
+      setAir(null);
+      setSpeaking(false);
+      if (!ok) await demonstrate(1400);
+    },
+    [demonstrate, pose, stop],
+  );
+
+  return { viseme, air, speaking, speak, speakText, demonstrate, stop };
 }

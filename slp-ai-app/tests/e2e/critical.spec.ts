@@ -729,5 +729,77 @@ test.describe('Avatar coach + dose', () => {
     await page.reload();
     await expect(page.getByTestId('review-group-word')).toHaveCount(0);
   });
+
 });
 
+test.describe('Voice order', () => {
+  // The service worker would answer the manifest request itself; block it so the
+  // test can remove clips from the manifest.
+  test.use({ serviceWorkers: 'block' });
+  test('27. The avatar always says the word right before "עכשיו אתה" (Hebrew only), using the device voice when no clip exists', async ({ page }) => {
+    // A device Hebrew voice (as on iOS) and a log of what is played, in order.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __log: string[] };
+      w.__log = [];
+      const realFetch = window.fetch.bind(window);
+      window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const u = String(input instanceof Request ? input.url : input);
+        if (u.endsWith('.mp3')) w.__log.push(u.split('/').pop()!);
+        return realFetch(input, init);
+      };
+      class Utt {
+        text: string;
+        voice: unknown = null;
+        lang = '';
+        rate = 1;
+        volume = 1;
+        onend: null | (() => void) = null;
+        onerror: null | ((e: { error: string }) => void) = null;
+        constructor(t: string) {
+          this.text = t;
+        }
+      }
+      const fake = {
+        getVoices: () => [{ lang: 'he-IL', name: 'Carmit' }],
+        speak: (u: Utt) => {
+          if (u.text.trim()) w.__log.push('tts:' + u.text);
+          setTimeout(() => u.onend?.(), 300);
+        },
+        cancel: () => {},
+        addEventListener: () => {},
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utt, configurable: true });
+    });
+    // No generated clips for words: the first word must come from the device voice.
+    await page.route('**/generated/voice/manifest.json', async (route) => {
+      const res = await route.fetch();
+      const m = await res.json();
+      for (const k of Object.keys(m.clips)) if (k.startsWith('word:')) delete m.clips[k];
+      await route.fulfill({ response: res, json: m });
+    });
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    await page.getByTestId('briefing-start').click();
+    await expect(page.getByTestId('avatar-coach')).toBeVisible();
+    await page.getByTestId('skip-step').click(); // warm-up -> first word
+    await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-voice', 'device', { timeout: 8000 });
+    const log = () => page.evaluate(() => (window as unknown as { __log: string[] }).__log);
+    await expect.poll(async () => (await log()).filter((x) => x.startsWith('tts:')).length, { timeout: 15000 }).toBeGreaterThan(0);
+    await expect
+      .poll(async () => {
+        const l = await log();
+        const tts = l.findIndex((x) => x.startsWith('tts:'));
+        return l.slice(tts + 1).some((x) => /^line-your_turn(-fast)?\.mp3$/.test(x));
+      }, { timeout: 15000 })
+      .toBe(true);
+    const l = await log();
+    const tts = l.findIndex((x) => x.startsWith('tts:'));
+    const turn = l.findIndex((x, i) => i > tts && /^line-your_turn(-fast)?\.mp3$/.test(x));
+    // Nothing between the word and "עכשיו אתה", and the English "Your turn!" is not used after a model.
+    expect(l.slice(tts + 1, turn)).toEqual([]);
+    expect(l.some((x) => x.startsWith('line-your_turn-en'))).toBe(false);
+  });
+});
