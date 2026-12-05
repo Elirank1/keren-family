@@ -22,6 +22,7 @@ import type { RecordingResult } from '@/lib/recorder';
 import { Button, Spinner } from '@/components/ui';
 import { TargetText, WordCard, wordEmoji } from '@/components/WordCard';
 import { Confetti } from '@/components/Reward';
+import { useWakeLock } from '@/lib/wakeLock';
 import { AudioRecorder } from '@/components/AudioRecorder';
 import { ModelPlayback } from '@/components/ModelPlayback';
 import {
@@ -57,6 +58,7 @@ interface MissionData {
 export default function PracticeScreen() {
   const { childId, missionId } = useParams<{ childId: ChildId; missionId: string }>();
   useEffect(() => setVoicePace(paceForChild(childId)), [childId]);
+  useWakeLock();
   useEffect(() => {
     setCaption(null);
     return () => {

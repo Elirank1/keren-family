@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
@@ -85,6 +86,8 @@ export default function ParentDashboard() {
           </button>
         </div>
       </header>
+
+      <HowItWorks />
 
       {/* the one thing to do next */}
       <Link
@@ -276,6 +279,60 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
         <span className="me-1 text-xs text-slate-500">צלילים פעילים:</span>
         {s.enabledSounds.length ? s.enabledSounds.map((snd) => <SoundBadge key={snd} sound={snd} size="sm" />) : <span className="text-sm text-slate-400">אין</span>}
       </div>
+    </section>
+  );
+}
+
+const ONBOARD_KEY = 'slp-ai:onboarded';
+
+// First visit only: how the app works, in three steps, and installing it.
+function HowItWorks() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(ONBOARD_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  if (!open) return null;
+  const steps = [
+    { icon: '🧒', title: 'הילד מתרגל עם הדמות', text: '5 עד 10 דקות ביום. הדמות מדגימה, מראה מה קורה בתוך הפה, ומעודדת.' },
+    { icon: '👂', title: 'אתם מקשיבים ומדרגים', text: 'עצמאי, אחרי דוגמה או עוד לא. האפליקציה בודקת את השריקה ומציעה, ההחלטה שלכם.' },
+    { icon: '🩺', title: 'הקלינאית רואה את התמונה', text: 'דוח עם מגמות ובדיקות התקדמות. היא מחליטה מתי לעלות רמה.' },
+  ];
+  return (
+    <section className="relative rounded-3xl bg-white p-5 shadow-sm ring-1 ring-indigo-100" data-testid="onboarding">
+      <h2 className="mb-3 text-lg font-black">👋 ככה זה עובד</h2>
+      <ol className="flex flex-col gap-3">
+        {steps.map((st, i) => (
+          <li key={i} className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-xl" aria-hidden="true">
+              {st.icon}
+            </span>
+            <span>
+              <b className="block">{st.title}</b>
+              <span className="text-sm text-slate-600">{st.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-xs text-slate-600">
+        📲 באייפון: שיתוף ← "הוספה למסך הבית", והאפליקציה תיפתח במסך מלא ותעבוד גם בלי אינטרנט.
+      </p>
+      <button
+        onClick={() => {
+          try {
+            localStorage.setItem(ONBOARD_KEY, '1');
+          } catch {
+            // private mode: just hide it for now
+          }
+          setOpen(false);
+        }}
+        data-testid="onboarding-dismiss"
+        className="mt-3 w-full rounded-2xl bg-indigo-600 py-3 font-black text-white"
+      >
+        הבנתי, מתחילים
+      </button>
     </section>
   );
 }

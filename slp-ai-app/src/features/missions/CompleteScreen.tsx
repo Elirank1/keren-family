@@ -129,7 +129,7 @@ export default function CompleteScreen() {
             {week} / {target}
           </span>
         </div>
-        <div className={`h-4 overflow-hidden rounded-full ${arena ? 'bg-slate-800' : 'bg-emerald-100'}`}>
+        <div className={`h-4 overflow-hidden rounded-full ${arena ? 'bg-slate-800' : 'bg-amber-100'}`}>
           <div
             className={`reward-fill h-full rounded-full ${arena ? 'bg-gradient-to-l from-cyan-300 to-indigo-500' : 'bg-gradient-to-l from-lime-300 to-emerald-500'}`}
             style={{ width: `${Math.max(4, weekPct)}%` }}
