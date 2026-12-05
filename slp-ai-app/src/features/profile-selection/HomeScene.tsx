@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import { useAdaptiveDpr } from '@/world/adaptive';
 import { Turtle } from '@/world/renderers/animals';
 import { MotionContext, useClock } from '@/world/renderers/common';
 
@@ -17,14 +18,16 @@ export default function HomeScene({
   onNiv: () => void;
   reducedMotion: boolean;
 }) {
+  const { dpr, monitor } = useAdaptiveDpr();
   return (
     <Canvas
       data-testid="home-canvas"
-      dpr={[1, 2]}
+      dpr={dpr}
       camera={{ fov: 38, position: [0, 4.2, 10.5], near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: 'low-power', alpha: true }}
       frameloop={reducedMotion ? 'demand' : 'always'}
     >
+      {monitor}
       <MotionContext.Provider value={{ reduced: reducedMotion }}>
         <ambientLight intensity={0.55} />
         <hemisphereLight args={['#c7d2fe', '#14532d', 0.6]} />

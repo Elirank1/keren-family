@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import { useAdaptiveDpr } from '@/world/adaptive';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { layoutWorld } from './layout';
 import { RENDERERS } from './renderers/registry';
@@ -22,14 +23,16 @@ export interface WorldSceneProps {
 export default function WorldScene(props: WorldSceneProps) {
   const { manifest, reducedMotion } = props;
   const arena = manifest.theme === 'arena';
+  const { dpr, monitor } = useAdaptiveDpr();
   return (
     <Canvas
       data-testid="world-canvas"
-      dpr={[1, 2]}
+      dpr={dpr}
       camera={{ fov: 45, position: [0, 18, 24], near: 0.1, far: 200 }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
       frameloop={reducedMotion ? 'demand' : 'always'}
     >
+      {monitor}
       <MotionContext.Provider value={{ reduced: reducedMotion }}>
         <World {...props} />
       </MotionContext.Provider>
