@@ -36,7 +36,7 @@ export interface MissionEngineInput extends MissionRequest {
    * list is non-empty — so contrast work never activates on its own.
    */
   enabledContrastItems?: ContrastItem[];
-  /** Productions per target (clinician's maxRepetitions). Default 3. */
+  /** Productions per target (clinician's maxRepetitions). Default 3; the service passes 5 for the school-age child. */
   repsPerWord?: number;
   /** Support level derived from recent parent ratings. Default acquisition. */
   phase?: PracticePhase;
@@ -230,21 +230,21 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
       if (ids.length) steps.push({ id: uid('step'), kind: 'focused_listening', promptType: 'word', wordIds: ids });
     } else if (stage === 'isolated_sound') {
       // The sound alone, in blocks (the warm-up above is the first block).
-      for (let k = 0; k < 3; k++) warmup();
+      for (let k = 0; k < 4; k++) warmup();
     } else if (stage === 'syllable') {
       // No syllable content yet: the sound alone, then the shortest words.
       warmup();
-      pushWords([...selected].sort((x, y) => x.text.length - y.text.length).slice(0, 5));
+      pushWords([...selected].sort((x, y) => x.text.length - y.text.length).slice(0, 7));
     } else if (stage === 'word') {
       pushWords(selected);
       pushSentences(1, 2); // one challenge sentence, as before
     } else if (stage === 'phrase') {
-      pushWords(selected.slice(0, 7));
-      pushSentences(2, 2);
+      pushWords(selected.slice(0, 8));
+      pushSentences(2, 3);
     } else {
       // sentence / conversation: fewer single words, more connected speech.
-      pushWords(selected.slice(0, 4));
-      pushSentences(4, 2);
+      pushWords(selected.slice(0, 5));
+      pushSentences(4, 3);
     }
     if (wantsContrast) {
       steps.push({ id: uid('step'), kind: 'contrast', contrastItemId: contrastPool[0].id });
@@ -290,8 +290,8 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
         steps.push({ id: uid('step'), kind: 'contrast', contrastItemId: contrastPool[0].id });
       }
       // "Say it three times": 1 recorded + 2 quick parent-tapped repetitions,
-      // for each of the (at most two) target words — short, playful, dosed.
-      for (const w of selected.slice(0, 2)) {
+      // for each of up to four target words (~12 productions) — short, playful, dosed.
+      for (const w of selected.slice(0, 4)) {
         steps.push({
           id: uid('step'),
           kind: 'say_three',
@@ -312,7 +312,7 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
       input.childId === 'lavi'
         ? input.laviMeta?.title ?? 'משימה'
         : input.nivMeta?.title ?? 'גן הצלילים',
-    estimatedMinutes: input.childId === 'lavi' ? 8 : 3,
+    estimatedMinutes: input.childId === 'lavi' ? 11 : 5,
     steps,
     rewardId: input.rewardId,
     createdAt: nowIso(),

@@ -636,9 +636,9 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
           <span className="block text-xs text-slate-500">ההקלטה + חזרות מהירות שההורה מדרג</span>
         </span>
         <div className="flex items-center gap-1 rounded-2xl bg-slate-50 p-1 ring-1 ring-slate-200" data-testid="clinician-reps">
-          <button type="button" onClick={() => update('maxRepetitions', Math.max(1, reps - 1))} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="פחות">−</button>
+          <button type="button" onClick={() => update('maxRepetitions', Math.max(1, reps - 1))} className="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="פחות">−</button>
           <span className="w-8 text-center text-lg font-black" dir="ltr">{reps}</span>
-          <button type="button" onClick={() => update('maxRepetitions', Math.min(6, reps + 1))} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="יותר">+</button>
+          <button type="button" onClick={() => update('maxRepetitions', Math.min(8, reps + 1))} className="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="יותר">+</button>
         </div>
       </div>
 

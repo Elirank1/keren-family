@@ -12,6 +12,7 @@ import type { ChildId, ClinicianSoundConfig, TargetSound } from '@/lib/types';
 import { nowIso } from '@/lib/ids';
 
 export const DEFAULT_PIN = '2468';
+export const DEFAULT_LAVI_REPS = 5;
 
 const SOUND_CUES: Record<TargetSound, { verbal: string; visual: string }> = {
   s: { verbal: 'נשמור על חיוך ואוויר ארוך כמו נחש: סססס', visual: '🐍 אוויר ארוך' },
@@ -35,7 +36,9 @@ function defaultClinicianConfig(
     targetPositions: ['initial', 'medial', 'final'],
     verbalCue: SOUND_CUES[sound].verbal,
     visualCue: SOUND_CUES[sound].visual,
-    maxRepetitions: 3,
+    // Dose: ~60–70 productions per word-level session for the school-age child
+    // (5 per word); the preschooler's "say it three times" is fixed in the engine.
+    maxRepetitions: childId === 'lavi' ? DEFAULT_LAVI_REPS : 3,
     advancementRule: 'התקדמות נקבעת ידנית על ידי הורה או קלינאית בלבד.',
     avoidWords: [],
     notes: 'ערכים זמניים — ממתין לאישור קלינאית.',
@@ -133,6 +136,19 @@ export async function ensureSeeded(): Promise<void> {
         );
         const newContrast = seedContrastItems.filter((c) => !existingContrastIds.has(c.id));
         if (newContrast.length) await db.contrastItems.bulkPut(newContrast);
+
+        // v4: raise the school-age dose (3 → 5 per word) on configs still at the
+        // old default. A value anyone changed by hand is left alone.
+        if (existing.seededVersion < 4) {
+          const lavi = (await db.clinicianConfigs.where('childId').equals('lavi').toArray()).filter(
+            (c) => c.maxRepetitions === 3,
+          );
+          if (lavi.length) {
+            await db.clinicianConfigs.bulkPut(
+              lavi.map((c) => ({ ...c, maxRepetitions: DEFAULT_LAVI_REPS, updatedAt: nowIso() })),
+            );
+          }
+        }
 
         await db.settings.update('singleton', { seededVersion: SEED_VERSION });
       }

@@ -4,9 +4,9 @@ import { countProductions } from './practice-phase';
 import { rate, trialsOf, type Rate } from './clinical-metrics';
 
 // Evidence-informed weekly dose targets (productions = recorded + quick reps).
-// ~50 productions x 3 sessions for the school-age child; a gentler goal for
-// the pre-schooler, whose sessions are short and play-based.
-export const WEEKLY_TARGET: Record<ChildId, number> = { lavi: 150, niv: 45 };
+// ~60–70 productions x 4–5 sessions for the school-age child; ~12 x 5 for the
+// pre-schooler, whose sessions are short and play-based.
+export const WEEKLY_TARGET: Record<ChildId, number> = { lavi: 300, niv: 60 };
 export const PROBE_INTERVAL_DAYS = 14;
 
 export function weeklyProductions(attempts: RecordingAttempt[], now: number = Date.now()): number {

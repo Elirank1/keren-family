@@ -43,12 +43,15 @@ test.describe('SLP-AI critical flows', () => {
     const choice = page.locator('[data-testid^="niv-choice-"][data-correct="true"]');
     await choice.click();
 
-    // say_three (one or two words) → skip to completion.
-    for (let i = 0; i < 3; i++) {
+    // say_three: four words (~12 productions) → skip each to completion.
+    let sayWords = 0;
+    for (let i = 0; i < 6; i++) {
       if (await page.getByTestId('niv-star').isVisible().catch(() => false)) break;
       await page.getByTestId('skip-step').click();
+      sayWords++;
       await page.waitForTimeout(250);
     }
+    expect(sayWords).toBe(4);
     await expect(page.getByTestId('niv-star')).toBeVisible();
 
     // No banned negative words anywhere in the Niv flow.

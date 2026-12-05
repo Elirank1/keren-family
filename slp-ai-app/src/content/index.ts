@@ -135,4 +135,4 @@ export const seedContrastItems: ContrastItem[] = [
 // see db/seed.ts for the merge policy.
 // v2: activate all four target sounds (s/sh/ts/ch) for existing installs.
 // v3: seed the provisional contrast library (disabled) for the intervention layer.
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
