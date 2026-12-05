@@ -1,6 +1,7 @@
 import { repo } from '@/db/repo';
 import type { AttemptRating, ChildId, RecordingAttempt, TargetSound } from './types';
 import { countProductions } from './practice-phase';
+import { rate, trialsOf, type Rate } from './clinical-metrics';
 
 // Evidence-informed weekly dose targets (productions = recorded + quick reps).
 // ~50 productions x 3 sessions for the school-age child; a gentler goal for
@@ -37,6 +38,40 @@ export interface ChildStats {
   weeklyProductions: number;
   lastBaselineAt?: string;
   probeDue: boolean;
+  daily: number[]; // productions per day, the last 7 days (oldest first)
+  streakDays: number; // consecutive days with practice, ending today or yesterday
+  recentRate: Rate; // parent-rated independence, last 14 days
+  previousRate: Rate; // the 14 days before that
+}
+
+const DAY_MS = 86_400_000;
+const dayKey = (ms: number) => {
+  const d = new Date(ms);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+export function dailyProductions(attempts: RecordingAttempt[], days = 7, now = Date.now()): number[] {
+  const today = dayKey(now);
+  const out = Array.from({ length: days }, () => 0);
+  for (const a of attempts) {
+    if (a.baseline) continue;
+    const k = Math.round((today - dayKey(new Date(a.createdAt).getTime())) / DAY_MS);
+    if (k >= 0 && k < days) out[days - 1 - k]! += 1 + (a.extraReps?.length ?? 0);
+  }
+  return out;
+}
+
+export function streak(attempts: RecordingAttempt[], now = Date.now()): number {
+  const days = new Set(attempts.filter((a) => !a.baseline).map((a) => dayKey(new Date(a.createdAt).getTime())));
+  let d = dayKey(now);
+  if (!days.has(d)) d -= DAY_MS; // today not yet: the streak can still be alive from yesterday
+  let n = 0;
+  while (days.has(d)) {
+    n++;
+    d -= DAY_MS;
+  }
+  return n;
 }
 
 // Compute a child's dashboard summary. Deliberately keeps each child fully
@@ -82,5 +117,15 @@ export async function computeChildStats(childId: ChildId): Promise<ChildStats> {
     weeklyProductions: weeklyProductions(attempts),
     lastBaselineAt: lastBaselineAt(attempts),
     probeDue: probeDue(attempts),
+    daily: dailyProductions(attempts),
+    streakDays: streak(attempts),
+    ...(() => {
+      const trials = trialsOf(attempts, new Map()).filter((t) => !t.baseline);
+      const now = Date.now();
+      return {
+        recentRate: rate(trials.filter((t) => t.at >= now - 14 * DAY_MS)),
+        previousRate: rate(trials.filter((t) => t.at >= now - 28 * DAY_MS && t.at < now - 14 * DAY_MS)),
+      };
+    })(),
   };
 }

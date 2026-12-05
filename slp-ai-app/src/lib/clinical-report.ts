@@ -1,4 +1,5 @@
 import { repo } from '@/db/repo';
+import { countProductions } from './practice-phase';
 import type {
   AttemptRating,
   ChildId,
@@ -128,7 +129,7 @@ export async function computeClinicalReport(childId: ChildId): Promise<ClinicalR
 
   return {
     childId,
-    totalProductions: attempts.length,
+    totalProductions: countProductions(attempts) + attempts.filter((a) => a.baseline).length,
     baselineCount: attempts.filter((a) => a.baseline).length,
     sessionsCompleted: completed.length,
     lastPracticeDate,
