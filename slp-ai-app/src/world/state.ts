@@ -56,3 +56,15 @@ export async function loadWorldState(childId: ChildId): Promise<PlaceState[]> {
     };
   });
 }
+
+// The place pre-selected when the child enters the world, so the next step is
+// one tap on "start": a place that just levelled up, else this week's focus,
+// else the unlocked sound practised least (keeps practice balanced).
+export function recommendedPlace(places: PlaceState[]): PlaceState | undefined {
+  const open = places.filter((p) => p.unlocked);
+  return (
+    open.find((p) => p.leveledUp) ??
+    open.find((p) => p.focus) ??
+    open.reduce<PlaceState | undefined>((best, p) => (!best || p.sessions < best.sessions ? p : best), undefined)
+  );
+}

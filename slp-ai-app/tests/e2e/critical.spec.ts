@@ -446,7 +446,9 @@ test.describe('3D child worlds', () => {
     await page.getByTestId('select-lavi').click();
     await expect(page.getByTestId('world-lavi')).toBeVisible();
     await expect(page.getByTestId('world-lavi').locator('canvas')).toBeVisible();
-    await expect(page.getByTestId('world-start')).toHaveCount(0); // nothing chosen yet
+    // Arrives with a place already chosen (fresh: the first, least-practised sound).
+    await expect(page.getByTestId('lavi-sound-s')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('world-start')).toBeVisible();
     await page.getByTestId('lavi-sound-ts').click();
     await expect(page.getByTestId('lavi-sound-ts')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('world-start')).toBeVisible();
@@ -454,8 +456,10 @@ test.describe('3D child worlds', () => {
     await page.getByTestId('back-home').click();
     await page.getByTestId('select-niv').click();
     await expect(page.getByTestId('world-niv').locator('canvas')).toBeVisible();
-    // Switching child never carries the previous child's selection over.
-    await expect(page.getByTestId('world-start')).toHaveCount(0);
+    // Switching child never carries the previous child's selection over: Niv
+    // gets his own recommendation, not Lavi's /ts/.
+    await expect(page.getByTestId('niv-sound-ts')).not.toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-testid^="niv-sound-"][aria-pressed="true"]')).toHaveCount(1);
   });
 });
 

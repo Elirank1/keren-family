@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { layoutWorld, overlaps } from '@/world/layout';
-import { levelFor } from '@/world/state';
+import { levelFor, recommendedPlace } from '@/world/state';
 import { WORLDS } from '@/world';
 import { RENDERERS } from '@/world/renderers/registry';
-import type { WorldManifest } from '@/world/types';
+import type { PlaceState, WorldManifest } from '@/world/types';
 
 describe('world layout engine', () => {
   for (const [child, manifest] of Object.entries(WORLDS)) {
@@ -58,5 +58,29 @@ describe('world layout engine', () => {
 describe('progress levels', () => {
   it('front-loads early levels and caps at 5', () => {
     expect([0, 1, 2, 3, 4, 7, 10, 50].map(levelFor)).toEqual([0, 1, 2, 2, 3, 4, 5, 5]);
+  });
+});
+
+describe('recommendedPlace: the world opens with a place already chosen', () => {
+  const P = (sound: 's' | 'sh' | 'ts' | 'ch', o: Partial<PlaceState> = {}): PlaceState => ({
+    sound,
+    unlocked: true,
+    focus: false,
+    sessions: 0,
+    level: 0,
+    leveledUp: false,
+    ...o,
+  });
+  it('a place that just levelled up wins', () => {
+    expect(recommendedPlace([P('s', { focus: true }), P('sh', { leveledUp: true })])?.sound).toBe('sh');
+  });
+  it("then this week's focus", () => {
+    expect(recommendedPlace([P('s', { sessions: 0 }), P('ts', { focus: true, sessions: 9 })])?.sound).toBe('ts');
+  });
+  it('else the unlocked sound practised least', () => {
+    expect(recommendedPlace([P('s', { sessions: 4 }), P('sh', { sessions: 1 }), P('ch', { sessions: 0, unlocked: false })])?.sound).toBe('sh');
+  });
+  it('nothing unlocked: nothing chosen', () => {
+    expect(recommendedPlace([P('s', { unlocked: false })])).toBeUndefined();
   });
 });

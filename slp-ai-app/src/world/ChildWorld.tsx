@@ -13,7 +13,7 @@ import LaviToday from '@/features/missions/LaviToday';
 import NivToday from '@/features/missions/NivToday';
 import type { ChildId, TargetSound } from '@/lib/types';
 import { WORLDS } from './index';
-import { loadWorldState, markWorldSeen } from './state';
+import { loadWorldState, markWorldSeen, recommendedPlace } from './state';
 import { hasWebGL, prefersReducedMotion } from './webgl';
 import { MAX_LEVEL, type PlaceState } from './types';
 import { SecretButton } from '@/avatar/tongue/SoundSecret';
@@ -53,10 +53,9 @@ function WorldScreen({ childId }: { childId: ChildId }) {
   useEffect(() => {
     if (!places) return;
     const up = places.find((p) => p.leveledUp && p.unlocked);
-    if (up) {
-      setSelected(up.sound);
-      playClip('sfx_star_collect');
-    }
+    if (up) playClip('sfx_star_collect');
+    // Arrive with a place already chosen: one tap on start, or pick another.
+    setSelected((cur) => cur ?? recommendedPlace(places)?.sound);
     markWorldSeen(childId, places);
   }, [places, childId]);
 
