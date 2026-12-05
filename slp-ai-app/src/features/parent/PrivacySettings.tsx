@@ -4,6 +4,7 @@ import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
 import { Button, Spinner } from '@/components/ui';
 import { deleteAllPracticeAudio, enforceRetention, RETENTION_OPTIONS } from '@/lib/retention';
+import { PinSettings } from './PinSettings';
 
 const CONFIRM_WORD = 'מחק';
 
@@ -92,6 +93,7 @@ export default function PrivacySettings() {
           {message}
         </p>
       )}
+      <PinSettings />
     </main>
   );
 }

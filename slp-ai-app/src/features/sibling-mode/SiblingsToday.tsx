@@ -5,7 +5,9 @@ import { useAsync } from '@/lib/useAsync';
 import { uid, nowIso } from '@/lib/ids';
 import { Button, Spinner } from '@/components/ui';
 import { BackHome } from '@/components/BackHome';
-import { WordCard } from '@/components/WordCard';
+import { TargetText, WordCard } from '@/components/WordCard';
+import { Confetti, Medal } from '@/components/Reward';
+import { AvatarFace } from '@/avatar/AvatarFace';
 import { AudioRecorder } from '@/components/AudioRecorder';
 import { ModelPlayback } from '@/components/ModelPlayback';
 import { SoundBadge } from '@/components/SoundBadge';
@@ -90,33 +92,55 @@ export default function SiblingsToday() {
   return (
     <main
       dir="rtl"
-      className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-gradient-to-b from-fuchsia-900 to-slate-900 px-5 py-6 text-white"
+      className="siblings-stage relative mx-auto flex min-h-screen max-w-2xl flex-col gap-4 overflow-hidden px-5 py-5 text-white"
     >
       <BackHome theme="arena" />
-      <header className="flex items-center gap-3">
-        <span className="text-4xl" aria-hidden="true">🤝</span>
-        <div>
-          <h1 className="text-2xl font-black">מצב אחים</h1>
-          <p className="text-white/80">משחקים יחד — בלי תחרות</p>
-        </div>
+      <header className="text-center">
+        <h1 className="text-3xl font-black">מצב אחים</h1>
+        <p className="text-white/80">משחקים יחד, בלי תחרות</p>
       </header>
 
-      {/* Shared family meter — fills from both turns, never a comparison. */}
+      {/* Both companions on one stage; whoever's turn it is steps forward. */}
+      <div className="flex items-end justify-center gap-6" aria-hidden="true">
+        {(['lavi', 'niv'] as const).map((c) => {
+          const active = phase === c || phase === 'intro' || phase === 'done';
+          return (
+            <div
+              key={c}
+              className={`flex flex-col items-center transition duration-500 ${active ? 'scale-100 opacity-100' : 'scale-75 opacity-50'} ${phase === c ? '-translate-y-2' : ''}`}
+            >
+              <div className="motion-safe:animate-[companion-float_3.4s_ease-in-out_infinite]">
+                <AvatarFace character={c === 'lavi' ? 'lion' : 'turtle'} viseme="rest" air={null} mood={phase === 'done' ? 'happy' : 'idle'} size={phase === c ? 120 : 96} />
+              </div>
+              <span className={`mt-1 rounded-full px-3 py-0.5 text-sm font-black ${c === 'lavi' ? 'bg-indigo-500/40' : 'bg-emerald-500/40'}`}>
+                {c === 'lavi' ? 'לביא' : 'ניב'}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Shared family meter: two halves that fill together — never a comparison. */}
       <div data-testid="shared-meter" className="flex items-center gap-2">
-        <span className="text-sm font-bold">מד משפחתי</span>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/20">
-          <div
-            className="h-full bg-amber-400 transition-all"
-            style={{ width: `${(meter / 2) * 100}%` }}
-          />
+        <span className="text-sm font-bold">🏠 מד משפחתי</span>
+        <div className="flex h-4 flex-1 gap-1">
+          {/* same order as the faces above: Lavi's half under Lavi, Niv's under Niv */}
+          {(['lavi', 'niv'] as const).map((c) => (
+            <div key={c} className="flex-1 overflow-hidden rounded-full bg-white/15">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ${c === 'niv' ? 'bg-gradient-to-l from-lime-300 to-emerald-400' : 'bg-gradient-to-l from-cyan-300 to-indigo-400'}`}
+                style={{ width: meter >= (c === 'niv' ? 1 : 2) ? '100%' : '0%' }}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
       {phase === 'intro' && (
-        <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+        <section className="step-enter flex flex-1 flex-col items-center justify-center gap-5 text-center">
           <SoundBadge sound={sound} size="lg" showName />
           <p className="max-w-md text-lg">
-            ניב יבחר ויגיד <strong>{nivWord.text}</strong>, ולביא יגיד משפט עם אותו צליל.
+            קודם ניב אומר <strong>{nivWord.text}</strong>, ואז לביא אומר משפט עם אותו צליל. ביחד ממלאים את המד המשפחתי.
           </p>
           <Button variant="primary" onClick={() => setPhase('niv')} data-testid="siblings-start">
             מתחילים יחד 🚀
@@ -125,7 +149,7 @@ export default function SiblingsToday() {
       )}
 
       {phase === 'niv' && (
-        <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        <section className="step-enter flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <p className="text-xl font-black text-emerald-300">תור של ניב 🐢</p>
           <WordCard word={nivWord} theme="garden" />
           <ModelPlayback sound={sound} promptType="word" wordId={nivWord.id} theme="garden" />
@@ -151,10 +175,10 @@ export default function SiblingsToday() {
       )}
 
       {phase === 'lavi' && (
-        <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        <section className="step-enter flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <p className="text-xl font-black text-cyan-300">תור של לביא 🦁</p>
-          <p className="rounded-3xl bg-white/10 p-5 text-2xl font-black leading-relaxed" lang="he">
-            {laviSentence.textWithNikud ?? laviSentence.text}
+          <p className="word-pop rounded-3xl bg-white/10 p-5 text-2xl font-black leading-relaxed ring-1 ring-white/15" lang="he">
+            <TargetText text={laviSentence.textWithNikud ?? laviSentence.text} sound={sound} />
           </p>
           <ModelPlayback sound={sound} promptType="sentence" sentenceId={laviSentence.id} theme="arena" />
           <AudioRecorder
@@ -181,9 +205,12 @@ export default function SiblingsToday() {
       )}
 
       {phase === 'done' && (
-        <section className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <div className="text-7xl" aria-hidden="true">🎉</div>
-          <h2 className="text-2xl font-black">סיימתם יחד!</h2>
+        <section className="step-enter flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          <Confetti theme="arena" />
+          <div className="reward-pop">
+            <Medal letter="🤝" color="#d946ef" emoji="⭐" theme="arena" size={124} />
+          </div>
+          <h2 className="text-3xl font-black">סיימתם יחד!</h2>
           <p className="text-white/80">המד המשפחתי מלא. כל הכבוד לשניכם.</p>
           <Button variant="primary" onClick={() => navigate('/')} data-testid="siblings-home">
             סיום 🏠

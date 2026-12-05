@@ -183,3 +183,110 @@ a[role='button'],
 @media (prefers-reduced-motion: reduce) {
   .home-stars, .home-float { animation: none; }
 }
+
+/* ---- Reward moments ---------------------------------------------------- */
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); }
+}
+.medal-spin { animation: medal-in 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, medal-wobble 4s 1.3s ease-in-out infinite; }
+@keyframes medal-in {
+  0% { transform: scale(0.2) rotateY(-540deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+@keyframes medal-wobble {
+  0%, 100% { transform: rotateY(-12deg) rotateX(4deg); }
+  50% { transform: rotateY(12deg) rotateX(-4deg); }
+}
+.medal-shine::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-120%);
+  animation: medal-shine 3.2s 1.2s ease-in-out infinite;
+}
+@keyframes medal-shine {
+  0%, 55% { transform: translateX(-120%); }
+  80%, 100% { transform: translateX(120%); }
+}
+.reward-pop { animation: reward-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+@keyframes reward-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.reward-rise { animation: reward-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes reward-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.reward-fill { animation: reward-fill 1.4s 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: right; }
+@keyframes reward-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece { display: none; }
+  .medal-spin, .medal-shine::after, .reward-pop, .reward-rise, .reward-fill { animation: none; }
+}
+
+/* ---- Practice micro-interactions ---------------------------------------- */
+.record-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 3px solid currentColor;
+  color: rgba(129, 140, 248, 0.6);
+  animation: record-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes record-ring {
+  0% { transform: scale(0.95); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.step-enter { animation: step-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes step-enter {
+  from { opacity: 0; transform: translateX(-28px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.word-pop { animation: word-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+@keyframes word-pop {
+  from { opacity: 0; transform: scale(0.7) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.target-letter { text-shadow: 0 0 18px currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .record-ring, .step-enter, .word-pop { animation: none; }
+}
+.pin-shake { animation: pin-shake 0.42s ease-in-out; }
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+/* every screen fades and rises in */
+.route-enter { animation: route-enter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-shake, .route-enter { animation: none; }
+}
+.siblings-stage {
+  background:
+    radial-gradient(60% 40% at 25% 18%, rgba(52, 211, 153, 0.35), transparent 70%),
+    radial-gradient(60% 40% at 75% 18%, rgba(99, 102, 241, 0.45), transparent 70%),
+    linear-gradient(180deg, #3b0764 0%, #1e1b4b 50%, #0f172a 100%);
+}

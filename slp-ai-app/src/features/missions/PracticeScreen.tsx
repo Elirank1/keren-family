@@ -20,7 +20,8 @@ import type {
 } from '@/lib/types';
 import type { RecordingResult } from '@/lib/recorder';
 import { Button, Spinner } from '@/components/ui';
-import { WordCard, wordEmoji } from '@/components/WordCard';
+import { TargetText, WordCard, wordEmoji } from '@/components/WordCard';
+import { Confetti } from '@/components/Reward';
 import { AudioRecorder } from '@/components/AudioRecorder';
 import { ModelPlayback } from '@/components/ModelPlayback';
 import {
@@ -208,8 +209,8 @@ export default function PracticeScreen() {
         <MuteToggle theme={theme} />
       </div>
       <Companion childId={childId} sound={mission.sound} />
+      <div key={step.id} className="step-enter flex flex-1 flex-col">
       <StepView
-        key={step.id}
         step={step}
         childId={childId}
         mission={mission}
@@ -220,6 +221,7 @@ export default function PracticeScreen() {
         onRecord={recordAttempt}
         onAdvance={() => advance(mission)}
       />
+      </div>
     </main>
   );
 }
@@ -444,8 +446,12 @@ function RecordRateBlock({
   // Faded support: in consolidation the child tries first; the model is on request.
   const autoModel = phase === 'acquisition' || promptType === 'isolated_sound';
 
-  const cheer = () => {
+  const [burst, setBurst] = useState(0); // a small confetti burst on a good rep
+  // Confetti for a real success (Lavi) or any try (Niv: always positive).
+  const celebrates = (r: AttemptRating) => r !== 'skipped' && (ratingTheme === 'garden' || r === 'independent' || r === 'after_model');
+  const cheer = (confetti = false) => {
     cheerCompanion();
+    if (confetti) setBurst((b) => b + 1);
     setMood('happy');
     clearTimeout(cheerTimer.current);
     cheerTimer.current = setTimeout(() => setMood('idle'), 1200);
@@ -462,7 +468,7 @@ function RecordRateBlock({
 
   const handleRating = async (r: AttemptRating) => {
     setRating(r);
-    cheer();
+    cheer(celebrates(r));
     if (r !== 'skipped') void coach.current?.say(r === 'independent' ? 'great' : 'great_try');
     if (attempt) await repo.setAttemptRating(attempt.id, r);
   };
@@ -471,7 +477,7 @@ function RecordRateBlock({
     if (!attempt) return;
     const next = [...extra, r];
     setExtra(next);
-    cheer();
+    cheer(celebrates(r));
     await repo.setAttemptExtraReps(attempt.id, next);
     // Acquisition: model again before the next repetition; consolidation: just cue.
     const more = next.length < reps - 1;
@@ -563,6 +569,7 @@ function RecordRateBlock({
         </div>
       )}
       <div ref={setHelpEl} className="flex w-full flex-col items-center gap-2 pt-2" data-testid="coach-help" />
+      {burst > 0 && <Confetti key={burst} theme={ratingTheme} count={22} fixed />}
     </div>
   );
 }
@@ -751,8 +758,8 @@ function SentenceStep({ step, childId, sentences, mission, onRecord, onAdvance }
         <span className="text-2xl">👑</span>
         <h2 className="text-2xl font-black">אתגר הבוס</h2>
       </div>
-      <p className="rounded-3xl bg-arena-surface p-6 text-3xl font-black leading-relaxed" lang="he">
-        {sentence.textWithNikud ?? sentence.text}
+      <p className="word-pop rounded-3xl bg-arena-surface p-6 text-3xl font-black leading-relaxed ring-1 ring-amber-300/30" lang="he">
+        <TargetText text={sentence.textWithNikud ?? sentence.text} sound={mission.sound} />
       </p>
       <RecordRateBlock
         childId={childId}

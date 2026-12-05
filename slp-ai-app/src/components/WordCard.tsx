@@ -1,4 +1,4 @@
-import type { PracticeWord } from '@/lib/types';
+import type { PracticeWord, TargetSound } from '@/lib/types';
 import { SoundBadge } from './SoundBadge';
 
 // Emoji fallbacks per category so we never show a broken image. The word text
@@ -43,6 +43,49 @@ export function wordEmoji(word: Pick<PracticeWord, 'category'> & { id?: string }
   return (word.id && WORD_EMOJI[word.id]) || CATEGORY_EMOJI[word.category] || '🔤';
 }
 
+const TARGET_COLOR: Record<TargetSound, string> = { s: '#22d3ee', sh: '#c4b5fd', ts: '#fbbf24', ch: '#fb7185' };
+const MARK = /[\u0591-\u05C7]/; // nikud and other combining marks
+const GERESH = /['\u05F3]/;
+
+// Split Hebrew text into letters (each with its marks) and say which ones
+// make the target sound: ס; ש (not שׂ); צ/ץ (not צ׳); צ׳.
+export function targetSpans(text: string, sound: TargetSound): { t: string; hit: boolean }[] {
+  const out: { t: string; hit: boolean }[] = [];
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    let t = chars[i]!;
+    while (i + 1 < chars.length && MARK.test(chars[i + 1]!)) t += chars[++i]!;
+    const geresh = i + 1 < chars.length && GERESH.test(chars[i + 1]!);
+    const base = t[0]!;
+    let hit = false;
+    if (sound === 's') hit = base === 'ס';
+    else if (sound === 'sh') hit = base === 'ש' && !t.includes('\u05C2');
+    else if (sound === 'ts') hit = (base === 'צ' || base === 'ץ') && !geresh;
+    else if (sound === 'ch') hit = (base === 'צ' || base === 'ץ') && geresh;
+    if (hit && geresh) t += chars[++i]!;
+    out.push({ t, hit });
+  }
+  return out;
+}
+
+// Text with the target-sound letters lit in the sound's colour.
+export function TargetText({ text, sound, color }: { text: string; sound: TargetSound; color?: string }) {
+  const c = color ?? TARGET_COLOR[sound];
+  return (
+    <>
+      {targetSpans(text, sound).map((p, i) =>
+        p.hit ? (
+          <span key={i} className="target-letter" style={{ color: c }} data-testid="target-letter">
+            {p.t}
+          </span>
+        ) : (
+          <span key={i}>{p.t}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export function WordCard({
   word,
   theme = 'arena',
@@ -63,12 +106,18 @@ export function WordCard({
       : 'bg-gradient-to-br from-white to-amber-50 text-slate-900 border border-amber-100';
   if (compact) {
     return (
-      <div className={`flex items-center justify-center gap-3 rounded-3xl px-5 py-2 ${bg}`} data-testid="word-card">
-        <span className="text-4xl" aria-hidden="true">
+      <div
+        className={`word-pop flex items-center justify-center gap-3 rounded-[1.75rem] py-2 pe-6 ps-2 ${bg} ${theme === 'arena' ? 'shadow-lg shadow-black/30' : 'shadow-md'}`}
+        data-testid="word-card"
+      >
+        <span
+          className={`flex h-14 w-14 items-center justify-center rounded-2xl text-4xl ${theme === 'arena' ? 'bg-white/10' : 'bg-amber-100'}`}
+          aria-hidden="true"
+        >
           {wordEmoji(word)}
         </span>
-        <span className="text-4xl font-black leading-tight" lang="he" dir="rtl">
-          {display}
+        <span className="text-[2.6rem] font-black leading-tight" lang="he" dir="rtl">
+          {theme === 'arena' ? <TargetText text={display} sound={word.sound} /> : display}
         </span>
       </div>
     );

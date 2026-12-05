@@ -11,7 +11,7 @@ import {
 import type { ChildId, ClinicianSoundConfig, TargetSound } from '@/lib/types';
 import { nowIso } from '@/lib/ids';
 
-const DEFAULT_PIN = '2468';
+export const DEFAULT_PIN = '2468';
 
 const SOUND_CUES: Record<TargetSound, { verbal: string; visual: string }> = {
   s: { verbal: 'נשמור על חיוך ואוויר ארוך כמו נחש: סססס', visual: '🐍 אוויר ארוך' },

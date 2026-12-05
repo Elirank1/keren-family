@@ -151,7 +151,8 @@ export function TeacherPanel({
             size={compact ? 56 : 74}
           />
         </div>}
-        {action && <div className="absolute -bottom-3 -left-2">{action}</div>}
+        {/* the face inset's corner is free when the companion is on screen */}
+        {action && <div className={`absolute -bottom-3 ${showFace ? '-left-2' : '-right-2'}`}>{action}</div>}
       </div>
       {!compact && (
         <div className="-mx-5 mt-2 flex max-w-[100vw] gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" data-testid="lesson-chips">

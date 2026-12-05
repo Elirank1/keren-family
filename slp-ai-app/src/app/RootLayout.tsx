@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { ensureSeeded } from '@/db/seed';
 import { enforceRetention } from '@/lib/retention';
 
@@ -23,9 +23,12 @@ export async function rootLoader() {
 }
 
 export function RootLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="min-h-full" dir="rtl" lang="he">
-      <Outlet />
+      <div key={pathname} className="route-enter">
+        <Outlet />
+      </div>
     </div>
   );
 }
