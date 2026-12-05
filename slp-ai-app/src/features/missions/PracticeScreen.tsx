@@ -194,6 +194,7 @@ export default function PracticeScreen() {
       }`}
     >
       <div className="flex items-center gap-2">
+        <h1 className="sr-only">{childId === 'lavi' ? 'תרגול עם לביא' : 'משחק עם ניב'}</h1>
         <NavButton
           theme={theme}
           testId="practice-back"

@@ -306,3 +306,9 @@ html, body { overflow-x: clip; }
   .break-inside-avoid { break-inside: avoid; }
   .route-enter { animation: none !important; }
 }
+
+/* Pinch-zoom stays available (accessibility; iOS ignores user-scalable=no
+   anyway), but a quick double-tap on a button never zooms the page. */
+html {
+  touch-action: manipulation;
+}

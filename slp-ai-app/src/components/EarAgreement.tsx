@@ -26,14 +26,14 @@ export function EarAgreement({ childId = 'lavi' }: { childId?: string }) {
         האפליקציה בודקת כל הקלטה לפי השריקה עצמה (חדה ל-ס/צ, רכה ל-ש/צ׳) ולומדת מהדירוגים שלכם איך נשמעת הגייה נכונה של
         הילד. זה כלי עזר, לא אבחון: ההחלטה שלכם.
       </p>
-      <p className={pct === null ? "text-sm font-bold text-slate-500" : "text-lg font-black"} data-testid="ear-agreement-score">
+      <p className={pct === null ? "text-sm font-bold text-slate-600" : "text-lg font-black"} data-testid="ear-agreement-score">
         {pct === null ? 'עוד אין מספיק הקלטות מדורגות להשוואה' : `הסכמה איתכם: ${data.agree} מתוך ${data.total} (${pct}%)`}
       </p>
       <div className="flex flex-wrap gap-2 text-xs">
         {data.learned.map((l) => {
           const ready = l.good >= MIN_CORRECT;
           return (
-            <span key={l.s} className={`rounded-full px-2.5 py-1 font-bold ${ready ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
+            <span key={l.s} className={`rounded-full px-2.5 py-1 font-bold ${ready ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
               {LETTER[l.s]}: {ready ? (l.bad >= MIN_INCORRECT ? 'למדה נכון וטעות' : 'למדה את הנכון') : `לומדת (${l.good}/${MIN_CORRECT})`}
             </span>
           );

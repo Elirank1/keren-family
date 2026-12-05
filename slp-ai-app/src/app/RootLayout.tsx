@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { ensureSeeded } from '@/db/seed';
 import { enforceRetention } from '@/lib/retention';
@@ -24,9 +25,14 @@ export async function rootLoader() {
 
 export function RootLayout() {
   const { pathname } = useLocation();
+  // Transition between screens only: the first screen paints at once (an
+  // entrance fade on app start only delays the first paint).
+  const first = useRef(pathname);
+  const animate = pathname !== first.current;
+  if (animate) first.current = '';
   return (
     <div className="min-h-full" dir="rtl" lang="he">
-      <div key={pathname} className="route-enter">
+      <div key={pathname} className={animate ? 'route-enter' : undefined}>
         <Outlet />
       </div>
     </div>

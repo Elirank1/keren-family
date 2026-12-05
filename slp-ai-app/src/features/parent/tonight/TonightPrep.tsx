@@ -24,7 +24,7 @@ function CheckRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{label}</span>
-        {detail && <span className="block text-sm text-slate-500">{detail}</span>}
+        {detail && <span className="block text-sm text-slate-600">{detail}</span>}
       </span>
     </li>
   );
@@ -47,7 +47,7 @@ function ActionCard({ to, testid, icon, title, text, done, doneText }: { to: str
         </span>
         <span className="mt-0.5 block text-sm text-slate-600">{text}</span>
       </span>
-      <span className="text-xl text-slate-400 transition group-hover:-translate-x-1" aria-hidden="true">←</span>
+      <span className="text-xl text-slate-500 transition group-hover:-translate-x-1" aria-hidden="true">←</span>
     </Link>
   );
 }
@@ -154,16 +154,16 @@ export default function TonightPrep() {
           />
         </ul>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          <Link to="/parent/diagnostics" data-testid="tonight-diagnostics" className="rounded-2xl bg-slate-100 px-4 py-2 font-bold hover:bg-slate-200">
+          <Link to="/parent/diagnostics" data-testid="tonight-diagnostics" className="rounded-2xl bg-slate-100 px-4 py-3 font-bold hover:bg-slate-200">
             🩺 בדיקת מכשיר (אייפון)
           </Link>
-          <Link to="/parent/export" className="rounded-2xl bg-slate-100 px-4 py-2 font-bold hover:bg-slate-200">
+          <Link to="/parent/export" className="rounded-2xl bg-slate-100 px-4 py-3 font-bold hover:bg-slate-200">
             📤 תזכורת: ייצוא נתונים
           </Link>
         </div>
       </section>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-slate-600">
         כל ההקלטות נשמרות מקומית במכשיר בלבד. אחסון הדפדפן אינו גיבוי — כדאי לייצא מדי פעם.
       </p>
     </main>

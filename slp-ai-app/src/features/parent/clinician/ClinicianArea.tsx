@@ -109,7 +109,7 @@ function Field({ label, hint, children, className = '' }: { label: string; hint?
     <label className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <span className="text-sm font-bold text-slate-700">{label}</span>
       {children}
-      {hint && <span className="text-xs text-slate-400">{hint}</span>}
+      {hint && <span className="text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -279,7 +279,7 @@ export default function ClinicianArea() {
             {data.config ? (
               <ConfigForm key={`${childId}-${sound}`} config={data.config} onSaved={reload} />
             ) : (
-              <p className="text-slate-500">אין הגדרה לצירוף הזה.</p>
+              <p className="text-slate-600">אין הגדרה לצירוף הזה.</p>
             )}
             <ContrastLibraryCard key={`contrast-${sound}`} sound={sound} items={data.contrasts} />
           </section>
@@ -320,7 +320,7 @@ function WeeklyFocusCard({
     <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm" data-testid="weekly-focus">
       <div>
         <h2 className="text-lg font-black">🎯 מיקוד השבוע</h2>
-        <p className="text-sm text-slate-500">מה הקלינאית ביקשה לתרגל השבוע. מוצג להורה כתזכורת.</p>
+        <p className="text-sm text-slate-600">מה הקלינאית ביקשה לתרגל השבוע. מוצג להורה כתזכורת.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="צליל">
@@ -361,7 +361,7 @@ function WeeklyFocusCard({
         testid="focus-save"
         label="שמירת מיקוד"
         saved={saved}
-        extra={focus?.updatedAt ? <span className="text-xs text-slate-400">עודכן: {new Date(focus.updatedAt).toLocaleDateString('he-IL')}</span> : null}
+        extra={focus?.updatedAt ? <span className="text-xs text-slate-500">עודכן: {new Date(focus.updatedAt).toLocaleDateString('he-IL')}</span> : null}
       />
     </section>
   );
@@ -415,7 +415,7 @@ function ClinicalTargetCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-black">תכנית התערבות — {SOUND_HE[sound]}</h3>
-          <p className="text-sm text-slate-500">האפליקציה לא בוחרת שיטה ולא מסיקה ערכים. עד שתבחרי מצב, התרגול נשאר ניטרלי.</p>
+          <p className="text-sm text-slate-600">האפליקציה לא בוחרת שיטה ולא מסיקה ערכים. עד שתבחרי מצב, התרגול נשאר ניטרלי.</p>
         </div>
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${draft.clinicianApproved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}
@@ -483,7 +483,7 @@ function ClinicalTargetCard({
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-bold text-slate-700">מיקום הצליל במילה</span>
           <PositionToggles value={pos} onToggle={togglePosition} testid="target-position" />
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-500">
             {pos.length === 0 ? 'ללא בחירה: כל המיקומים (או מיקוד השבוע, אם נקבע לצליל הזה).' : pos.length === 1 ? `ריכוז על ${POSITION_LABEL[pos[0]!]}.` : 'כמה מיקומים: תרגול מעורב, ללא ריכוז.'}
           </span>
         </div>
@@ -496,7 +496,7 @@ function ClinicalTargetCard({
             value={draft.weeklyFocusRatio}
             data-testid="target-ratio"
             onChange={(e) => update('weeklyFocusRatio', Number(e.target.value))}
-            className="accent-teal-700"
+            className="h-11 accent-teal-700"
           />
         </Field>
         <Field label="רמז להורה — מוצג בזמן התרגול" hint="יופיע להורה תחת „💡 להורה” במסך התרגול.">
@@ -514,7 +514,7 @@ function ClinicalTargetCard({
         label="שמירת תכנית"
         saved={saved}
         extra={
-          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700">
             <input type="checkbox" checked={draft.clinicianApproved} data-testid="target-approve" onChange={(e) => update('clinicianApproved', e.target.checked)} className={CHECK} />
             מאושר קלינאית
           </label>
@@ -546,13 +546,13 @@ function ContrastLibraryCard({
     <section data-testid="contrast-library" className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm">
       <div>
         <h3 className="text-lg font-black">↔️ ספריית ניגודים</h3>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           מופיע בתרגול רק במצב „זוגות מינימליים” / „משולב”, ורק לפריטים שסומנו „פעיל” + „מאושר”.
           סוג הפריט מצוין במדויק — מה שאינו זוג מינימלי אמיתי לא יוצג ככזה.
         </p>
       </div>
       {forSound.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-400">אין פריטי ניגוד לצליל זה.</p>
+        <p className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-500">אין פריטי ניגוד לצליל זה.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {forSound.map((item) => {
@@ -584,7 +584,7 @@ function ContrastLibraryCard({
                       ['enabled', 'פעיל בתרגול', `contrast-enable-${item.id}`],
                     ] as const
                   ).map(([k, label, tid]) => (
-                    <label key={k} className={`flex items-center gap-2 rounded-xl px-2 py-2 font-bold ring-1 ${item[k] ? 'bg-teal-50 text-teal-800 ring-teal-200' : 'bg-white text-slate-600 ring-slate-200'}`}>
+                    <label key={k} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 py-2 font-bold ring-1 ${item[k] ? 'bg-teal-50 text-teal-800 ring-teal-200' : 'bg-white text-slate-600 ring-slate-200'}`}>
                       <input type="checkbox" checked={item[k]} data-testid={tid} onChange={(e) => toggle(item, { [k]: e.target.checked })} className={CHECK} />
                       {label}
                     </label>
@@ -623,7 +623,7 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
       <label className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
         <span>
           <span className="block font-black">צליל פעיל לתרגול</span>
-          <span className="block text-xs text-slate-500">כבוי = הצליל לא מוצג לילד במסך הבית</span>
+          <span className="block text-xs text-slate-600">כבוי = הצליל לא מוצג לילד במסך הבית</span>
         </span>
         <input type="checkbox" checked={draft.enabled} data-testid="clinician-enabled" onChange={(e) => update('enabled', e.target.checked)} className="h-7 w-7 accent-teal-700" />
       </label>
@@ -631,7 +631,7 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
       <div className="flex items-center justify-between gap-3">
         <span>
           <span className="block text-sm font-bold text-slate-700">הפקות לכל מילה</span>
-          <span className="block text-xs text-slate-400">ההקלטה + חזרות מהירות שההורה מדרג</span>
+          <span className="block text-xs text-slate-500">ההקלטה + חזרות מהירות שההורה מדרג</span>
         </span>
         <div className="flex items-center gap-1 rounded-2xl bg-slate-50 p-1 ring-1 ring-slate-200" data-testid="clinician-reps">
           <button type="button" onClick={() => update('maxRepetitions', Math.max(1, reps - 1))} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black shadow-sm" aria-label="פחות">−</button>
@@ -658,7 +658,7 @@ function ConfigForm({ config, onSaved }: { config: ClinicianSoundConfig; onSaved
         label="שמירה"
         saved={saved}
         extra={
-          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+          <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700">
             <input type="checkbox" checked={draft.clinicianApproved} onChange={(e) => update('clinicianApproved', e.target.checked)} className={CHECK} />
             מאושר קלינאית
           </label>

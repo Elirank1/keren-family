@@ -69,14 +69,14 @@ export default function ProfileSelection() {
         <Link
           to="/parent/unlock"
           data-testid="open-parent"
-          className="rounded-2xl bg-white/5 px-4 py-2.5 text-sm font-bold text-slate-200 ring-1 ring-white/15 backdrop-blur hover:bg-white/10"
+          className="min-h-11 rounded-2xl bg-white/5 px-4 py-2.5 text-sm font-bold text-slate-200 ring-1 ring-white/15 backdrop-blur hover:bg-white/10"
         >
           🔒 אזור הורים
         </Link>
         <Link
           to="/clinician/unlock"
           data-testid="open-clinician"
-          className="rounded-2xl bg-white/5 px-4 py-2.5 text-sm font-bold text-slate-200 ring-1 ring-white/15 backdrop-blur hover:bg-white/10"
+          className="min-h-11 rounded-2xl bg-white/5 px-4 py-2.5 text-sm font-bold text-slate-200 ring-1 ring-white/15 backdrop-blur hover:bg-white/10"
         >
           🩺 אזור הקלינאית
         </Link>

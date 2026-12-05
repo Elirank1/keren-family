@@ -10,7 +10,7 @@ export function BackHome({ theme = 'arena' }: { theme?: 'arena' | 'garden' }) {
       to="/"
       data-testid="back-home"
       aria-label="חזרה לבחירת פרופיל"
-      className={`inline-flex w-fit items-center gap-1 rounded-2xl px-3 py-2 text-base font-bold ${cls}`}
+      className={`inline-flex min-h-11 w-fit items-center gap-1 rounded-2xl px-3 py-2 text-base font-bold ${cls}`}
     >
       → בית
     </Link>

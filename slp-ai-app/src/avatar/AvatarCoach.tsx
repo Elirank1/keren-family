@@ -172,7 +172,7 @@ export const AvatarCoach = forwardRef<
       )}
       {!compact && (
         <details className={`max-w-sm text-center text-sm ${arena ? 'text-slate-300' : 'text-slate-500'}`}>
-          <summary className="cursor-pointer font-bold opacity-80">💡 להורה: איך עושים את הצליל?</summary>
+          <summary className="cursor-pointer py-3 font-bold opacity-80">💡 להורה: איך עושים את הצליל?</summary>
           {clinicianCue && (
             <p data-testid="avatar-clinician-cue" className={`mt-1 rounded-xl px-3 py-1.5 font-bold ${arena ? 'bg-teal-400/15 text-teal-200' : 'bg-teal-50 text-teal-800'}`}>
               🩺 מהקלינאית: {clinicianCue}

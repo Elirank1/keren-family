@@ -74,7 +74,7 @@ export default function PrivacySettings() {
         <input
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          className="rounded-xl border border-slate-300 px-3 py-2"
+          className="min-h-11 rounded-xl border border-slate-300 px-3 py-2"
           data-testid="delete-confirm-input"
           aria-label={`הקלידו ${CONFIRM_WORD} לאישור`}
         />

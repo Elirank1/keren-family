@@ -68,7 +68,7 @@ export default function ParentDashboard() {
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-3xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
       <header className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-bold text-slate-500">{new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p className="text-sm font-bold text-slate-600">{new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="whitespace-nowrap text-2xl font-black">אזור הורים</h1>
         </div>
         <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export default function ParentDashboard() {
 
       {NAV_GROUPS.map((g) => (
         <section key={g.title}>
-          <h2 className="mb-2 text-sm font-black text-slate-500">{g.title}</h2>
+          <h2 className="mb-2 text-sm font-black text-slate-600">{g.title}</h2>
           <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {g.items.map((item) => (
               <Link
@@ -151,14 +151,14 @@ export default function ParentDashboard() {
                   {item.icon}
                 </span>
                 <span className="font-black leading-tight">{item.label}</span>
-                <span className="text-xs text-slate-500">{item.hint}</span>
+                <span className="text-xs text-slate-600">{item.hint}</span>
               </Link>
             ))}
           </nav>
         </section>
       ))}
 
-      <p className="rounded-2xl bg-white/60 p-3 text-center text-xs text-slate-500" data-testid="parent-disclaimer">
+      <p className="rounded-2xl bg-white/60 p-3 text-center text-xs text-slate-600" data-testid="parent-disclaimer">
         המערכת מיועדת לתרגול ביתי ואינה מחליפה הערכה או הנחיה של קלינאית תקשורת. אחסון הדפדפן אינו גיבוי, כדאי לייצא מדי פעם.
       </p>
     </main>
@@ -187,7 +187,7 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
         </span>
         <div className="flex-1">
           <h2 className="text-xl font-black">{child.displayName}</h2>
-          <p className="text-sm text-slate-500">{lastSeen(s.lastPracticeDate)}</p>
+          <p className="text-sm text-slate-600">{lastSeen(s.lastPracticeDate)}</p>
         </div>
         {s.streakDays > 1 && (
           <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-black text-orange-700" data-testid={`streak-${id}`}>
@@ -214,15 +214,15 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
               className="transition-[stroke-dashoffset] duration-1000"
             />
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center" role="progressbar" aria-valuenow={s.weeklyProductions} aria-valuemax={target}>
+          <div className="absolute inset-0 flex flex-col items-center justify-center" role="progressbar" aria-label="הפקות השבוע" aria-valuenow={s.weeklyProductions} aria-valuemax={target}>
             <span className="text-2xl font-black leading-none">{s.weeklyProductions}</span>
-            <span className="text-[10px] text-slate-500" dir="ltr">
+            <span className="text-[10px] text-slate-600" dir="ltr">
               / {target}
             </span>
           </div>
         </div>
         <div className="flex-1">
-          <p className="mb-1 text-xs font-bold text-slate-500">הפקות ב-7 הימים האחרונים</p>
+          <p className="mb-1 text-xs font-bold text-slate-600">הפקות ב-7 הימים האחרונים</p>
           {/* oldest on the right, today on the left (reading direction) */}
           <div className="flex h-14 items-end gap-1.5" aria-hidden="true">
             {s.daily.map((v, i) => (
@@ -235,7 +235,7 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
               </div>
             ))}
           </div>
-          <div className="mt-0.5 flex gap-1.5 text-center text-[9px] text-slate-400">
+          <div className="mt-0.5 flex gap-1.5 text-center text-[9px] text-slate-500">
             {s.daily.map((_, i) => (
               <span key={i} className="flex-1">
                 {DAY_NAMES[(today - 6 + i + 7) % 7]}
@@ -247,7 +247,7 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-2xl bg-slate-50 p-3">
-          <dt className="text-xs text-slate-500">מפגשים שהושלמו</dt>
+          <dt className="text-xs text-slate-600">מפגשים שהושלמו</dt>
           <dd className="text-xl font-black" data-testid={`sessions-${id}`}>
             {s.sessionsCompleted}
           </dd>
@@ -255,11 +255,11 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
         <div className="rounded-2xl bg-slate-50 p-3">
           {lavi ? (
             <>
-              <dt className="text-xs text-slate-500">עצמאי ב-14 יום (הדירוג שלכם)</dt>
+              <dt className="text-xs text-slate-600">עצמאי ב-14 יום (הדירוג שלכם)</dt>
               <dd className="text-xl font-black">
                 {s.recentRate.pct === null ? '—' : `${s.recentRate.pct}%`}
                 {delta !== null && delta !== 0 && (
-                  <span className={`ms-1 text-sm ${delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <span className={`ms-1 text-sm ${delta > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
                     {delta > 0 ? '▲' : '▼'}
                     {Math.abs(delta)}
                   </span>
@@ -268,7 +268,7 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
             </>
           ) : (
             <>
-              <dt className="text-xs text-slate-500">משחקי צליל השבוע</dt>
+              <dt className="text-xs text-slate-600">משחקי צליל השבוע</dt>
               <dd className="text-xl font-black">{s.daily.filter(Boolean).length} ימים</dd>
             </>
           )}
@@ -276,8 +276,8 @@ function ChildCard({ child, s }: { child: ChildProfile; s: ChildStats }) {
       </dl>
 
       <div className="flex flex-wrap items-center gap-1">
-        <span className="me-1 text-xs text-slate-500">צלילים פעילים:</span>
-        {s.enabledSounds.length ? s.enabledSounds.map((snd) => <SoundBadge key={snd} sound={snd} size="sm" />) : <span className="text-sm text-slate-400">אין</span>}
+        <span className="me-1 text-xs text-slate-600">צלילים פעילים:</span>
+        {s.enabledSounds.length ? s.enabledSounds.map((snd) => <SoundBadge key={snd} sound={snd} size="sm" />) : <span className="text-sm text-slate-500">אין</span>}
       </div>
     </section>
   );

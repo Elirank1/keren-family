@@ -24,7 +24,7 @@ const EAR: Record<NonNullable<RecordingAttempt['acoustic']>['verdict'], { text: 
   like_s: { text: '👂 נשמע חד (כמו ס)', tone: 'bg-amber-50 text-amber-700' },
   no_hiss: { text: '👂 לא נשמעה שריקה', tone: 'bg-rose-50 text-rose-700' },
   different: { text: '👂 שונה מהדוגמאות הנכונות שלו', tone: 'bg-amber-50 text-amber-700' },
-  unclear: { text: '👂 לא ברור לאפליקציה', tone: 'bg-slate-100 text-slate-500' },
+  unclear: { text: '👂 לא ברור לאפליקציה', tone: 'bg-slate-100 text-slate-600' },
 };
 const RATE_NOW: AttemptRating[] = ['independent', 'after_model', 'not_yet'];
 
@@ -90,7 +90,7 @@ export default function RecordingsReview() {
       {loading || !data ? (
         <Spinner />
       ) : data.length === 0 ? (
-        <p className="rounded-3xl bg-white p-6 text-center text-slate-500 shadow-sm" data-testid="recordings-empty">
+        <p className="rounded-3xl bg-white p-6 text-center text-slate-600 shadow-sm" data-testid="recordings-empty">
           אין עדיין הקלטות עבור {child === 'lavi' ? 'לביא' : 'ניב'}.
         </p>
       ) : (
@@ -154,7 +154,7 @@ function RecordingRow({ row, onDeleted }: { row: Row; onDeleted: () => void }) {
               <span className="whitespace-nowrap rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">תמונת פתיחה</span>
             )}
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             {PROMPT_LABEL[row.promptType]} · {new Date(row.createdAt).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}
             {rating ? <span className="font-bold text-slate-700"> · {RATING_LABEL[rating]}</span> : null}
           </p>
@@ -173,7 +173,7 @@ function RecordingRow({ row, onDeleted }: { row: Row; onDeleted: () => void }) {
           onClick={remove}
           data-testid={`recording-delete-${row.id}`}
           aria-label="מחיקה"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-slate-400 hover:bg-rose-50"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-slate-500 hover:bg-rose-50"
         >
           🗑️
         </button>
@@ -192,7 +192,7 @@ function RecordingRow({ row, onDeleted }: { row: Row; onDeleted: () => void }) {
           {/* unrated (Lavi): rate here; ratings teach the app's ear and feed the report */}
           {askRate && (
             <div className="flex flex-1 items-center justify-end gap-1.5" data-testid={`recording-rate-${row.id}`}>
-              <span className="text-xs text-slate-500">איך היה?</span>
+              <span className="text-xs text-slate-600">איך היה?</span>
               {RATE_NOW.map((r) => (
                 <button
                   key={r}

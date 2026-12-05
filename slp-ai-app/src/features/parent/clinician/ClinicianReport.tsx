@@ -80,7 +80,7 @@ export default function ClinicianReport() {
   if (!data || !childId) {
     return (
       <main dir="rtl" className="flex min-h-screen items-center justify-center bg-slate-100 p-6 text-center">
-        <button onClick={() => navigate('/clinician')} className="rounded-2xl bg-teal-600 px-5 py-3 font-bold text-white">
+        <button onClick={() => navigate('/clinician')} className="rounded-2xl bg-teal-700 px-5 py-3 font-bold text-white">
           חזרה
         </button>
       </main>
@@ -138,7 +138,7 @@ export default function ClinicianReport() {
             <li key={i}>{l}</li>
           ))}
         </ul>
-        {!scale && <p className="mt-2 text-xs text-slate-500">אצל ניב ההורה מדרג השתתפות בלבד, לכן אין אחוז הפקה עצמאית.</p>}
+        {!scale && <p className="mt-2 text-xs text-slate-600">אצל ניב ההורה מדרג השתתפות בלבד, לכן אין אחוז הפקה עצמאית.</p>}
       </section>
 
       <div className="grid grid-cols-3 gap-3">
@@ -152,7 +152,7 @@ export default function ClinicianReport() {
 
       <section className="rounded-3xl bg-white p-5 shadow-sm" data-testid="report-trend">
         <h2 className="font-black">📈 8 שבועות אחרונים</h2>
-        <p className="mb-3 text-xs text-slate-500">עמודות: הפקות בשבוע. {scale ? 'קו: % הפקה עצמאית (נקודה רק כשיש לפחות 5 הפקות מדורגות).' : ''}</p>
+        <p className="mb-3 text-xs text-slate-600">עמודות: הפקות בשבוע. {scale ? 'קו: % הפקה עצמאית (נקודה רק כשיש לפחות 5 הפקות מדורגות).' : ''}</p>
         <TrendChart points={weeklyTrend(practice)} showRate={scale} />
       </section>
 
@@ -191,7 +191,7 @@ export default function ClinicianReport() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-slate-400">עדיין אין דירוגים</p>
+          <p className="text-sm text-slate-500">עדיין אין דירוגים</p>
         )}
       </section>
 
@@ -202,7 +202,7 @@ export default function ClinicianReport() {
             {report.recentNotes.map((n, i) => (
               <li key={i} className="border-r-2 border-teal-300 pr-3 text-sm">
                 <span className="font-bold">{n.label}</span> ({n.sound}) — {n.note}
-                <span className="block text-xs text-slate-400">{new Date(n.createdAt).toLocaleDateString('he-IL')}</span>
+                <span className="block text-xs text-slate-500">{new Date(n.createdAt).toLocaleDateString('he-IL')}</span>
               </li>
             ))}
           </ul>
@@ -213,7 +213,7 @@ export default function ClinicianReport() {
         onClick={exportZip}
         disabled={exporting}
         data-testid="report-export"
-        className="no-print rounded-2xl bg-teal-600 px-5 py-4 text-lg font-black text-white shadow-md disabled:opacity-50"
+        className="no-print rounded-2xl bg-teal-700 px-5 py-4 text-lg font-black text-white shadow-md disabled:opacity-50"
       >
         {exporting ? 'מכין…' : '📤 ייצוא מלא (כולל הקלטות)'}
       </button>
@@ -227,18 +227,18 @@ function Stat({ label, value, testid }: { label: string; value: number; testid?:
       <div className="text-3xl font-black" data-testid={testid}>
         {value}
       </div>
-      <div className="text-xs text-slate-500">{label}</div>
+      <div className="text-xs text-slate-600">{label}</div>
     </div>
   );
 }
 
 function Pct({ r, small = false }: { r: Rate; small?: boolean }) {
-  if (r.pct === null) return <span className="text-slate-400">—</span>;
-  const color = r.pct >= MASTERY_PCT ? 'text-emerald-600' : r.pct >= 50 ? 'text-amber-600' : 'text-rose-600';
+  if (r.pct === null) return <span className="text-slate-500">—</span>;
+  const color = r.pct >= MASTERY_PCT ? 'text-emerald-700' : r.pct >= 50 ? 'text-amber-700' : 'text-rose-600';
   return (
     <span>
       <b className={`${color} ${small ? 'text-base' : 'text-3xl'} font-black`}>{r.pct}%</b>
-      <span className="ms-1.5 text-xs text-slate-400" dir="ltr">
+      <span className="ms-1.5 text-xs text-slate-500" dir="ltr">
         {' '}
         n={r.n}
       </span>
@@ -257,7 +257,7 @@ function CueBar({ r }: { r: Rate }) {
         <div className="bg-amber-400" style={{ width: w(r.afterModel) }} />
         <div className="bg-rose-400" style={{ width: w(r.notYet) }} />
       </div>
-      <div className="mt-1 flex gap-3 text-[11px] text-slate-500">
+      <div className="mt-1 flex gap-3 text-[11px] text-slate-600">
         <span>🟢 עצמאי {r.independent}</span>
         <span>🟡 אחרי דוגמה {r.afterModel}</span>
         <span>🔴 עוד לא {r.notYet}</span>
@@ -298,14 +298,14 @@ function SoundCard({
         {mode && mode !== 'unset' && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800">{MODE_LABEL[mode]}</span>}
       </div>
       {!trials.length ? (
-        <p className="text-sm text-slate-400">עדיין אין הפקות מתורגלות</p>
+        <p className="text-sm text-slate-500">עדיין אין הפקות מתורגלות</p>
       ) : !scale ? (
-        <p className="text-sm text-slate-500">{trials.length} השתתפויות מתועדות.</p>
+        <p className="text-sm text-slate-600">{trials.length} השתתפויות מתועדות.</p>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold text-slate-500">הפקה עצמאית (כל התרגול)</p>
+              <p className="text-xs font-bold text-slate-600">הפקה עצמאית (כל התרגול)</p>
               <Pct r={all} />
             </div>
             <div className="flex-1">
@@ -329,13 +329,13 @@ function SoundCard({
 
       {pr.length > 0 && (
         <div className="mt-4 rounded-2xl bg-slate-50 p-3" data-testid={`report-probes-${sound}`}>
-          <p className="mb-1 text-xs font-bold text-slate-500">📏 בדיקות התקדמות (בלי עזרה ובלי דוגמה)</p>
+          <p className="mb-1 text-xs font-bold text-slate-600">📏 בדיקות התקדמות (בלי עזרה ובלי דוגמה)</p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {pr.map((p, i) => (
               <span key={p.day} className="flex items-center gap-2">
                 {i > 0 && <span className="text-slate-300">←</span>}
                 <span className="rounded-xl bg-white px-2 py-1 shadow-sm">
-                  <span className="me-1 text-xs text-slate-400">{new Date(p.day).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span>
+                  <span className="me-1 text-xs text-slate-500">{new Date(p.day).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span>
                   <Pct r={p.rate} small />
                 </span>
               </span>
@@ -352,11 +352,11 @@ function SoundCard({
 function Grid({ title, rows }: { title: string; rows: [string, Rate][] }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-bold text-slate-500">{title}</p>
+      <p className="mb-1 text-xs font-bold text-slate-600">{title}</p>
       <div className="grid grid-cols-3 gap-2">
         {rows.map(([label, r]) => (
           <div key={label} className="rounded-2xl bg-slate-50 p-2 text-center">
-            <div className="text-xs text-slate-500">{label}</div>
+            <div className="text-xs text-slate-600">{label}</div>
             <Pct r={r} small />
           </div>
         ))}
@@ -374,7 +374,7 @@ function SuggestionBox({ s, level, onApply, sound }: { s: Suggestion; level?: Pr
   );
   if (s.kind === 'not_enough')
     return box(
-      'bg-slate-50 text-slate-500',
+      'bg-slate-50 text-slate-600',
       <>🧭 המלצת רמה תופיע אחרי שני מפגשים עם לפחות {MIN_SESSION_TRIALS} הפקות מדורגות בכל אחד.</>,
     );
   if (s.kind === 'keep') return box('bg-sky-50 text-sky-900', <>🧭 להמשיך ברמה הנוכחית. שני המפגשים האחרונים: {basis}.</>);
@@ -389,13 +389,13 @@ function SuggestionBox({ s, level, onApply, sound }: { s: Suggestion; level?: Pr
       {s.to && level && (
         <button
           onClick={() => onApply(s.to!)}
-          className={`no-print w-fit rounded-xl px-3 py-1.5 text-sm font-black text-white ${advance ? 'bg-emerald-600' : 'bg-amber-600'}`}
+          className={`no-print w-fit rounded-xl px-3 py-1.5 text-sm font-black text-white ${advance ? 'bg-emerald-700' : 'bg-amber-700'}`}
           data-testid={`report-apply-${sound}`}
         >
           עדכון רמה: {LEVEL_LABEL[level]} ← {LEVEL_LABEL[s.to]}
         </button>
       )}
-      <p className="text-xs opacity-70">ההחלטה של הקלינאית; האפליקציה לא משנה רמה בעצמה.</p>
+      <p className="text-xs opacity-90">ההחלטה של הקלינאית; האפליקציה לא משנה רמה בעצמה.</p>
     </div>,
   );
 }

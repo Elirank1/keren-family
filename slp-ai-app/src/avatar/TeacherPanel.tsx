@@ -179,7 +179,7 @@ export function TeacherPanel({
                       : 'bg-white text-emerald-800 shadow-sm'
               }`}
             >
-              <span className="opacity-60">{k + 1}.</span> {s.title}
+              <span className="opacity-80">{k + 1}.</span> {s.title}
             </button>
           ))}
         </div>

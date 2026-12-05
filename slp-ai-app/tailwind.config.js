@@ -19,7 +19,7 @@ export default {
         garden: {
           bg: '#fef9f0',
           surface: '#ffffff',
-          accent: '#34d399',
+          accent: '#078261', // white text on it passes WCAG AA (4.8:1)
           sun: '#fbbf24',
           petal: '#fb7185',
         },

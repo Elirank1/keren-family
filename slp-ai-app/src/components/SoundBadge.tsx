@@ -2,9 +2,9 @@ import type { TargetSound } from '@/lib/types';
 
 const SOUND_LABEL: Record<TargetSound, { letter: string; name: string; color: string }> = {
   s: { letter: 'ס', name: 'כוח האוויר', color: 'bg-sound-s text-slate-900' },
-  sh: { letter: 'שׁ', name: 'כוח השקט', color: 'bg-sound-sh text-white' },
+  sh: { letter: 'שׁ', name: 'כוח השקט', color: 'bg-sound-sh text-slate-900' },
   ts: { letter: 'צ', name: 'כוח הניצוץ', color: 'bg-sound-ts text-slate-900' },
-  ch: { letter: 'צ׳', name: 'כוח הפיצוץ', color: 'bg-sound-ch text-white' },
+  ch: { letter: 'צ׳', name: 'כוח הפיצוץ', color: 'bg-sound-ch text-slate-900' },
 };
 
 export function SoundBadge({
