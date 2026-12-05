@@ -4,6 +4,7 @@ import { repo } from '@/db/repo';
 import { useAsync } from '@/lib/useAsync';
 import { Spinner } from '@/components/ui';
 import { SoundBadge } from '@/components/SoundBadge';
+import { BackLink, PageHero } from '@/components/PageHero';
 import type { AttemptRating, ChildId, RecordingAttempt } from '@/lib/types';
 
 const RATING_LABEL: Record<AttemptRating, string> = {
@@ -61,15 +62,13 @@ export default function RecordingsReview() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <header>
-        <h1 className="text-2xl font-black">ההקלטות שלנו 🎧</h1>
-        <p className="text-sm text-slate-600">
-          כל ההקלטות נשמרות במכשיר בלבד. אפשר להאזין, ולמחוק מה שלא צריך.
-        </p>
-      </header>
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title="ההקלטות שלנו"
+        emoji="🎧"
+        tone="indigo"
+        subtitle="כל ההקלטות נשמרות במכשיר בלבד. אפשר להאזין, לדרג מה שלא דורג, ולמחוק מה שלא צריך."
+      />
 
       <div className="flex gap-2">
         {(['lavi', 'niv'] as ChildId[]).map((c) => (
@@ -78,8 +77,8 @@ export default function RecordingsReview() {
             onClick={() => setChild(c)}
             data-testid={`recordings-child-${c}`}
             aria-pressed={child === c}
-            className={`flex-1 rounded-2xl p-3 text-lg font-black ${
-              child === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700'
+            className={`flex-1 rounded-2xl p-3 text-lg font-black shadow-sm transition ${
+              child === c ? 'bg-indigo-700 text-white ring-2 ring-indigo-300' : 'bg-white text-slate-700 ring-1 ring-slate-200'
             }`}
           >
             {c === 'lavi' ? '🦁 לביא' : '🐢 ניב'}
@@ -173,7 +172,7 @@ function RecordingRow({ row, onDeleted }: { row: Row; onDeleted: () => void }) {
           onClick={remove}
           data-testid={`recording-delete-${row.id}`}
           aria-label="מחיקה"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-slate-500 hover:bg-rose-50"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg text-slate-600 hover:bg-rose-50"
         >
           🗑️
         </button>
@@ -200,7 +199,7 @@ function RecordingRow({ row, onDeleted }: { row: Row; onDeleted: () => void }) {
                     setRating(r);
                     await repo.setAttemptRating(row.id, r);
                   }}
-                  className="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 active:scale-95"
+                  className="min-h-11 whitespace-nowrap rounded-full bg-slate-100 px-3 text-xs font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 active:scale-95"
                 >
                   {RATING_LABEL[r]}
                 </button>

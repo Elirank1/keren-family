@@ -73,6 +73,10 @@ test.describe('SLP-AI critical flows', () => {
     // Record a model for the isolated sound row.
     await recordAndSave(page, page.getByTestId('model-row-iso'));
     await expect(page.getByTestId('model-status-iso')).toBeVisible();
+    // The saved row collapses and the next item without a model opens by itself.
+    await expect(page.getByTestId('model-row-iso').getByTestId('record-start')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="model-row-w-"]').first().getByTestId('record-start')).toBeVisible();
+    await expect(page.getByTestId('model-progress')).toHaveAttribute('aria-label', /^1 מתוך/);
 
     const before = await readStore(page, 'modelAudio');
     expect(before.length).toBeGreaterThanOrEqual(1);

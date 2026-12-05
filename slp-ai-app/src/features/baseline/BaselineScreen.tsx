@@ -11,6 +11,7 @@ import {
   RatingPicker,
 } from '@/components/RatingPicker';
 import { SoundBadge } from '@/components/SoundBadge';
+import { BackLink, PageHero } from '@/components/PageHero';
 import type {
   AttemptRating,
   ChildId,
@@ -34,6 +35,7 @@ interface BaselineData {
   childId: ChildId;
   displayName: string;
   prompts: BaselinePrompt[];
+  already: Set<string>;
 }
 
 export default function BaselineScreen() {
@@ -79,7 +81,23 @@ export default function BaselineScreen() {
         }
       }
     }
-    return { childId, displayName: child.displayName, prompts };
+    // What was already recorded in an earlier opening snapshot, so a parent who
+    // stopped half-way sees where they are.
+    const prior = (await repo.getAttemptsByChild(childId)).filter((a) => a.baseline);
+    const already = new Set(
+      prompts
+        .filter((p) =>
+          prior.some(
+            (a) =>
+              a.sound === p.sound &&
+              a.promptType === p.promptType &&
+              (a.wordId ?? null) === (p.wordId ?? null) &&
+              (a.sentenceId ?? null) === (p.sentenceId ?? null),
+          ),
+        )
+        .map((p) => p.key),
+    );
+    return { childId, displayName: child.displayName, prompts, already };
   }, [childId]);
 
   const ratingOptions = useMemo(
@@ -101,20 +119,24 @@ export default function BaselineScreen() {
     );
   }
 
+  const doneCount = data.prompts.filter((p) => saved[p.key] || data.already.has(p.key)).length;
   return (
-    <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <header>
-        <h1 className="text-2xl font-black">תמונת פתיחה — {data.displayName}</h1>
-        <p className="mt-1 rounded-2xl bg-white p-3 text-sm text-slate-600 shadow-sm">
-          אנחנו שומרים תמונת פתיחה כדי להשוות לעצמנו בהמשך. זו אינה בדיקה קלינית.
+    <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 bg-slate-100 px-5 py-6 text-slate-900">
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title={`תמונת פתיחה — ${data.displayName}`}
+        emoji="📸"
+        tone="emerald"
+        subtitle="מקליטים פעם אחת עכשיו, כדי להשוות לעצמנו בעוד כמה שבועות. זו אינה בדיקה קלינית."
+        progress={{ done: doneCount, total: data.prompts.length, caption: 'הוקלטו', testId: 'baseline-progress' }}
+      >
+        <p className="text-xs font-bold text-white/90">
+          טיפ: אומרים את המילה פעם אחת, בלי לתקן ובלי דוגמה. רוצים לשמוע איך הוא אומר את זה היום.
         </p>
-      </header>
+      </PageHero>
 
       {data.prompts.length === 0 && (
-        <p className="text-slate-500">אין צליל פעיל. אפשר להפעיל צליל בהגדרות הקלינאית.</p>
+        <p className="text-slate-600">אין צליל פעיל. אפשר להפעיל צליל בהגדרות הקלינאית.</p>
       )}
 
       <div className="flex flex-col gap-4">
@@ -125,6 +147,7 @@ export default function BaselineScreen() {
             prompt={p}
             ratingOptions={ratingOptions}
             done={!!saved[p.key]}
+            recordedBefore={data.already.has(p.key)}
             onSaved={() => setSaved((prev) => ({ ...prev, [p.key]: true }))}
           />
         ))}
@@ -138,12 +161,14 @@ function BaselinePromptCard({
   prompt,
   ratingOptions,
   done,
+  recordedBefore,
   onSaved,
 }: {
   childId: ChildId;
   prompt: BaselinePrompt;
   ratingOptions: { value: AttemptRating; label: string }[];
   done: boolean;
+  recordedBefore: boolean;
   onSaved: () => void;
 }) {
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -171,11 +196,11 @@ function BaselinePromptCard({
   return (
     <section
       data-testid={`baseline-prompt-${prompt.key}`}
-      className={`rounded-3xl border bg-white p-4 shadow-sm ${done ? 'border-emerald-300' : 'border-transparent'}`}
+      className={`rounded-3xl bg-white p-4 shadow-sm ring-1 transition ${done ? 'ring-2 ring-emerald-400' : 'ring-slate-200/70'}`}
     >
       <div className="mb-3 flex items-center gap-2">
         <SoundBadge sound={prompt.sound} size="sm" />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-600">
           {prompt.promptType === 'isolated_sound'
             ? 'צליל'
             : prompt.promptType === 'word'
@@ -183,7 +208,11 @@ function BaselinePromptCard({
               : 'משפט'}
         </span>
         <h2 className="text-lg font-black">{prompt.title}</h2>
-        {done && <span className="ml-auto text-emerald-600" aria-label="נשמר">✓</span>}
+        {done ? (
+          <span className="mr-auto rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">✓ נשמר</span>
+        ) : recordedBefore ? (
+          <span className="mr-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">הוקלט כבר · אפשר שוב</span>
+        ) : null}
       </div>
       <div className="flex flex-col items-center gap-3">
         <AudioRecorder promptType={prompt.promptType} onSave={handleSave} theme="garden" />

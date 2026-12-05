@@ -15,6 +15,7 @@ import {
 } from '@/voice/voice';
 import { repo } from '@/db/repo';
 import type { TargetSound } from '@/lib/types';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
 
@@ -54,16 +55,22 @@ export default function VoiceApproval() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <h1 className="text-2xl font-black">🗣️ אישור קול האווטר</h1>
-      <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">
-        {(strict ?? data.strict)
-          ? 'מצב זהיר: האווטר משתמש בקליפ כדוגמה רק אחרי שהקשבתם ואישרתם.'
-          : 'הקולות מושמעים כברירת מחדל. קליפ שתסמנו "לא מדויק" (כאן או במסך התרגול) לא ישמש יותר כדוגמה.'}{' '}
-        קליפים שנכשלו בבדיקת התדרים לא נכללים בכלל. הקלטה שלכם או של הקלינאית תמיד קודמת לקול הסינתטי.
-      </p>
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title="אישור קול האווטר"
+        emoji="🗣️"
+        tone="indigo"
+        subtitle={
+          (strict ?? data.strict)
+            ? 'מצב זהיר: האווטר משתמש בקליפ כדוגמה רק אחרי שהקשבתם ואישרתם.'
+            : 'הקולות מושמעים כברירת מחדל. קליפ שתסמנו "לא מדויק" (כאן או במסך התרגול) לא ישמש יותר כדוגמה.'
+        }
+        progress={{ done: approvedCount, total: data.clips.filter((c) => c.kind !== 'line').length, caption: 'אושרו' }}
+      >
+        <p className="text-xs font-bold text-white/90">
+          קליפים שנכשלו בבדיקת התדרים לא נכללים בכלל. הקלטה שלכם או של הקלינאית תמיד קודמת לקול הסינתטי.
+        </p>
+      </PageHero>
       <label className="flex items-center gap-3 rounded-2xl bg-white p-4 text-sm font-bold shadow-sm">
         <input
           type="checkbox"
@@ -83,23 +90,25 @@ export default function VoiceApproval() {
         <section className="rounded-3xl bg-white p-6 text-center shadow-sm" data-testid="voice-empty">
           <p className="text-4xl" aria-hidden="true">🔇</p>
           <p className="mt-2 font-bold">עדיין אין קליפים של קול האווטר.</p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             עד שייווצרו, האווטר מדגים בתנועות פה בלבד או משתמש בהקלטות הדוגמה שלכם.
           </p>
         </section>
       ) : (
         <>
-          <p className="text-sm text-slate-500" data-testid="voice-approved-count">
+          <p className="sr-only" data-testid="voice-approved-count">
             אושרו {approvedCount} קליפים
           </p>
-          <div className="flex gap-2" role="tablist">
+          <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="בחירת צליל">
             {SOUNDS.map((s) => (
               <button
                 key={s}
                 role="tab"
                 aria-selected={s === sound}
                 onClick={() => setSound(s)}
-                className={`rounded-2xl px-3 py-2 ${s === sound ? 'bg-indigo-600 text-white' : 'bg-white'}`}
+                className={`grid min-h-12 place-items-center rounded-2xl py-1.5 shadow-sm transition ${
+                  s === sound ? 'bg-indigo-700 ring-2 ring-indigo-300' : 'bg-white ring-1 ring-slate-200'
+                }`}
               >
                 <SoundBadge sound={s} size="sm" />
               </button>
@@ -116,50 +125,73 @@ export default function VoiceApproval() {
                   key={clip.key}
                   data-testid={`voice-clip-${clip.key}`}
                   data-decision={decision ?? 'pending'}
-                  className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-sm"
+                  className={`rounded-3xl bg-white p-3 shadow-sm ring-1 ${
+                    decision === 'approved' ? 'ring-emerald-200' : decision === 'rejected' ? 'ring-rose-200' : 'ring-slate-200/70'
+                  }`}
                 >
-                  <button
-                    onClick={() => play(clip)}
-                    className="rounded-xl bg-indigo-100 px-3 py-2 text-lg"
-                    aria-label={`השמעה: ${clip.text}`}
-                    data-testid="voice-play"
-                  >
-                    ▶️
-                  </button>
-                  <span className="flex-1 text-lg font-bold">{clip.text}</span>
-                  <button
-                    disabled={!canDecide}
-                    onClick={() => void decide(akey, decision === 'approved' ? null : 'approved')}
-                    className={`rounded-xl px-3 py-2 text-sm font-bold disabled:opacity-40 ${
-                      decision === 'approved' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800'
-                    }`}
-                    data-testid="voice-approve"
-                  >
-                    ✓ נשמע נכון
-                  </button>
-                  <button
-                    disabled={!canDecide}
-                    onClick={() => void decide(akey, decision === 'rejected' ? null : 'rejected')}
-                    className={`rounded-xl px-3 py-2 text-sm font-bold disabled:opacity-40 ${
-                      decision === 'rejected' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800'
-                    }`}
-                    data-testid="voice-reject"
-                  >
-                    ✗ לא מדויק
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => play(clip)}
+                      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-xl shadow-sm ring-1 transition active:scale-95 ${
+                        canDecide ? 'bg-indigo-50 ring-indigo-100' : 'bg-indigo-600 text-white ring-indigo-700'
+                      }`}
+                      aria-label={`השמעה: ${clip.text}`}
+                      data-testid="voice-play"
+                    >
+                      ▶️
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-xl font-black leading-tight">{clip.text}</span>
+                      <span className="text-xs font-bold text-slate-600">
+                        {!canDecide
+                          ? 'הקשיבו קודם, ואז ✓ או ✗'
+                          : decision === 'approved'
+                            ? 'בשימוש כדוגמה'
+                            : decision === 'rejected'
+                              ? 'לא בשימוש'
+                              : 'נשמע נכון?'}
+                      </span>
+                    </div>
+                    <button
+                      disabled={!canDecide}
+                      onClick={() => void decide(akey, decision === 'approved' ? null : 'approved')}
+                      aria-pressed={decision === 'approved'}
+                      aria-label="נשמע נכון"
+                      title="נשמע נכון"
+                      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg font-black ring-1 transition active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:ring-slate-200 ${
+                        decision === 'approved' ? 'bg-emerald-700 text-white ring-emerald-800' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+                      }`}
+                      data-testid="voice-approve"
+                    >
+                      ✓
+                    </button>
+                    <button
+                      disabled={!canDecide}
+                      onClick={() => void decide(akey, decision === 'rejected' ? null : 'rejected')}
+                      aria-pressed={decision === 'rejected'}
+                      aria-label="לא מדויק"
+                      title="לא מדויק"
+                      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg font-black ring-1 transition active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:ring-slate-200 ${
+                        decision === 'rejected' ? 'bg-rose-700 text-white ring-rose-800' : 'bg-rose-50 text-rose-800 ring-rose-200'
+                      }`}
+                      data-testid="voice-reject"
+                    >
+                      ✗
+                    </button>
+                  </div>
                 </li>
               );
             })}
-            {models.length === 0 && <li className="text-sm text-slate-400">אין קליפים לצליל הזה.</li>}
+            {models.length === 0 && <li className="text-sm text-slate-600">אין קליפים לצליל הזה.</li>}
           </ul>
 
           {lines.length > 0 && (
             <details className="rounded-2xl bg-white p-3 shadow-sm">
-              <summary className="cursor-pointer font-bold">משפטי עידוד ({lines.length}) — לא דורשים אישור</summary>
+              <summary className="cursor-pointer py-2 font-bold">משפטי עידוד ({lines.length}) — לא דורשים אישור</summary>
               <ul className="mt-2 flex flex-col gap-1">
                 {lines.map((clip) => (
                   <li key={clip.key} className="flex items-center gap-2">
-                    <button onClick={() => play(clip)} className="rounded-lg bg-slate-100 px-2 py-1" aria-label="השמעה">
+                    <button onClick={() => play(clip)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100" aria-label={`השמעה: ${clip.text}`}>
                       ▶️
                     </button>
                     <span>{clip.text}</span>

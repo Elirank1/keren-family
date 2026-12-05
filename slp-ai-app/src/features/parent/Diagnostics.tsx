@@ -4,6 +4,7 @@ import { Button, Spinner } from '@/components/ui';
 import { detectRecorderSupport, pickMimeType, startRecording } from '@/lib/recorder';
 import { probeStorage, probeAudioRoundtrip } from './tonight/tonight';
 import { APP_VERSION } from '@/lib/version';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 type Status = 'ok' | 'warn' | 'fail' | 'unknown';
 
@@ -15,6 +16,12 @@ interface Check {
 }
 
 const STATUS_ICON: Record<Status, string> = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❔' };
+const STATUS_TONE: Record<Status, string> = {
+  ok: 'bg-emerald-100 text-emerald-800',
+  warn: 'bg-amber-100 text-amber-800',
+  fail: 'bg-rose-100 text-rose-800',
+  unknown: 'bg-slate-100 text-slate-700',
+};
 const STATUS_HE: Record<Status, string> = { ok: 'תקין', warn: 'שים לב', fail: 'בעיה', unknown: 'לא נבדק' };
 
 // Parent-only preflight. Plain Hebrew, no developer tools needed. Helps diagnose
@@ -61,15 +68,14 @@ export default function Diagnostics() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent/tonight')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה להכנה
-      </button>
-      <header>
-        <h1 className="text-2xl font-black">בדיקת מכשיר 🩺</h1>
-        <p className="text-sm text-slate-600">
-          בדיקה מהירה שהכל עובד במכשיר הזה — בעיקר באייפון. אין צורך בכלים טכניים.
-        </p>
-      </header>
+      <BackLink onClick={() => navigate('/parent/tonight')} label="חזרה להכנה" />
+      <PageHero
+        title="בדיקת מכשיר"
+        emoji="🩺"
+        tone="teal"
+        subtitle="בדיקה מהירה שהכל עובד במכשיר הזה, בעיקר באייפון. אין צורך בכלים טכניים."
+        progress={{ done: checks.filter((c) => c.status === 'ok').length, total: checks.length, caption: 'תקין' }}
+      />
 
       <ul className="divide-y divide-slate-100 rounded-3xl bg-white p-4 shadow-sm">
         {checks.map((c) => (
@@ -77,9 +83,9 @@ export default function Diagnostics() {
             <span className="text-xl" aria-hidden="true">{STATUS_ICON[c.status]}</span>
             <div className="flex-1">
               <p className="font-bold">{c.label}</p>
-              <p className="text-sm text-slate-500">{c.detail}</p>
+              <p className="text-sm text-slate-600">{c.detail}</p>
             </div>
-            <span className="text-sm font-bold text-slate-400">{STATUS_HE[c.status]}</span>
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_TONE[c.status]}`}>{STATUS_HE[c.status]}</span>
           </li>
         ))}
       </ul>
@@ -94,7 +100,7 @@ export default function Diagnostics() {
           <Button variant="secondary" onClick={testPlayback} data-testid="diag-test-playback">🔊 בדיקת השמעה</Button>
           {playResult && <span className="text-sm font-bold text-slate-700" data-testid="diag-playback-result">{playResult}</span>}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-600">
           באייפון יש ללחוץ על הכפתורים — הרשאת מיקרופון והשמעה דורשות מגע יזום.
         </p>
       </section>

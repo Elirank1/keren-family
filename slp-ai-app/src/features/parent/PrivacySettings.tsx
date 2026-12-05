@@ -5,6 +5,7 @@ import { useAsync } from '@/lib/useAsync';
 import { Button, Spinner } from '@/components/ui';
 import { deleteAllPracticeAudio, enforceRetention, RETENTION_OPTIONS } from '@/lib/retention';
 import { PinSettings } from './PinSettings';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 const CONFIRM_WORD = 'מחק';
 
@@ -38,18 +39,22 @@ export default function PrivacySettings() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <h1 className="text-2xl font-black">🔐 פרטיות והקלטות</h1>
-      <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">
-        כל ההקלטות נשמרות רק במכשיר הזה. אין שרת ואין העלאה. מחיקה מסירה את הקול בלבד: הדירוגים
-        וההתקדמות נשמרים. הקלטות "תמונת פתיחה" לא נמחקות אוטומטית, כי הן נקודת ההשוואה של הקלינאית.
-      </p>
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title="פרטיות והקלטות"
+        emoji="🔐"
+        tone="slate"
+        subtitle="כל ההקלטות נשמרות רק במכשיר הזה. אין שרת ואין העלאה."
+      >
+        <ul className="flex flex-col gap-1 text-xs font-bold text-white/90">
+          <li>• מחיקה מסירה את הקול בלבד. הדירוגים וההתקדמות נשמרים.</li>
+          <li>• הקלטות "תמונת פתיחה" לא נמחקות אוטומטית: הן נקודת ההשוואה של הקלינאית.</li>
+        </ul>
+      </PageHero>
 
       <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm">
         <h2 className="text-lg font-black">מחיקה אוטומטית של הקלטות תרגול</h2>
-        <p className="text-sm text-slate-500" data-testid="privacy-counts">
+        <p className="text-sm text-slate-600" data-testid="privacy-counts">
           כרגע במכשיר: {data.withAudio} הקלטות תרגול · {data.baselines} הקלטות פתיחה
         </p>
         <div className="flex flex-wrap gap-2">

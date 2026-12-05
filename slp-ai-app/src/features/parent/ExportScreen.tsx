@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buildExportZip, buildProgressJson, downloadBlob } from '@/lib/export';
 import { Button } from '@/components/ui';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 export default function ExportScreen() {
   const navigate = useNavigate();
@@ -33,15 +34,13 @@ export default function ExportScreen() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <header>
-        <h1 className="text-2xl font-black">ייצוא נתונים</h1>
-        <p className="text-sm text-slate-600">
-          אחסון הדפדפן אינו גיבוי. כדאי לייצא ולשמור עותק חיצוני מדי פעם.
-        </p>
-      </header>
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title="ייצוא וגיבוי"
+        emoji="💾"
+        tone="slate"
+        subtitle="הכל שמור רק בדפדפן של המכשיר הזה, וזה לא גיבוי. כדאי לייצא עותק פעם בשבוע או שבועיים."
+      />
 
       <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm">
         <h2 className="font-black">ייצוא התקדמות (JSON)</h2>

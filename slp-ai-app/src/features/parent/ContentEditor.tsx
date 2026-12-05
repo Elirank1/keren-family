@@ -6,6 +6,7 @@ import { uid } from '@/lib/ids';
 import { Button, Spinner } from '@/components/ui';
 import { SoundBadge } from '@/components/SoundBadge';
 import type { AgeBand, PracticeWord, TargetSound } from '@/lib/types';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
 const AGE_BANDS: AgeBand[] = ['3-4', '7-9'];
@@ -19,15 +20,15 @@ export default function ContentEditor() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate('/parent')} className="w-fit text-base font-bold text-slate-600">
-        → חזרה לאזור הורים
-      </button>
-      <header>
-        <h1 className="text-2xl font-black">עריכת תוכן</h1>
-        <p className="text-sm text-slate-600">כל מילה היא זמנית וניתנת לעריכה.</p>
-      </header>
+      <BackLink onClick={() => navigate('/parent')} />
+      <PageHero
+        title="עריכת תוכן"
+        emoji="✏️"
+        tone="violet"
+        subtitle="המילים שהילדים מתרגלים. אפשר לתקן ניקוד, לכבות מילה או להוסיף מילים מהחיים שלכם."
+      />
 
-      <div className="flex gap-2" role="tablist" aria-label="בחירת צליל">
+      <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="בחירת צליל">
         {SOUNDS.map((s) => (
           <button
             key={s}
@@ -35,7 +36,9 @@ export default function ContentEditor() {
             aria-selected={s === sound}
             onClick={() => setSound(s)}
             data-testid={`content-sound-${s}`}
-            className={`rounded-2xl px-4 py-2 font-bold ${s === sound ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700'}`}
+            className={`grid min-h-12 place-items-center rounded-2xl py-1.5 shadow-sm transition ${
+              s === sound ? 'bg-violet-700 ring-2 ring-violet-300' : 'bg-white ring-1 ring-slate-200'
+            }`}
           >
             <SoundBadge sound={s} size="sm" />
           </button>
@@ -44,6 +47,9 @@ export default function ContentEditor() {
 
       <AddWordForm sound={sound} onAdded={reload} />
 
+      <p className="px-1 text-sm font-bold text-slate-700">
+        {data.filter((w) => w.enabled ?? true).length} מילים פעילות מתוך {data.length}
+      </p>
       <div className="flex flex-col gap-3">
         {data.map((w: PracticeWord) => (
           <WordRow key={w.id} word={w} onChanged={reload} />
@@ -65,15 +71,23 @@ function WordRow({ word, onChanged }: { word: PracticeWord; onChanged: () => voi
     onChanged();
   };
 
+  const seg = (on: boolean) =>
+    `min-h-11 min-w-11 rounded-full px-3 text-sm font-bold ring-1 transition active:scale-95 ${
+      on ? 'bg-violet-700 text-white ring-violet-800' : 'bg-white text-slate-700 ring-slate-200'
+    }`;
+
   return (
-    <section data-testid={`word-row-${word.id}`} className="rounded-3xl bg-white p-4 shadow-sm">
+    <section
+      data-testid={`word-row-${word.id}`}
+      className={`rounded-3xl bg-white p-3.5 shadow-sm ring-1 transition ${enabled ? 'ring-slate-200/70' : 'bg-slate-50 ring-slate-300'}`}
+    >
       <div className="flex items-center gap-2">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => persist({ text })}
           aria-label="טקסט המילה"
-          className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-lg font-black"
+          className="h-12 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-lg font-black focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-200"
         />
         <input
           value={nikud}
@@ -81,55 +95,60 @@ function WordRow({ word, onChanged }: { word: PracticeWord; onChanged: () => voi
           onBlur={() => persist({ textWithNikud: nikud })}
           aria-label="ניקוד"
           placeholder="ניקוד"
-          className="w-32 rounded-xl border border-slate-200 px-3 py-2 text-lg"
+          className="h-12 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-lg focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-200"
         />
         <button
           onClick={() => persist({ enabled: !enabled })}
           data-testid={`word-toggle-${word.id}`}
-          className={`ml-auto rounded-full px-3 py-1 text-sm font-bold ${enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}
+          role="switch"
+          aria-checked={enabled}
+          aria-label={enabled ? 'המילה פעילה — לכיבוי' : 'המילה כבויה — להפעלה'}
+          className={`min-h-11 shrink-0 rounded-full px-3.5 text-sm font-bold ring-1 transition active:scale-95 ${
+            enabled ? 'bg-emerald-100 text-emerald-800 ring-emerald-200' : 'bg-slate-200 text-slate-700 ring-slate-300'
+          }`}
         >
-          {enabled ? 'פעיל' : 'כבוי'}
+          {enabled ? '● פעיל' : '○ כבוי'}
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-        <label className="flex items-center gap-2">
-          רמת קושי
-          <select
-            value={difficulty}
-            onChange={(e) => {
-              const d = Number(e.target.value) as 1 | 2 | 3;
-              setDifficulty(d);
-              void persist({ difficulty: d });
-            }}
-            aria-label="רמת קושי"
-            className="rounded-xl border border-slate-200 px-2 py-1"
-          >
-            <option value={1}>1</option>
-            <option value={2}>2</option>
-            <option value={3}>3</option>
-          </select>
-        </label>
-        <div className="flex items-center gap-2">
-          קבוצות גיל
-          {AGE_BANDS.map((b) => (
-            <label key={b} className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={bands.includes(b)}
-                onChange={(e) => {
-                  const next = e.target.checked ? [...bands, b] : bands.filter((x) => x !== b);
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <div className="flex items-center gap-1.5" role="group" aria-label="רמת קושי">
+          <span className="text-xs font-bold text-slate-600">קושי</span>
+          {([1, 2, 3] as const).map((d) => (
+            <button
+              key={d}
+              aria-pressed={difficulty === d}
+              onClick={() => {
+                setDifficulty(d);
+                void persist({ difficulty: d });
+              }}
+              className={seg(difficulty === d)}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5" role="group" aria-label="קבוצות גיל">
+          <span className="text-xs font-bold text-slate-600">גיל</span>
+          {AGE_BANDS.map((b) => {
+            const on = bands.includes(b);
+            return (
+              <button
+                key={b}
+                aria-pressed={on}
+                onClick={() => {
+                  const next = on ? bands.filter((x) => x !== b) : [...bands, b];
                   setBands(next);
                   void persist({ ageBands: next });
                 }}
-              />
-              {b}
-            </label>
-          ))}
+                className={seg(on)}
+              >
+                <span dir="ltr">{b}</span>
+              </button>
+            );
+          })}
         </div>
         {!word.clinicianApproved && (
-          <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800">
-            ממתין לאישור קלינאית
-          </span>
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">ממתין לאישור קלינאית</span>
         )}
       </div>
     </section>
@@ -179,7 +198,7 @@ function AddWordForm({ sound, onAdded }: { sound: TargetSound; onAdded: () => vo
         placeholder="מילה חדשה"
         aria-label="מילה חדשה"
         data-testid="add-word-input"
-        className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-lg font-black"
+        className="h-12 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-lg font-black focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-200"
       />
       <Button type="submit" variant="primary" data-testid="add-word-submit">
         הוספה

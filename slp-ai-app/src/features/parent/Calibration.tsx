@@ -8,6 +8,7 @@ import { AudioRecorder } from '@/components/AudioRecorder';
 import { SoundBadge } from '@/components/SoundBadge';
 import type { CalibrationClip, TargetSound } from '@/lib/types';
 import type { RecordingResult } from '@/lib/recorder';
+import { BackLink, PageHero } from '@/components/PageHero';
 
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
 export const CALIBRATION_PASS = 0.8;
@@ -31,16 +32,20 @@ export default function Calibration({ back = '/parent' }: { back?: string }) {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-5 bg-slate-100 px-5 py-6 text-slate-900">
-      <button onClick={() => navigate(back)} className="w-fit text-base font-bold text-slate-600">
-        → חזרה
-      </button>
-      <h1 className="text-2xl font-black">👂 כיול אוזן ההורה</h1>
-      <p className="rounded-2xl bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">
-        הדירוגים שלכם קובעים את קצב ההתקדמות. כדי שיהיו מדויקים, הקלינאית מקליטה כאן את אותן מילים פעם
-        נכון ופעם עם הטעות האופיינית של הילד. אחר כך עושים בוחן שמיעה קצר ורואים כמה אתם מסכימים איתה.
-      </p>
+      <BackLink onClick={() => navigate(back)} label="חזרה" />
+      <PageHero
+        title="כיול אוזן ההורה"
+        emoji="👂"
+        tone="teal"
+        subtitle="הדירוגים שלכם קובעים את קצב ההתקדמות. כאן מוודאים שהאוזן שלכם שומעת כמו של הקלינאית."
+      >
+        <ol className="grid grid-cols-2 gap-2 text-xs font-bold">
+          <li className="rounded-2xl bg-white/15 p-2.5">① הקלינאית מקליטה כל מילה פעם נכון ופעם עם הטעות של הילד</li>
+          <li className="rounded-2xl bg-white/15 p-2.5">② אתם עושים בוחן שמיעה קצר ורואים כמה אתם מסכימים איתה</li>
+        </ol>
+      </PageHero>
       {last && (
-        <p className="text-sm text-slate-500" data-testid="calibration-last">
+        <p className="text-sm font-bold text-slate-700" data-testid="calibration-last">
           בוחן אחרון: {Math.round((last.correct / last.total) * 100)}% התאמה (
           {new Date(last.at).toLocaleDateString('he-IL')})
         </p>
@@ -60,7 +65,7 @@ export default function Calibration({ back = '/parent' }: { back?: string }) {
         </Button>
       </div>
       {!hasBoth && (
-        <p className="text-xs text-slate-500">לבוחן צריך לפחות הקלטה אחת "נכון" ואחת "טעות".</p>
+        <p className="text-xs text-slate-600">לבוחן צריך לפחות הקלטה אחת "נכון" ואחת "טעות".</p>
       )}
 
       {mode === 'record' ? (
@@ -169,7 +174,7 @@ function RecordPanel({ clips, onChange }: { clips: CalibrationClip[]; onChange: 
             </button>
           </li>
         ))}
-        {list.length === 0 && <li className="text-sm text-slate-400">אין עדיין הקלטות לצליל הזה.</li>}
+        {list.length === 0 && <li className="text-sm text-slate-600">אין עדיין הקלטות לצליל הזה.</li>}
       </ul>
 
       <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm">
@@ -249,7 +254,7 @@ function Quiz({ clips, onDone }: { clips: CalibrationClip[]; onDone: (correct: n
 
   return (
     <section className="flex flex-col items-center gap-4 rounded-3xl bg-white p-6 shadow-sm" data-testid="calibration-quiz">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-600">
         {i + 1} / {order.length}
       </p>
       <SoundBadge sound={clip.sound} />
