@@ -255,7 +255,7 @@ a[role='button'],
   0% { transform: scale(0.95); opacity: 0.9; }
   100% { transform: scale(1.35); opacity: 0; }
 }
-.step-enter { animation: step-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.step-enter { animation: step-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @keyframes step-enter {
   from { opacity: 0; transform: translateX(-28px) scale(0.98); }
   to { opacity: 1; transform: none; }
@@ -276,7 +276,12 @@ a[role='button'],
   40%, 80% { transform: translateX(10px); }
 }
 /* every screen fades and rises in */
-.route-enter { animation: route-enter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.route-enter { animation: route-enter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+/* 'backwards', not 'both': a transform left applied after the animation would
+   make the page a containing block for fixed backdrops (the arena floor is
+   200% wide) and the screen could be dragged sideways. */
+html, body { overflow-x: clip; }
+.stage-arena, .stage-garden, .home-sky, .siblings-stage { overflow-x: clip; }
 @keyframes route-enter {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }

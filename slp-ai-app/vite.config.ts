@@ -26,19 +26,20 @@ export default defineConfig({
         lang: 'he',
         dir: 'rtl',
         theme_color: '#4f46e5',
-        background_color: '#0f172a',
+        background_color: '#1e1b4b',
         display: 'standalone',
         orientation: 'portrait',
         scope: base,
         start_url: base,
         icons: [
-          { src: 'icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: 'icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         // Audio is precached too: the avatar voice and SFX must work offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,mp3,woff2}'],
         // Hash routing means navigations always hit the precached app shell.
         navigateFallback: `${base}index.html`,
       },

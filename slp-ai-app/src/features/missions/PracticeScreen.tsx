@@ -263,12 +263,15 @@ function ProgressBar({
   index: number;
   theme: 'arena' | 'garden';
 }) {
-  // Progress shown as discrete steps — never an accuracy percentage.
+  // A journey along the mission: the companion walks toward the goal. Steps,
+  // never an accuracy percentage.
   const visible = steps.filter((s) => s.kind !== 'completion');
   const done = Math.min(index, visible.length);
+  const pct = visible.length ? (done / visible.length) * 100 : 0;
+  const arena = theme === 'arena';
   return (
     <div
-      className="flex items-center gap-1.5"
+      className="relative flex h-9 items-center"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={visible.length}
@@ -276,20 +279,28 @@ function ProgressBar({
       aria-label="התקדמות במשימה"
       data-testid="mission-progress"
     >
-      {visible.map((s, i) => (
-        <span
-          key={s.id}
-          className={`h-2.5 flex-1 rounded-full ${
-            i < index
-              ? theme === 'arena'
-                ? 'bg-arena-glow'
-                : 'bg-garden-accent'
-              : theme === 'arena'
-                ? 'bg-slate-700'
-                : 'bg-amber-200'
+      <div className={`relative h-3 w-full overflow-hidden rounded-full ${arena ? 'bg-slate-800 ring-1 ring-white/10' : 'bg-amber-100 ring-1 ring-amber-200'}`}>
+        <div
+          className={`absolute inset-y-0 right-0 rounded-full transition-[width] duration-700 ease-out ${
+            arena ? 'bg-gradient-to-l from-indigo-500 to-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.7)]' : 'bg-gradient-to-l from-lime-400 to-emerald-500'
           }`}
+          style={{ width: `${pct}%` }}
         />
-      ))}
+        {/* step ticks */}
+        {visible.slice(1).map((st, k) => (
+          <span key={st.id} className={`absolute inset-y-0 w-px ${arena ? 'bg-white/15' : 'bg-white/70'}`} style={{ right: `${((k + 1) / visible.length) * 100}%` }} />
+        ))}
+      </div>
+      <span
+        className="absolute top-1/2 -translate-y-1/2 translate-x-1/2 text-xl drop-shadow transition-[right] duration-700 ease-out"
+        style={{ right: `${pct}%` }}
+        aria-hidden="true"
+      >
+        {arena ? '🦁' : '🐢'}
+      </span>
+      <span className="absolute -left-1 top-1/2 -translate-y-1/2 text-lg" aria-hidden="true">
+        {arena ? '👑' : '⭐'}
+      </span>
     </div>
   );
 }
