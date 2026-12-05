@@ -7,8 +7,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await expect(page.getByTestId('briefing-start')).toBeVisible();
-    await page.getByTestId('briefing-start').click();
 
     // Warm-up: record a real isolated attempt, then rate and continue.
     await recordAndSave(page);
@@ -37,7 +35,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('niv-greeting-start').click();
 
     // Focused listening (passive) precedes producing.
     await page.getByTestId('focused-listening-continue').click();
@@ -173,8 +170,6 @@ test.describe('SLP-AI critical flows', () => {
     // Drive a non-/s/ sound end to end to prove activation is real.
     await page.getByTestId('lavi-sound-sh').click();
     await page.getByTestId('world-start').click();
-    await expect(page.getByTestId('briefing-start')).toBeVisible();
-    await page.getByTestId('briefing-start').click();
     await recordAndSave(page);
     await page.getByTestId('rating-independent').click();
     await page.getByTestId('continue-step').click();
@@ -280,7 +275,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
     await recordAndSave(page); // warmup isolated sound
     await expect(page.getByTestId('rating-legend')).toBeVisible(); // plain-language ratings shown
 
@@ -304,7 +298,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('niv-greeting-start').click();
     await page.getByTestId('focused-listening-continue').click();
     await page.locator('[data-testid^="niv-choice-"][data-correct="true"]').click();
     await recordAndSave(page); // say_three attempt
@@ -360,7 +353,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('niv-greeting-start').click();
 
     // Passive listening step: the listen button and at least one word are shown.
     await expect(page.getByTestId('focused-listening-play')).toBeVisible();
@@ -378,7 +370,6 @@ test.describe('SLP-AI critical flows', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
 
     await recordAndSave(page); // warm-up attempt
     // Self-monitoring compare panel appears with a play-your-recording button.
@@ -469,7 +460,6 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
 
     // Warm-up: the lion coach is on screen with the articulation cue for ס.
     await expect(page.getByTestId('avatar-coach')).toBeVisible();
@@ -565,7 +555,6 @@ test.describe('Avatar coach + dose', () => {
       await page.getByTestId('select-lavi').click();
       await page.getByTestId('lavi-sound-s').click();
       await page.getByTestId('world-start').click();
-      await page.getByTestId('briefing-start').click();
     };
     // Default: the generated clip is the model right away.
     await startLavi();
@@ -592,7 +581,6 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-sh').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-source', 'none');
     await expect(page.getByTestId('inline-approval-approve')).toBeDisabled();
     await page.getByTestId('inline-approval-play').click();
@@ -642,7 +630,6 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
     // The secret is part of the screen: inside view + lesson chips, no extra button.
     await expect(page.getByTestId('teacher-panel')).toBeVisible();
     await expect(page.getByTestId('mouth-cutaway')).toBeVisible();
@@ -659,8 +646,6 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('practice-back').click();
     await expect(page.getByTestId('avatar-coach')).toBeVisible();
     await page.getByTestId('practice-back').click();
-    await expect(page.getByTestId('briefing-start')).toBeVisible();
-    await page.getByTestId('practice-back').click();
     await expect(page).toHaveURL(/#\/lavi\/today/);
     await page.goBack();
     await page.getByTestId('practice-home').click();
@@ -675,7 +660,6 @@ test.describe('Avatar coach + dose', () => {
     await page.getByTestId('select-niv').click();
     await page.getByTestId('niv-sound-ts').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('niv-greeting-start').click();
     const bar = page.getByTestId('inline-approval');
     await expect(bar).toBeVisible();
     const count = Number(await bar.getAttribute('data-count'));
@@ -786,7 +770,6 @@ test.describe('Voice order', () => {
     await page.getByTestId('select-lavi').click();
     await page.getByTestId('lavi-sound-s').click();
     await page.getByTestId('world-start').click();
-    await page.getByTestId('briefing-start').click();
     await expect(page.getByTestId('avatar-coach')).toBeVisible();
     await page.getByTestId('skip-step').click(); // warm-up -> first word
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-voice', 'device', { timeout: 8000 });

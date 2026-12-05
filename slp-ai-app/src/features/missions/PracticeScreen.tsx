@@ -98,7 +98,7 @@ export default function PracticeScreen() {
   const startedAtRef = useRef<string>(nowIso());
   const attemptIdsRef = useRef<string[]>([]);
   const sessionCreatedRef = useRef(false);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [rawIndex, setStepIndex] = useState(0);
 
   // Persist the session as soon as the mission opens (no completedAt yet), so a
   // run abandoned mid-way still has a real session row and its attempts are
@@ -123,6 +123,9 @@ export default function PracticeScreen() {
     if (data?.mission && !sessionCreatedRef.current) {
       sessionCreatedRef.current = true;
       void persistSession(data.mission, false);
+      // The world card already was the briefing: practice opens on the first
+      // real step, with Lavi's "Mission start!" (the start tap unlocked audio).
+      if (data.mission.childId === 'lavi' && firstStep(data.mission) > 0) void narrate('mission_start');
     }
   }, [data, persistSession]);
 
@@ -137,7 +140,7 @@ export default function PracticeScreen() {
   const advance = useCallback(
     (mission: GeneratedMission) => {
       setStepIndex((idx) => {
-        const next = idx + 1;
+        const next = Math.max(idx, firstStep(mission)) + 1;
         const nextStep = mission.steps[next];
         if (!nextStep || nextStep.kind === 'completion') {
           void finish(mission);
@@ -162,6 +165,8 @@ export default function PracticeScreen() {
   }
 
   const { mission, words, sentences, contrasts } = data;
+  const start = firstStep(mission);
+  const stepIndex = Math.max(rawIndex, start);
   const step = mission.steps[stepIndex];
   const theme = childId === 'lavi' ? 'arena' : 'garden';
 
@@ -200,8 +205,8 @@ export default function PracticeScreen() {
         <NavButton
           theme={theme}
           testId="practice-back"
-          label={stepIndex === 0 ? 'חזרה לעולם' : 'לשלב הקודם'}
-          onClick={() => (stepIndex === 0 ? navigate(`/${childId}/today`) : setStepIndex((i) => Math.max(0, i - 1)))}
+          label={stepIndex === start ? 'חזרה לעולם' : 'לשלב הקודם'}
+          onClick={() => (stepIndex === start ? navigate(`/${childId}/today`) : setStepIndex(Math.max(start, stepIndex - 1)))}
         >
           →
         </NavButton>
@@ -209,7 +214,7 @@ export default function PracticeScreen() {
           🏠
         </NavButton>
         <div className="flex-1">
-          <ProgressBar steps={mission.steps} index={stepIndex} theme={theme} />
+          <ProgressBar steps={mission.steps.slice(start)} index={stepIndex - start} theme={theme} />
         </div>
         <MuteToggle theme={theme} />
       </div>
@@ -348,6 +353,13 @@ function StepView(props: StepViewProps) {
     default:
       return null;
   }
+}
+
+// The engine still opens each mission with a briefing step (kept for stored
+// missions and reports); the screen skips it, since the world card that the
+// child just tapped already showed the mission.
+function firstStep(mission: GeneratedMission): number {
+  return mission.steps[0]?.kind === 'briefing' && mission.steps.length > 2 ? 1 : 0;
 }
 
 function LaviBriefing({ mission, words, onAdvance }: StepViewProps) {
