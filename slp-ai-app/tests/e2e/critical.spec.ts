@@ -867,3 +867,57 @@ test.describe('Voice order', () => {
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-voice', 'device');
   });
 });
+
+test.describe('Sticker album', () => {
+  test('30. Finishing a mission earns a sticker that peels onto the complete screen and lands in the album', async ({ page }) => {
+    await freshHome(page);
+    await page.getByTestId('select-lavi').click();
+    // The album is reachable from the world, empty before any practice.
+    await expect(page.getByTestId('world-album')).toBeVisible();
+    await expect(page.getByTestId('world-album-count')).toHaveText('0');
+
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+    for (let i = 0; i < 60; i++) {
+      if (await page.getByTestId('complete-sticker').isVisible().catch(() => false)) break;
+      const skip = page.getByTestId('skip-step');
+      if (!(await skip.isVisible().catch(() => false))) {
+        await page.waitForTimeout(250);
+        continue;
+      }
+      await skip.click();
+      await page.waitForTimeout(200);
+    }
+
+    // The new sticker is on the complete screen, next to everything that was there.
+    const earned = page.getByTestId('complete-sticker');
+    await expect(earned).toBeVisible();
+    await expect(earned).toContainText('+1 למדבקות');
+    await expect(earned).toHaveAttribute('data-page-complete', 'false');
+    await expect(page.getByTestId('lavi-medal')).toBeVisible();
+    await expect(page.getByTestId('real-world-mission')).toBeVisible();
+    await expect(page.getByTestId('complete-home')).toBeVisible();
+    const stickerId = await earned.getAttribute('data-sticker');
+
+    await page.getByTestId('complete-album').click();
+    await expect(page.getByTestId('album-page')).toBeVisible();
+    await expect(page.locator('[data-testid="album-sticker"][data-earned="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-testid="album-sticker"][data-earned="false"]')).toHaveCount(5);
+    await expect(page.locator('[data-testid="album-sticker"][data-earned="true"]')).toHaveAttribute('data-sticker', stickerId!);
+    await expect(page.getByTestId('album-remaining')).toHaveText('עוד 5 מדבקות לדף!');
+    await expect(page.getByTestId('album-golden')).toHaveAttribute('data-earned', 'false');
+    // One page so far: both page buttons are there but have nowhere to go.
+    await expect(page.getByTestId('album-prev')).toBeDisabled();
+    await expect(page.getByTestId('album-next')).toBeDisabled();
+
+    // Back to the world: the badge now counts his one sticker.
+    await page.getByTestId('album-back').click();
+    await expect(page.getByTestId('world-lavi')).toBeVisible();
+    await expect(page.getByTestId('world-album-count')).toHaveText('1');
+
+    // Niv's album is his own: still empty.
+    await page.goto('/#/niv/album');
+    await expect(page.getByTestId('album-page')).toBeVisible();
+    await expect(page.locator('[data-testid="album-sticker"][data-earned="true"]')).toHaveCount(0);
+  });
+});

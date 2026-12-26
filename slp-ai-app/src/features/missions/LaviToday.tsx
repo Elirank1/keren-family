@@ -7,6 +7,7 @@ import { getMissionMeta } from '@/content';
 import { Spinner } from '@/components/ui';
 import { SoundBadge } from '@/components/SoundBadge';
 import { BackHome } from '@/components/BackHome';
+import { AlbumButton } from '@/features/album/AlbumButton';
 import type { TargetSound } from '@/lib/types';
 
 export default function LaviToday() {
@@ -32,7 +33,10 @@ export default function LaviToday() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 bg-arena-bg px-5 py-6 text-white">
-      <BackHome theme="arena" />
+      <div className="flex items-center justify-between">
+        <BackHome theme="arena" />
+        <AlbumButton childId="lavi" />
+      </div>
       <header className="flex items-center gap-3">
         <span className="text-5xl" aria-hidden="true">🦁</span>
         <div>

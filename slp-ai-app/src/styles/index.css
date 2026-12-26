@@ -311,6 +311,77 @@ html, body { overflow-x: clip; }
     linear-gradient(180deg, #3b0764 0%, #1e1b4b 50%, #0f172a 100%);
 }
 
+/* ---- Sticker album ------------------------------------------------------ */
+/* A die-cut sticker: thick white border, glossy face, soft drop shadow. */
+.sticker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24%;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45), inset 0 -6px 10px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  transform: rotate(var(--tilt, 0deg));
+}
+.sticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%);
+  pointer-events: none;
+}
+.sticker-gold { border-color: #fef3c7; box-shadow: 0 8px 22px -6px rgba(245, 158, 11, 0.75), inset 0 -6px 10px rgba(146, 64, 14, 0.25); }
+.sticker-locked { filter: grayscale(1); opacity: 0.32; box-shadow: none; }
+/* "Peel and stick": the sticker lands from above with its corner still lifted,
+   then presses flat with a small bounce. */
+.sticker-peel { animation: sticker-peel 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sticker-peel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46%;
+  height: 46%;
+  background: linear-gradient(135deg, #ffffff 48%, rgba(0, 0, 0, 0.22) 50%, transparent 56%);
+  transform-origin: top left;
+  animation: sticker-corner 0.9s ease-out both;
+  animation-delay: inherit;
+  pointer-events: none;
+}
+@keyframes sticker-peel {
+  0% { opacity: 0; transform: translate(-34px, -46px) rotate(-24deg) scale(1.4); }
+  45% { opacity: 1; }
+  62% { transform: translate(0, 0) rotate(7deg) scale(1.08); }
+  80% { transform: rotate(-3deg) scale(0.95); }
+  100% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(1); }
+}
+@keyframes sticker-corner {
+  0%, 55% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+.sticker-wiggle { animation: sticker-wiggle 0.5s ease-in-out; }
+@keyframes sticker-wiggle {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)) scale(1); }
+  30% { transform: rotate(-9deg) scale(1.12); }
+  65% { transform: rotate(7deg) scale(1.06); }
+}
+/* The slot where the next sticker will go breathes gently. */
+.sticker-next { animation: sticker-next 2.2s ease-in-out infinite; }
+@keyframes sticker-next {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+.album-badge-new { animation: album-badge 1.6s ease-in-out infinite; }
+@keyframes album-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker-peel, .sticker-wiggle, .sticker-next, .album-badge-new { animation: none; }
+  .sticker-peel::after { display: none; }
+}
+
 /* ---- Printing the clinician report (save as PDF) ------------------------ */
 @media print {
   .no-print { display: none !important; }

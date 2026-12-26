@@ -6,6 +6,7 @@ import { buildAndSaveMission } from '@/lib/mission-service';
 import { getMissionMeta } from '@/content';
 import { Spinner } from '@/components/ui';
 import { BackHome } from '@/components/BackHome';
+import { AlbumButton } from '@/features/album/AlbumButton';
 import type { TargetSound } from '@/lib/types';
 
 // Soft per-sound tile colors (garden palette). Picture-first so a pre-reader
@@ -45,8 +46,9 @@ export default function NivToday() {
       dir="rtl"
       className="mx-auto flex min-h-screen max-w-xl flex-col items-center gap-6 bg-garden-bg px-5 py-8 text-slate-900"
     >
-      <div className="w-full">
+      <div className="flex w-full items-center justify-between">
         <BackHome theme="garden" />
+        <AlbumButton childId="niv" />
       </div>
       <h1 className="text-3xl font-black">הגן של ניב</h1>
       <p className="-mt-3 text-slate-500">בחרו חבר 🐾</p>
