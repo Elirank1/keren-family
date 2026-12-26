@@ -22,6 +22,7 @@ import type {
   WeeklyFocus,
   PracticePhrase,
   PracticeStory,
+  SelfRating,
 } from '@/lib/types';
 
 // A neutral, un-inferred default plan: mode 'unset' so the app runs only its
@@ -238,6 +239,9 @@ export const repo = {
   },
   async setAttemptRating(id: string, rating: AttemptRating): Promise<void> {
     await db.attempts.update(id, { rating });
+  },
+  async setAttemptSelfRating(id: string, selfRating: SelfRating): Promise<void> {
+    await db.attempts.update(id, { selfRating });
   },
   async setAttemptAcoustic(id: string, acoustic: AcousticCheck): Promise<void> {
     await db.attempts.update(id, { acoustic });

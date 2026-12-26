@@ -43,15 +43,28 @@ test.describe('SLP-AI critical flows', () => {
     const choice = page.locator('[data-testid^="niv-choice-"][data-correct="true"]');
     await choice.click();
 
-    // say_three: four words (~12 productions) → skip each to completion.
+    // say_three: four words (~12 productions) → skip each to the sound hunt.
     let sayWords = 0;
     for (let i = 0; i < 6; i++) {
-      if (await page.getByTestId('niv-star').isVisible().catch(() => false)) break;
+      if (await page.getByTestId('sound-hunt').isVisible().catch(() => false)) break;
       await page.getByTestId('skip-step').click();
       sayWords++;
       await page.waitForTimeout(250);
     }
     expect(sayWords).toBe(4);
+
+    // Sound hunt: a picture without the sound only peeks; finding every
+    // picture with it ends the game by itself.
+    const hunt = page.getByTestId('sound-hunt');
+    await expect(hunt).toBeVisible();
+    await page.locator('[data-testid^="hunt-card-"][data-target="false"]').first().click();
+    await expect(hunt).toHaveAttribute('data-found', '0');
+    const targets = page.locator('[data-testid^="hunt-card-"][data-target="true"]');
+    const n = await targets.count();
+    expect(n).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < n; i++) await targets.nth(i).click();
+    await expect(hunt).toHaveAttribute('data-found', String(n));
+    await page.getByTestId('hunt-continue').click();
     await expect(page.getByTestId('niv-star')).toBeVisible();
 
     // No banned negative words anywhere in the Niv flow.
@@ -480,6 +493,10 @@ test.describe('Avatar coach + dose', () => {
     await expect
       .poll(async () => (await readStore<{ acoustic?: { verdict: string } }>(page, 'attempts'))[0]?.acoustic?.verdict)
       .toBeTruthy();
+    // Self-monitoring: the child says how it sounded to him before the parent rates.
+    await page.getByTestId('self-right').click();
+    await expect(page.getByTestId('self-rate')).toHaveAttribute('data-value', 'right');
+    await expect.poll(async () => (await readStore<{ selfRating?: string }>(page, 'attempts'))[0]?.selfRating).toBe('right');
     await page.getByTestId('rating-independent').click();
     // Quick reps: tap until done; each tap is a production, not a recording.
     const quick = page.getByTestId('quick-reps');

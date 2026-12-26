@@ -17,6 +17,7 @@ import type { LaviMissionMeta, NivMissionMeta } from '@/content';
 import { makeRng, seededShuffle } from './rng';
 import { uid, nowIso } from './ids';
 import { targetWords } from './targets';
+import { FOILS } from '@/content/foils';
 
 export interface MissionEngineInput extends MissionRequest {
   words: PracticeWord[];
@@ -356,6 +357,18 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
           promptType: 'word',
           wordId: w.id,
           reps: 3,
+        });
+      }
+      // Closing game — sound hunt (perception): the words just practised hide
+      // among pictures with no hissing sound at all; tap and listen to find them.
+      const huntWords = selected.slice(0, 3).filter((w) => !!w.id);
+      if (huntWords.length >= 2) {
+        steps.push({
+          id: uid('step'),
+          kind: 'sound_hunt',
+          promptType: 'word',
+          wordIds: huntWords.map((w) => w.id),
+          foilIds: seededShuffle(FOILS.map((f) => f.id), rng).slice(0, 6 - huntWords.length),
         });
       }
     }

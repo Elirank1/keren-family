@@ -1,3 +1,5 @@
+import { PROMPT_LABEL, PROMPT_ORDER } from '@/lib/levels';
+import { SelfAgreement } from '@/components/SelfAgreement';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAsync } from '@/lib/useAsync';
@@ -178,6 +180,7 @@ export default function ClinicianReport() {
         })}
       </section>
 
+      {childId === 'lavi' && <SelfAgreement childId={childId} />}
       {childId === 'lavi' && <EarAgreement childId={childId} />}
 
       <section className="rounded-3xl bg-white p-5 shadow-sm">
@@ -314,11 +317,9 @@ function SoundCard({
           </div>
           <Grid
             title="לפי רמה"
-            rows={[
-              ['צליל בודד', rate(trials.filter((t) => t.promptType === 'isolated_sound'))],
-              ['מילה', rate(trials.filter((t) => t.promptType === 'word'))],
-              ['משפט', rate(trials.filter((t) => t.promptType === 'sentence'))],
-            ]}
+            rows={PROMPT_ORDER.filter(
+              (p) => p === 'isolated_sound' || p === 'word' || p === 'sentence' || trials.some((t) => t.promptType === p),
+            ).map((p) => [p === 'isolated_sound' ? 'צליל בודד' : PROMPT_LABEL[p], rate(trials.filter((t) => t.promptType === p))])}
           />
           <Grid
             title="לפי מיקום במילה"

@@ -260,6 +260,7 @@ export type MissionStepKind =
   | 'sentence'
   | 'listen_choose'
   | 'say_three'
+  | 'sound_hunt'
   | 'contrast'
   | 'syllable'
   | 'phrase'
@@ -288,6 +289,8 @@ export interface MissionStep {
   // How many productions of this target the child makes (1 recorded + quick
   // parent-rated repetitions). Dose is the strongest lever in home practice.
   reps?: number;
+  /** sound_hunt: picture words without any sibilant (ids in content/foils). */
+  foilIds?: string[];
 }
 
 export interface GeneratedMission {
@@ -318,6 +321,8 @@ export interface MissionRequest {
 
 // ---- Persistence ----
 
+export type SelfRating = 'right' | 'unsure' | 'not_yet';
+
 export interface RecordingAttempt {
   id: string;
   childId: ChildId;
@@ -341,6 +346,10 @@ export interface RecordingAttempt {
   // Extra productions of the same target after the recorded one, each rated by
   // the parent with a quick tap (not recorded). productions = 1 + extraReps.length.
   extraReps?: AttemptRating[];
+  // The school-age child's own judgement of the recorded production, made
+  // before the parent rates (self-monitoring). Never scored; the report shows
+  // how often it agrees with the parent's rating.
+  selfRating?: SelfRating;
   // The app's own check of the hiss (see lib/sibilant.ts), stored with the
   // attempt so the parent's rating can teach the app this child's sounds.
   acoustic?: AcousticCheck;

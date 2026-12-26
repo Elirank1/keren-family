@@ -327,3 +327,12 @@ html, body { overflow-x: clip; }
 html {
   touch-action: manipulation;
 }
+
+/* Sound hunt: a picture without the sound gives a small shy shake. */
+@keyframes hunt-peek {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+.hunt-peek { animation: hunt-peek 0.45s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) { .hunt-peek { animation: none; } }

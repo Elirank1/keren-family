@@ -13,6 +13,8 @@
   "mission_complete": { "text": "המשימה הושלמה! כל הכבוד! 🏆", "speak": "הַמְּשִׂימָה הֻשְׁלְמָה! כׇּל הַכָּבוֹד!", "en": "Mission complete! Great job!", "legacy": "lavi_mission_complete" },
   "find_animal": { "text": "בוא נמצא את החיה! 🔎", "speak": "בּוֹא נִמְצָא אֶת הַחַיָּה!", "en": "Let's find the animal!", "legacy": "niv_find_animal" },
   "listen_mouth": { "text": "בוא נקשיב, ותסתכל על הפה שלי 👀", "speak": "בּוֹא נַקְשִׁיב, וְתִסְתַּכֵּל עַל הַפֶּה שֶׁלִּי.", "en": "Let's listen, and watch my mouth!" },
+  "sound_hunt": { "text": "איפה מסתתר הצליל? לוחצים על תמונה ומקשיבים 🔎", "speak": "אֵיפֹה מִסְתַּתֵּר הַצְּלִיל? לוֹחֲצִים עַל תְּמוּנָה, וּמַקְשִׁיבִים.", "en": "Where is the sound hiding? Tap a picture and listen!" },
+  "hunt_not_here": { "text": "פה הוא לא מסתתר. נחפש עוד! 🙈", "speak": "פֹּה הוּא לֹא מִסְתַּתֵּר. נְחַפֵּשׂ עוֹד!", "en": "Not here. Let's keep looking!" },
   "which_one": { "text": "איפה התמונה? 🔎", "speak": "אֵיפֹה הַתְּמוּנָה?", "en": "Where is it?" },
   "say_together": { "text": "עכשיו תגיד איתי! 🗣️", "speak": "עַכְשָׁיו תַּגִּיד אִתִּי!", "en": "Now say it with me!", "legacy": "niv_say_together" },
   "count": { "text": "אחת… שתיים… שלוש!", "speak": "אַחַת... שְׁתַּיִם... שָׁלוֹשׁ!", "en": "One... two... three!", "legacy": "niv_count" },

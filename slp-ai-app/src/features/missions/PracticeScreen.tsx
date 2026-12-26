@@ -22,6 +22,7 @@ import type {
   PracticePhrase,
   PracticeStory,
   PracticeSyllable,
+  SelfRating,
 } from '@/lib/types';
 import type { RecordingResult } from '@/lib/recorder';
 import { Button, Spinner } from '@/components/ui';
@@ -40,6 +41,7 @@ import { SoundBadge, soundDisplayName } from '@/components/SoundBadge';
 import { MuteToggle } from '@/components/MuteToggle';
 import { getMissionMeta, seedSyllables } from '@/content';
 import { StoryStep } from './StoryStep';
+import { SoundHuntStep } from './SoundHuntStep';
 import { halfwayStep } from '@/lib/mission-engine';
 import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
 import type { AvatarMood } from '@/avatar/AvatarFace';
@@ -471,6 +473,8 @@ function StepView(props: StepViewProps) {
       return <PhraseStep {...props} />;
     case 'story':
       return <StoryStep {...props} />;
+    case 'sound_hunt':
+      return <SoundHuntStep {...props} />;
     default:
       return null;
   }
@@ -584,6 +588,7 @@ function RecordRateBlock({
   const [attempt, setAttempt] = useState<RecordingAttempt | null>(null);
   const [rating, setRating] = useState<AttemptRating | undefined>(undefined);
   const [extra, setExtra] = useState<AttemptRating[]>([]);
+  const [self, setSelf] = useState<SelfRating | undefined>(undefined);
   const [mood, setMood] = useState<AvatarMood>('idle');
   const [check, setCheck] = useState<AcousticCheck | 'pending' | null>(null);
   const [take, setTake] = useState(0); // a fresh recorder for "try again"
@@ -613,6 +618,12 @@ function RecordRateBlock({
     const c = await checkAttempt(saved.id, result.blob, childId, sound, positions);
     setCheck(c);
     if (c?.verdict === 'good') cheer();
+  };
+
+  const handleSelf = async (r: SelfRating) => {
+    setSelf(r);
+    cheerCompanion();
+    if (attempt) await repo.setAttemptSelfRating(attempt.id, r);
   };
 
   const handleRating = async (r: AttemptRating) => {
@@ -697,9 +708,10 @@ function RecordRateBlock({
           {ratingTheme === 'arena' && !rating && (
             <SelfCompare attempt={attempt} sound={sound} promptType={promptType} refs={refs} />
           )}
+          {ratingTheme === 'arena' && !rating && <SelfRate value={self} onChange={(r) => void handleSelf(r)} />}
           {!rating ? (
             <>
-              <p className="font-bold">{ratingTheme === 'arena' ? 'בחר איך זה הרגיש לך' : 'איך היה?'}</p>
+              <p className="font-bold">{ratingTheme === 'arena' ? '👂 להורה: איך זה נשמע לך?' : 'איך היה?'}</p>
               <RatingPicker
                 options={ratingOptions}
                 value={rating}
@@ -740,6 +752,39 @@ function RecordRateBlock({
 }
 
 const AUTO_ADVANCE_MS = 2600;
+
+// Self-monitoring (school-age): the child judges his own production first;
+// the parent's rating below stays the record.
+const SELF_OPTIONS: { value: SelfRating; emoji: string; label: string }[] = [
+  { value: 'right', emoji: '🎯', label: 'נשמע לי נכון' },
+  { value: 'unsure', emoji: '🤔', label: 'לא בטוח' },
+  { value: 'not_yet', emoji: '🔁', label: 'עוד לא' },
+];
+function SelfRate({ value, onChange }: { value?: SelfRating; onChange: (r: SelfRating) => void }) {
+  return (
+    <div className="w-full rounded-3xl bg-cyan-400/10 p-3 ring-1 ring-cyan-300/30" data-testid="self-rate" data-value={value ?? ''}>
+      <p className="mb-2 text-center font-black text-cyan-100">🎧 קודם אתה: איך זה נשמע לך?</p>
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="איך זה נשמע לך?">
+        {SELF_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onChange(o.value)}
+            data-testid={`self-${o.value}`}
+            className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl text-sm font-black transition active:scale-95 ${
+              value === o.value ? 'bg-cyan-300 text-slate-900 ring-2 ring-white' : 'bg-white/10 text-white ring-1 ring-white/15'
+            }`}
+          >
+            <span className="text-2xl" aria-hidden="true">{o.emoji}</span>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function RepCounter({ total, done, theme }: { total: number; done: number; theme: 'arena' | 'garden' }) {
   return (

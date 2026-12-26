@@ -121,3 +121,28 @@ describe('voice pipeline copy of the syllables', () => {
     expect(copy).toEqual(seedSyllables.map(({ id, sound, text, latin }) => ({ id, sound, text, latin })));
   });
 });
+
+describe('preschool sound hunt', () => {
+  it('foil pictures have no sibilant at all', async () => {
+    const { FOILS } = await import('@/content/foils');
+    for (const f of FOILS) {
+      for (const s of SOUNDS) expect(targetWords(f.textWithNikud, s), f.id).toEqual([]);
+      expect(f.text, f.id).not.toMatch(/[זסשצץ]/);
+    }
+  });
+  it('every Niv mission ends with a hunt: 2–3 practised words among 6 pictures', async () => {
+    const { getNivMeta } = await import('@/content');
+    for (const s of SOUNDS) {
+      const m = generateMission({
+        childId: 'niv', sound: s, ageBand: '3-4', stage: 'listening', maxItems: 4, repsPerWord: 3,
+        words: seedWords, sentences: [], avoidWords: [], nivMeta: getNivMeta(s), rewardId: 'r', seed: 'h',
+      });
+      const kinds = m.steps.map((x) => x.kind);
+      expect(kinds.at(-2)).toBe('sound_hunt');
+      const hunt = m.steps.find((x) => x.kind === 'sound_hunt')!;
+      const said = m.steps.filter((x) => x.kind === 'say_three').map((x) => x.wordId);
+      expect(hunt.wordIds!.every((id) => said.includes(id))).toBe(true);
+      expect(hunt.wordIds!.length + hunt.foilIds!.length).toBe(6);
+    }
+  });
+});
