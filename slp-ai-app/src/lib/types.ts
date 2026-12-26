@@ -415,6 +415,9 @@ export interface PracticeSession {
   rewardId?: string;
   // For sibling sessions, references both children's attempts.
   participantChildIds?: ChildId[];
+  // Preschool sound hunt (perception): pictures with the sound found, and taps
+  // on pictures without it. Not productions; reported separately.
+  hunt?: { found: number; foilTaps: number };
 }
 
 // What the treating clinician set as this week's home-practice focus per child.

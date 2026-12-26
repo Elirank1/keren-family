@@ -8,7 +8,7 @@ import { Button } from '@/components/ui';
 import { cheerCompanion } from '@/avatar/Companion';
 import { deviceFallbackAllowed, resolveModelAudio } from '@/voice/voice';
 import { speakHebrew } from '@/voice/deviceSpeech';
-import { narrate, playVoice, voiceIdle } from '@/voice/narrator';
+import { narrate, playVoice } from '@/voice/narrator';
 import { isMuted, playClip } from '@/lib/media';
 import { seededShuffle, makeRng } from '@/lib/rng';
 
@@ -30,11 +30,13 @@ export interface SoundHuntStepProps {
   words: Record<string, PracticeWord>;
   mission: { id: string; sound: TargetSound };
   onAdvance: () => void;
+  /** The hunt's result, reported once every picture with the sound is found. */
+  onHunt?: (result: { found: number; foilTaps: number }) => void;
 }
 
 const FOUND_ADVANCE_MS = 1800;
 
-export function SoundHuntStep({ step, words, mission, onAdvance }: SoundHuntStepProps) {
+export function SoundHuntStep({ step, words, mission, onAdvance, onHunt }: SoundHuntStepProps) {
   const cards = useMemo<Card[]>(() => {
     const t = (step.wordIds ?? [])
       .map((id) => words[id])
@@ -49,6 +51,7 @@ export function SoundHuntStep({ step, words, mission, onAdvance }: SoundHuntStep
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [peek, setPeek] = useState<string | null>(null);
   const saidNotHere = useRef(false);
+  const foilTaps = useRef(0);
   const total = cards.filter((c) => c.target).length;
   const found = cards.filter((c) => c.target && opened.has(c.key)).length;
   const allFound = total > 0 && found === total;
@@ -58,13 +61,16 @@ export function SoundHuntStep({ step, words, mission, onAdvance }: SoundHuntStep
   }, []);
   const advanceRef = useRef(onAdvance);
   advanceRef.current = onAdvance;
+  const onHuntRef = useRef(onHunt);
+  onHuntRef.current = onHunt;
   useEffect(() => {
     if (!allFound) return;
+    onHuntRef.current?.({ found: total, foilTaps: foilTaps.current });
     playClip('sfx_star_collect');
     void narrate('great');
     const t = setTimeout(() => advanceRef.current(), FOUND_ADVANCE_MS + 1200);
     return () => clearTimeout(t);
-  }, [allFound]);
+  }, [allFound, total]);
 
   if (total === 0) {
     onAdvance();
@@ -85,22 +91,25 @@ export function SoundHuntStep({ step, words, mission, onAdvance }: SoundHuntStep
     await speakHebrew(c.speak);
   };
 
+  // React at once (a preschooler needs the star or the peek right under his
+  // finger); the word plays alongside, and "not here" waits for it.
   const tap = async (c: Card) => {
-    await sayCard(c);
+    const said = sayCard(c);
     if (c.target) {
       if (!opened.has(c.key)) {
         setOpened((o) => new Set(o).add(c.key));
         playClip('sfx_spark');
         cheerCompanion();
       }
-    } else {
-      setPeek(c.key);
-      setTimeout(() => setPeek((p) => (p === c.key ? null : p)), 900);
-      if (!saidNotHere.current) {
-        saidNotHere.current = true;
-        await voiceIdle(1500);
-        void narrate('hunt_not_here');
-      }
+      return;
+    }
+    foilTaps.current++;
+    setPeek(c.key);
+    setTimeout(() => setPeek((p) => (p === c.key ? null : p)), 900);
+    if (!saidNotHere.current) {
+      saidNotHere.current = true;
+      await Promise.race([said, new Promise((r) => setTimeout(r, 2500))]);
+      void narrate('hunt_not_here');
     }
   };
 

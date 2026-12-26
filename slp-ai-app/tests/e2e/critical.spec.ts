@@ -66,6 +66,10 @@ test.describe('SLP-AI critical flows', () => {
     await expect(hunt).toHaveAttribute('data-found', String(n));
     await page.getByTestId('hunt-continue').click();
     await expect(page.getByTestId('niv-star')).toBeVisible();
+    // The hunt's result is kept for the clinician (perception, not production).
+    await expect
+      .poll(async () => (await readStore<{ childId: string; hunt?: { found: number; foilTaps: number } }>(page, 'sessions')).find((x) => x.childId === 'niv')?.hunt)
+      .toEqual({ found: n, foilTaps: 1 });
 
     // No banned negative words anywhere in the Niv flow.
     const body = await page.locator('body').innerText();

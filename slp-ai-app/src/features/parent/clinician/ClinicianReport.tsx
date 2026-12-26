@@ -1,3 +1,4 @@
+import { PerceptionCard } from '@/components/PerceptionCard';
 import { PROMPT_LABEL, PROMPT_ORDER } from '@/lib/levels';
 import { SelfAgreement } from '@/components/SelfAgreement';
 import { useState } from 'react';
@@ -182,6 +183,7 @@ export default function ClinicianReport() {
 
       {childId === 'lavi' && <SelfAgreement childId={childId} />}
       {childId === 'lavi' && <EarAgreement childId={childId} />}
+      {childId === 'niv' && <PerceptionCard childId={childId} />}
 
       <section className="rounded-3xl bg-white p-5 shadow-sm">
         <h2 className="mb-2 font-black">כל דירוגי ההורה</h2>

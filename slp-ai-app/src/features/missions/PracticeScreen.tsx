@@ -133,6 +133,7 @@ export default function PracticeScreen() {
   // Persist the session as soon as the mission opens (no completedAt yet), so a
   // run abandoned mid-way still has a real session row and its attempts are
   // never orphaned. Updated incrementally as attempts are recorded.
+  const huntRef = useRef<{ found: number; foilTaps: number } | null>(null);
   const persistSession = useCallback(
     async (mission: GeneratedMission, completed: boolean) => {
       await repo.saveSession({
@@ -144,6 +145,7 @@ export default function PracticeScreen() {
         completedAt: completed ? nowIso() : undefined,
         attemptIds: [...attemptIdsRef.current],
         rewardId: mission.rewardId,
+        ...(huntRef.current ? { hunt: huntRef.current } : {}),
       });
     },
     [],
@@ -304,6 +306,10 @@ export default function PracticeScreen() {
         theme={theme}
         onRecord={recordAttempt}
         onTally={saveTally}
+        onHunt={(h) => {
+          huntRef.current = h;
+          void persistSession(mission, false);
+        }}
         onAdvance={() => advance(mission)}
       />
       </div>
@@ -445,6 +451,7 @@ interface StepViewProps {
     refs: ItemRefs,
   ) => Promise<RecordingAttempt>;
   onTally: (ratings: AttemptRating[], refs: { storyId: string }, recording?: RecordingResult) => Promise<void>;
+  onHunt: (result: { found: number; foilTaps: number }) => void;
   onAdvance: () => void;
 }
 

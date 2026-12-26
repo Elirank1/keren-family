@@ -146,3 +146,18 @@ describe('preschool sound hunt', () => {
     }
   });
 });
+
+describe('level suggestion at the new levels', () => {
+  it('counts only syllable productions at the syllable level, and suggests the word level', async () => {
+    const { levelSuggestion } = await import('@/lib/clinical-metrics');
+    const t = (session: string, promptType: 'syllable' | 'word', rating: 'independent' | 'not_yet', at: number) =>
+      ({ rating, sound: 's' as const, promptType, positions: [], at, sessionId: session, baseline: false });
+    const trials = [
+      ...Array.from({ length: 10 }, (_, i) => t('a', 'syllable', i < 9 ? 'independent' : 'not_yet', 1000 + i)),
+      ...Array.from({ length: 10 }, (_, i) => t('b', 'syllable', 'independent', 2000 + i)),
+      // Word productions in the same sessions are all "not yet": they must not count.
+      ...Array.from({ length: 20 }, (_, i) => t(i < 10 ? 'a' : 'b', 'word', 'not_yet', 3000 + i)),
+    ];
+    expect(levelSuggestion(trials, 's', 'syllable')).toMatchObject({ kind: 'advance', to: 'word' });
+  });
+});

@@ -138,8 +138,8 @@ export interface Suggestion {
 // automatically. Looks at the last two sessions with enough rated trials at
 // the level the clinician set (or the prompt types it maps to).
 export function levelSuggestion(trials: Trial[], sound: TargetSound, level: PracticeLevel | undefined): Suggestion {
-  // Levels the app records directly narrow the trials; others (syllable,
-  // phrase, conversation) use all of this sound's practice.
+  // Every level now has its own prompt type (syllable, phrase, story for
+  // conversation), so only productions at the clinician's level count.
   const measurable = !!level && Object.values(LEVEL_OF_PROMPT).includes(level);
   const atLevel = trials.filter((t) => t.sound === sound && !t.baseline && (!measurable || LEVEL_OF_PROMPT[t.promptType] === level));
   const bySession = new Map<string, Trial[]>();
