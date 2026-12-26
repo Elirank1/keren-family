@@ -101,8 +101,11 @@ export function probes(trials: Trial[]): Probe[] {
 // The ladder of practice levels the app can measure (prompt types).
 export const LEVEL_OF_PROMPT: Record<RecordingAttempt['promptType'], PracticeLevel> = {
   isolated_sound: 'isolated_sound',
+  syllable: 'syllable',
   word: 'word',
+  phrase: 'phrase',
   sentence: 'sentence',
+  story: 'conversation',
 };
 export const NEXT_LEVEL: Partial<Record<PracticeLevel, PracticeLevel>> = {
   listening: 'isolated_sound',

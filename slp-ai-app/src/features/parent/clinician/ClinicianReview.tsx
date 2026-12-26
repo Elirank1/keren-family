@@ -4,11 +4,18 @@ import { repo } from '@/db/repo';
 import { Spinner } from '@/components/ui';
 import { SoundBadge } from '@/components/SoundBadge';
 import { BackLink, PageHero } from '@/components/PageHero';
-import type { ModelAudio, PracticeSentence, PracticeWord, TargetSound } from '@/lib/types';
+import type {
+  ModelAudio,
+  PracticePhrase,
+  PracticeSentence,
+  PracticeStory,
+  PracticeWord,
+  TargetSound,
+} from '@/lib/types';
 
 const SOUNDS: TargetSound[] = ['s', 'sh', 'ts', 'ch'];
 
-type Kind = 'sentence' | 'word' | 'model';
+type Kind = 'story' | 'sentence' | 'phrase' | 'word' | 'model';
 interface Item {
   kind: Kind;
   id: string;
@@ -21,7 +28,32 @@ interface Item {
   blobId?: string;
 }
 
-const toItems = (s: PracticeSentence[], w: PracticeWord[], m: ModelAudio[]): Item[] => [
+const toItems = (
+  s: PracticeSentence[],
+  w: PracticeWord[],
+  m: ModelAudio[],
+  ph: PracticePhrase[],
+  st: PracticeStory[],
+): Item[] => [
+  ...st.map((x) => ({
+    kind: 'story' as const,
+    id: x.id,
+    sound: x.sound,
+    text: `${x.title}\n${x.sentences.map((l) => l.textWithNikud ?? l.text).join(' ')}`,
+    ages: x.ageBands,
+    approved: x.clinicianApproved,
+    enabled: x.enabled ?? true,
+  })),
+  ...ph.map((x) => ({
+    kind: 'phrase' as const,
+    id: x.id,
+    sound: x.sound,
+    text: x.text,
+    nikud: x.textWithNikud,
+    ages: x.ageBands,
+    approved: x.clinicianApproved,
+    enabled: x.enabled ?? true,
+  })),
   ...s.map((x) => ({
     kind: 'sentence' as const,
     id: x.id,
@@ -54,9 +86,27 @@ const toItems = (s: PracticeSentence[], w: PracticeWord[], m: ModelAudio[]): Ite
 ];
 
 const GROUPS: { kind: Kind; title: string; hint: string }[] = [
-  { kind: 'sentence', title: 'משפטים', hint: 'בדקו ניקוד, טבעיות, ושצליל היעד מופיע בפוזיציות הנכונות.' },
+  {
+    kind: 'story',
+    title: 'סיפורים (שלב השיחה)',
+    hint: 'קריאה רציפה: האם הסיפור טבעי, ומכיל את צליל היעד בלי צלילים מתחרים?',
+  },
+  {
+    kind: 'phrase',
+    title: 'צירופים',
+    hint: '2–3 מילים: בדקו ניקוד ושאין צליל שורקני מתחרה בצירוף.',
+  },
+  {
+    kind: 'sentence',
+    title: 'משפטים',
+    hint: 'בדקו ניקוד, טבעיות, ושצליל היעד מופיע בפוזיציות הנכונות.',
+  },
   { kind: 'word', title: 'מילים', hint: 'בדקו ניקוד ושהמילה מוכרת בגיל הילד.' },
-  { kind: 'model', title: 'הקלטות דוגמה של ההורים', hint: 'האזינו: האם זו דוגמה נכונה של הצליל?' },
+  {
+    kind: 'model',
+    title: 'הקלטות דוגמה של ההורים',
+    hint: 'האזינו: האם זו דוגמה נכונה של הצליל?',
+  },
 ];
 
 // One place for the clinician to review everything the app practises with.
@@ -71,8 +121,14 @@ export default function ClinicianReview() {
 
   useEffect(() => {
     void (async () => {
-      const [s, w, m] = await Promise.all([repo.getAllSentences(), repo.getWords(), repo.getModelAudioList()]);
-      const all = toItems(s, w, m);
+      const [s, w, m, ph, st] = await Promise.all([
+        repo.getAllSentences(),
+        repo.getWords(),
+        repo.getModelAudioList(),
+        repo.getAllPhrases(),
+        repo.getAllStories(),
+      ]);
+      const all = toItems(s, w, m, ph, st);
       // Items stay on screen after approval until the page is reopened, so the
       // list does not jump under the clinician's finger.
       setPendingAtOpen(new Set(all.filter((i) => !i.approved).map((i) => `${i.kind}:${i.id}`)));
@@ -92,6 +148,12 @@ export default function ClinicianReview() {
       ...(p.nikud !== undefined ? { textWithNikud: p.nikud } : {}),
     };
     if (item.kind === 'sentence') await repo.updateSentence(item.id, dbPatch);
+    else if (item.kind === 'phrase') await repo.updatePhrase(item.id, dbPatch);
+    else if (item.kind === 'story')
+      await repo.updateStory(item.id, {
+        ...(p.approved !== undefined ? { clinicianApproved: p.approved } : {}),
+        ...(p.enabled !== undefined ? { enabled: p.enabled } : {}),
+      });
     else if (item.kind === 'word') await repo.updateWord(item.id, dbPatch);
     else if (p.approved !== undefined) await repo.setModelAudioApproved(item.id, p.approved);
   };
@@ -109,14 +171,22 @@ export default function ClinicianReview() {
   const visible = items.filter((i) => i.sound === sound && (!onlyPending || pendingAtOpen.has(`${i.kind}:${i.id}`)));
 
   return (
-    <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 bg-slate-100 px-5 py-6 text-slate-900">
+    <main
+      dir="rtl"
+      className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 bg-slate-100 px-5 py-6 text-slate-900"
+    >
       <BackLink onClick={() => navigate('/clinician')} label="חזרה לאזור הקלינאית" />
       <PageHero
         title="אישור תוכן"
         emoji="🩺"
         tone="teal"
         subtitle="כל המשפטים, המילים והקלטות הדוגמה שהאפליקציה מתרגלת איתם, במקום אחד. פריט שמסתירים יוצא מהתרגול מיד."
-        progress={{ done: approvedTotal, total: items.length, caption: 'אושרו', testId: 'review-progress' }}
+        progress={{
+          done: approvedTotal,
+          total: items.length,
+          caption: 'אושרו',
+          testId: 'review-progress',
+        }}
       />
 
       <div className="sticky top-0 z-10 -mx-5 flex flex-col gap-2 bg-slate-100/95 px-5 py-2 backdrop-blur">
@@ -131,7 +201,9 @@ export default function ClinicianReview() {
                 onClick={() => setSound(s)}
                 data-testid={`review-sound-${s}`}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 font-bold shadow-sm transition ${
-                  s === sound ? 'bg-teal-700 text-white ring-2 ring-teal-300' : 'bg-white text-slate-700 ring-1 ring-slate-200'
+                  s === sound
+                    ? 'bg-teal-700 text-white ring-2 ring-teal-300'
+                    : 'bg-white text-slate-700 ring-1 ring-slate-200'
                 }`}
               >
                 <SoundBadge sound={s} size="sm" />
@@ -160,7 +232,10 @@ export default function ClinicianReview() {
       </div>
 
       {visible.length === 0 && (
-        <p className="rounded-3xl bg-white p-6 text-center font-bold text-emerald-800 shadow-sm" data-testid="review-empty">
+        <p
+          className="rounded-3xl bg-white p-6 text-center font-bold text-emerald-800 shadow-sm"
+          data-testid="review-empty"
+        >
           ✓ אין כאן מה לאשר. כל הכבוד!
         </p>
       )}
@@ -170,7 +245,12 @@ export default function ClinicianReview() {
         if (!list.length) return null;
         const pending = list.filter((i) => !i.approved);
         return (
-          <section key={g.kind} className="flex flex-col gap-2" aria-label={g.title} data-testid={`review-group-${g.kind}`}>
+          <section
+            key={g.kind}
+            className="flex flex-col gap-2"
+            aria-label={g.title}
+            data-testid={`review-group-${g.kind}`}
+          >
             <div className="flex items-end gap-2 px-1">
               <div className="min-w-0 flex-1">
                 <h2 className="font-black">
@@ -199,7 +279,13 @@ export default function ClinicianReview() {
   );
 }
 
-function ReviewRow({ item, onPatch }: { item: Item; onPatch: (p: { approved?: boolean; enabled?: boolean; nikud?: string }) => void }) {
+function ReviewRow({
+  item,
+  onPatch,
+}: {
+  item: Item;
+  onPatch: (p: { approved?: boolean; enabled?: boolean; nikud?: string }) => void;
+}) {
   const [editing, setEditing] = useState(false);
   const [nikud, setNikud] = useState(item.nikud ?? item.text);
   const [playing, setPlaying] = useState(false);
@@ -241,7 +327,7 @@ function ReviewRow({ item, onPatch }: { item: Item; onPatch: (p: { approved?: bo
         )}
         <div className="min-w-0 flex-1">
           <p
-            className={`font-black leading-snug ${item.kind === 'sentence' ? 'text-xl' : 'text-2xl'} ${!item.enabled ? 'text-slate-600 line-through' : ''}`}
+            className={`font-black leading-snug ${item.kind === 'story' ? 'whitespace-pre-line text-base' : item.kind === 'sentence' || item.kind === 'phrase' ? 'text-xl' : 'text-2xl'} ${!item.enabled ? 'text-slate-600 line-through' : ''}`}
             lang="he"
           >
             {shown}
@@ -257,7 +343,9 @@ function ReviewRow({ item, onPatch }: { item: Item; onPatch: (p: { approved?: bo
             ) : (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">ממתין</span>
             )}
-            {!item.enabled && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-slate-700">מוסתר מהתרגול</span>}
+            {!item.enabled && (
+              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-slate-700">מוסתר מהתרגול</span>
+            )}
           </p>
         </div>
         <button
@@ -266,7 +354,9 @@ function ReviewRow({ item, onPatch }: { item: Item; onPatch: (p: { approved?: bo
           aria-label={item.approved ? 'ביטול אישור' : 'אישור'}
           data-testid={`review-approve-${item.id}`}
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-xl font-black ring-1 transition active:scale-95 ${
-            item.approved ? 'bg-emerald-700 text-white ring-emerald-800' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+            item.approved
+              ? 'bg-emerald-700 text-white ring-emerald-800'
+              : 'bg-emerald-50 text-emerald-800 ring-emerald-200'
           }`}
         >
           ✓
@@ -298,13 +388,15 @@ function ReviewRow({ item, onPatch }: { item: Item; onPatch: (p: { approved?: bo
             </form>
           ) : (
             <>
-              <button
-                onClick={() => setEditing(true)}
-                data-testid={`review-nikud-${item.id}`}
-                className="min-h-11 rounded-full bg-white px-3.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 active:scale-95"
-              >
-                ✏️ תיקון ניקוד
-              </button>
+              {item.kind !== 'story' && (
+                <button
+                  onClick={() => setEditing(true)}
+                  data-testid={`review-nikud-${item.id}`}
+                  className="min-h-11 rounded-full bg-white px-3.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 active:scale-95"
+                >
+                  ✏️ תיקון ניקוד
+                </button>
+              )}
               <button
                 onClick={() => onPatch({ enabled: !item.enabled })}
                 aria-pressed={!item.enabled}

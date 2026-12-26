@@ -8,7 +8,9 @@ import type {
   ContrastItem,
   GeneratedMission,
   ModelAudio,
+  PracticePhrase,
   PracticeSentence,
+  PracticeStory,
   PracticeSession,
   PracticeWord,
   RecordingAttempt,
@@ -33,6 +35,8 @@ export class SlpDb extends Dexie {
   rewards!: Table<RewardDef, string>;
   clinicalTargets!: Table<ClinicalTargetProfile, [string, string]>;
   contrastItems!: Table<ContrastItem, string>;
+  phrases!: Table<PracticePhrase, string>;
+  stories!: Table<PracticeStory, string>;
 
   constructor() {
     super('slp-ai');
@@ -58,6 +62,12 @@ export class SlpDb extends Dexie {
     this.version(2).stores({
       clinicalTargets: '[childId+sound], childId, sound, interventionMode',
       contrastItems: 'id, targetSound, contrastSound, kind, enabled',
+    });
+    // v3 — phrase and story levels: editable content like words/sentences
+    // (the clinician can approve, fix nikud or hide). New tables only.
+    this.version(3).stores({
+      phrases: 'id, sound',
+      stories: 'id, sound',
     });
   }
 }

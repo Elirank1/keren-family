@@ -46,9 +46,11 @@ export function loadVoiceManifest(): Promise<VoiceManifest | null> {
   return manifestPromise;
 }
 
-export function voiceKey(promptType: PromptType, sound: TargetSound, wordId?: string, sentenceId?: string): string {
+// The 4th argument is the item id for every level above the word: a sentence,
+// syllable or phrase id (kept named sentenceId at call sites for history).
+export function voiceKey(promptType: PromptType, sound: TargetSound, wordId?: string, itemId?: string): string {
   if (promptType === 'word' && wordId) return `word:${wordId}`;
-  if (promptType === 'sentence' && sentenceId) return `sentence:${sentenceId}`;
+  if ((promptType === 'sentence' || promptType === 'syllable' || promptType === 'phrase') && itemId) return `${promptType}:${itemId}`;
   return `sound:${sound}`;
 }
 

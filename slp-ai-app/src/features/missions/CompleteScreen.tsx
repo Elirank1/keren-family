@@ -37,7 +37,7 @@ export default function CompleteScreen() {
       session,
       steps: mission?.steps.length ?? 0,
       productions: countProductions(mine),
-      words: new Set(mine.map((a) => a.wordId ?? a.sentenceId).filter(Boolean)).size,
+      words: new Set(mine.map((a) => a.wordId ?? a.sentenceId ?? a.syllableId ?? a.phraseId ?? a.storyId).filter(Boolean)).size,
       week: weeklyProductions(all),
     };
   }, [sessionId, childId]);

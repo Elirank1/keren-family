@@ -3,6 +3,8 @@ import {
   SEED_VERSION,
   seedChildren,
   seedContrastItems,
+  seedPhrases,
+  seedStories,
   seedRewards,
   seedSentences,
   seedSounds,
@@ -63,6 +65,8 @@ export async function ensureSeeded(): Promise<void> {
       db.rewards,
       db.clinicianConfigs,
       db.contrastItems,
+      db.phrases,
+      db.stories,
       db.settings,
     ],
     async () => {
@@ -71,6 +75,8 @@ export async function ensureSeeded(): Promise<void> {
         await db.sounds.bulkPut(seedSounds);
         await db.words.bulkPut(seedWords);
         await db.sentences.bulkPut(seedSentences);
+        await db.phrases.bulkPut(seedPhrases);
+        await db.stories.bulkPut(seedStories);
         await db.rewards.bulkPut(seedRewards);
         // Provisional contrast library — seeded disabled; never auto-activated.
         await db.contrastItems.bulkPut(seedContrastItems);
@@ -104,6 +110,14 @@ export async function ensureSeeded(): Promise<void> {
           (s) => !existingSentenceIds.has(s.id),
         );
         if (newSentences.length) await db.sentences.bulkPut(newSentences);
+
+        // v7+: phrases and stories, add-only like words and sentences.
+        const havePhrase = new Set((await db.phrases.toArray()).map((x) => x.id));
+        const newPhrases = seedPhrases.filter((x) => !havePhrase.has(x.id));
+        if (newPhrases.length) await db.phrases.bulkPut(newPhrases);
+        const haveStory = new Set((await db.stories.toArray()).map((x) => x.id));
+        const newStories = seedStories.filter((x) => !haveStory.has(x.id));
+        if (newStories.length) await db.stories.bulkPut(newStories);
 
         // v2: activate all four target sounds on devices seeded under v1 (which
         // enabled only /s/). Add any missing config rows; enable existing ones

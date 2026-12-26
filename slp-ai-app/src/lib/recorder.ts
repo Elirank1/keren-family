@@ -1,3 +1,4 @@
+import type { PromptType } from './types';
 // MediaRecorder wrapper with feature detection and graceful fallbacks.
 // Never holds an open microphone between recordings — tracks are stopped on
 // every stop()/cancel().
@@ -178,8 +179,11 @@ export async function startRecording(): Promise<ActiveRecording> {
   return new ActiveRecording(recorder, stream, effectiveMime);
 }
 
-export const MAX_DURATION_MS: Record<'isolated_sound' | 'word' | 'sentence', number> = {
+export const MAX_DURATION_MS: Record<PromptType, number> = {
   isolated_sound: 10_000,
+  syllable: 10_000,
   word: 10_000,
+  phrase: 15_000,
   sentence: 20_000,
+  story: 120_000,
 };

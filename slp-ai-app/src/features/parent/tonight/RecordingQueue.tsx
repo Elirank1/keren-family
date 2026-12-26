@@ -1,3 +1,4 @@
+import { PROMPT_LABEL } from '@/lib/levels';
 import { useState, type ReactNode } from 'react';
 import { AudioRecorder } from '@/components/AudioRecorder';
 import { Button } from '@/components/ui';
@@ -5,7 +6,6 @@ import { SoundBadge } from '@/components/SoundBadge';
 import type { RecordingResult } from '@/lib/recorder';
 import type { QueueItem } from './tonight';
 
-const PROMPT_LABEL = { isolated_sound: 'צליל', word: 'מילה', sentence: 'משפט' } as const;
 
 // A guided, auto-advancing recording queue: show item → record → stop →
 // playback → keep / redo → continue. After a save it advances automatically

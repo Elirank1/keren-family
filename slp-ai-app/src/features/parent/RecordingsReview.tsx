@@ -1,3 +1,4 @@
+import { PROMPT_LABEL, attemptItemLabel } from '@/lib/levels';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { repo } from '@/db/repo';
@@ -16,7 +17,6 @@ const RATING_LABEL: Record<AttemptRating, string> = {
   skipped: 'דילגנו',
 };
 
-const PROMPT_LABEL = { isolated_sound: 'צליל', word: 'מילה', sentence: 'משפט' } as const;
 
 // What the app's ear heard, as a short tag next to the recording (advisory).
 const EAR: Record<NonNullable<RecordingAttempt['acoustic']>['verdict'], { text: string; tone: string }> = {
@@ -48,12 +48,7 @@ export default function RecordingsReview() {
       attempts
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map(async (a) => {
-          let label = '';
-          if (a.wordId) label = wordMap.get(a.wordId) ?? a.wordId;
-          else if (a.sentenceId) {
-            const s = await repo.getSentence(a.sentenceId);
-            label = s?.text ?? a.sentenceId;
-          } else label = 'הצליל לבד';
+          const label = a.wordId ? (wordMap.get(a.wordId) ?? a.wordId) : await attemptItemLabel(a);
           return { ...a, label };
         }),
     );

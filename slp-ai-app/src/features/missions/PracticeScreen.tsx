@@ -19,6 +19,9 @@ import type {
   PromptType,
   RecordingAttempt,
   TargetSound,
+  PracticePhrase,
+  PracticeStory,
+  PracticeSyllable,
 } from '@/lib/types';
 import type { RecordingResult } from '@/lib/recorder';
 import { Button, Spinner } from '@/components/ui';
@@ -35,7 +38,8 @@ import {
 } from '@/components/RatingPicker';
 import { SoundBadge, soundDisplayName } from '@/components/SoundBadge';
 import { MuteToggle } from '@/components/MuteToggle';
-import { getMissionMeta } from '@/content';
+import { getMissionMeta, seedSyllables } from '@/content';
+import { StoryStep } from './StoryStep';
 import { halfwayStep } from '@/lib/mission-engine';
 import { AvatarCoach, type AvatarCoachHandle } from '@/avatar/AvatarCoach';
 import type { AvatarMood } from '@/avatar/AvatarFace';
@@ -57,7 +61,15 @@ interface MissionData {
   words: Record<string, PracticeWord>;
   sentences: Record<string, PracticeSentence>;
   contrasts: Record<string, ContrastItem>;
+  phrases: Record<string, PracticePhrase>;
+  stories: Record<string, PracticeStory>;
 }
+
+/** Which content item an attempt is about (one of these is set). */
+export type ItemRefs = { wordId?: string; sentenceId?: string; syllableId?: string; phraseId?: string; storyId?: string };
+/** The model-audio / voice-clip item id above the word level. */
+const itemIdOf = (r: ItemRefs) => r.sentenceId ?? r.syllableId ?? r.phraseId;
+const SYLLABLES: Record<string, PracticeSyllable> = Object.fromEntries(seedSyllables.map((x) => [x.id, x]));
 
 export default function PracticeScreen() {
   const { childId, missionId } = useParams<{ childId: ChildId; missionId: string }>();
@@ -92,7 +104,19 @@ export default function PracticeScreen() {
         if (contrastIds.includes(item.id)) contrasts[item.id] = item;
       }
     }
-    return { mission, words, sentences, contrasts };
+    const phrases: Record<string, PracticePhrase> = {};
+    const stories: Record<string, PracticeStory> = {};
+    for (const st of mission.steps) {
+      if (st.phraseId) {
+        const x = await repo.getPhrase(st.phraseId);
+        if (x) phrases[x.id] = x;
+      }
+      if (st.storyId) {
+        const x = await repo.getStory(st.storyId);
+        if (x) stories[x.id] = x;
+      }
+    }
+    return { mission, words, sentences, contrasts, phrases, stories };
   }, [missionId]);
 
   // One session id per practice run; attempts reference it.
@@ -185,7 +209,7 @@ export default function PracticeScreen() {
     );
   }
 
-  const { mission, words, sentences, contrasts } = data;
+  const { mission, words, sentences, contrasts, phrases, stories } = data;
   const start = firstStep(mission);
   const stepIndex = Math.max(rawIndex, start);
   const step = mission.steps[stepIndex];
@@ -195,7 +219,7 @@ export default function PracticeScreen() {
   const recordAttempt = async (
     result: RecordingResult,
     promptType: PromptType,
-    refs: { wordId?: string; sentenceId?: string },
+    refs: ItemRefs,
   ): Promise<RecordingAttempt> => {
     const blobId = await repo.saveAudioBlob(result.blob, result.mimeType, 'attempt');
     const attempt = await repo.saveAttempt({
@@ -203,6 +227,9 @@ export default function PracticeScreen() {
       sound: mission.sound,
       wordId: refs.wordId,
       sentenceId: refs.sentenceId,
+      syllableId: refs.syllableId,
+      phraseId: refs.phraseId,
+      storyId: refs.storyId,
       promptType,
       recordingBlobId: blobId,
       mimeType: result.mimeType,
@@ -213,6 +240,26 @@ export default function PracticeScreen() {
     // Keep the (incomplete) session row in sync so attempts are never orphaned.
     await persistSession(mission, false);
     return attempt;
+  };
+
+  // A tallied production list without a per-item recording (the story level):
+  // one attempt whose first rating is `rating` and the rest are quick reps.
+  const saveTally = async (ratings: AttemptRating[], refs: { storyId: string }, recording?: RecordingResult) => {
+    const blobId = recording ? await repo.saveAudioBlob(recording.blob, recording.mimeType, 'attempt') : '';
+    const attempt = await repo.saveAttempt({
+      childId,
+      sound: mission.sound,
+      storyId: refs.storyId,
+      promptType: 'story',
+      recordingBlobId: blobId,
+      mimeType: recording?.mimeType ?? '',
+      durationMs: recording?.durationMs ?? 0,
+      sessionId: sessionIdRef.current,
+      rating: ratings[0],
+      extraReps: ratings.slice(1),
+    });
+    attemptIdsRef.current.push(attempt.id);
+    await persistSession(mission, false);
   };
 
   return (
@@ -250,8 +297,11 @@ export default function PracticeScreen() {
         words={words}
         sentences={sentences}
         contrasts={contrasts}
+        phrases={phrases}
+        stories={stories}
         theme={theme}
         onRecord={recordAttempt}
+        onTally={saveTally}
         onAdvance={() => advance(mission)}
       />
       </div>
@@ -384,12 +434,15 @@ interface StepViewProps {
   words: Record<string, PracticeWord>;
   sentences: Record<string, PracticeSentence>;
   contrasts: Record<string, ContrastItem>;
+  phrases: Record<string, PracticePhrase>;
+  stories: Record<string, PracticeStory>;
   theme: 'arena' | 'garden';
   onRecord: (
     result: RecordingResult,
     promptType: PromptType,
-    refs: { wordId?: string; sentenceId?: string },
+    refs: ItemRefs,
   ) => Promise<RecordingAttempt>;
+  onTally: (ratings: AttemptRating[], refs: { storyId: string }, recording?: RecordingResult) => Promise<void>;
   onAdvance: () => void;
 }
 
@@ -412,6 +465,12 @@ function StepView(props: StepViewProps) {
       return <SayThreeStep {...props} />;
     case 'contrast':
       return <ContrastStep {...props} />;
+    case 'syllable':
+      return <SyllableStep {...props} />;
+    case 'phrase':
+      return <PhraseStep {...props} />;
+    case 'story':
+      return <StoryStep {...props} />;
     default:
       return null;
   }
@@ -512,7 +571,7 @@ function RecordRateBlock({
   positions?: SoundPosition[];
   childId: ChildId;
   promptType: PromptType;
-  refs: { wordId?: string; sentenceId?: string };
+  refs: ItemRefs;
   sound: GeneratedMission['sound'];
   targetText?: string;
   reps?: number;
@@ -597,7 +656,7 @@ function RecordRateBlock({
         sound={sound}
         promptType={promptType}
         wordId={refs.wordId}
-        sentenceId={refs.sentenceId}
+        sentenceId={itemIdOf(refs)}
         targetText={targetText}
         mood={mood}
         intro={intro}
@@ -758,7 +817,7 @@ function SelfCompare({
   attempt: RecordingAttempt;
   sound: GeneratedMission['sound'];
   promptType: PromptType;
-  refs: { wordId?: string; sentenceId?: string };
+  refs: ItemRefs;
 }) {
   const [url, setUrl] = useState<string | null>(null);
 
@@ -785,7 +844,7 @@ function SelfCompare({
           sound={sound}
           promptType={promptType}
           wordId={refs.wordId}
-          sentenceId={refs.sentenceId}
+          sentenceId={itemIdOf(refs)}
           theme="arena"
         />
         <Button
@@ -844,6 +903,76 @@ function WordStep({ step, childId, words, mission, onRecord, onAdvance }: StepVi
         intro="say_word"
         positions={word.positions as SoundPosition[]}
         refs={{ wordId: word.id }}
+        sound={mission.sound}
+        onRecord={onRecord}
+        onAdvance={onAdvance}
+        ratingTheme="arena"
+        ratingOptions={LAVI_RATINGS}
+      />
+    </section>
+  );
+}
+
+// Syllable level: a nonsense syllable (sound + vowel), big and alone. No
+// picture: it is a sound shape, not a word.
+function SyllableStep({ step, childId, mission, onRecord, onAdvance }: StepViewProps) {
+  const syl = step.syllableId ? SYLLABLES[step.syllableId] : undefined;
+  if (!syl) {
+    onAdvance();
+    return null;
+  }
+  return (
+    <section className="flex flex-1 flex-col items-center justify-center gap-3" data-testid="syllable-step">
+      <div className="word-pop flex items-center gap-3 rounded-3xl bg-arena-surface px-8 py-4 ring-1 ring-cyan-300/30" lang="he">
+        <span className="text-6xl font-black tracking-wide" data-testid="syllable-text">
+          <TargetText text={syl.text} sound={mission.sound} />
+        </span>
+      </div>
+      <p className="text-sm font-bold text-cyan-100/80">{SHAPE_HINT[syl.shape]}</p>
+      <RecordRateBlock
+        childId={childId}
+        reps={step.reps}
+        phase={mission.phase}
+        targetText={syl.text}
+        promptType="syllable"
+        intro="say_word"
+        positions={[syl.position]}
+        refs={{ syllableId: syl.id }}
+        sound={mission.sound}
+        onRecord={onRecord}
+        onAdvance={onAdvance}
+        ratingTheme="arena"
+        ratingOptions={LAVI_RATINGS}
+      />
+    </section>
+  );
+}
+const SHAPE_HINT: Record<PracticeSyllable['shape'], string> = {
+  CV: 'הצליל בהתחלה',
+  VC: 'הצליל בסוף',
+  VCV: 'הצליל באמצע',
+};
+
+// Phrase level: two or three words, the target highlighted.
+function PhraseStep({ step, childId, phrases, mission, onRecord, onAdvance }: StepViewProps) {
+  const phrase = step.phraseId ? phrases[step.phraseId] : undefined;
+  if (!phrase) {
+    onAdvance();
+    return null;
+  }
+  return (
+    <section className="flex flex-1 flex-col items-center justify-center gap-3" data-testid="phrase-step">
+      <p className="word-pop rounded-3xl bg-arena-surface px-6 py-4 text-4xl font-black leading-relaxed ring-1 ring-cyan-300/30" lang="he" data-testid="phrase-text">
+        <TargetText text={phrase.textWithNikud ?? phrase.text} sound={mission.sound} />
+      </p>
+      <RecordRateBlock
+        childId={childId}
+        reps={step.reps}
+        phase={mission.phase}
+        targetText={phrase.textWithNikud ?? phrase.text}
+        promptType="phrase"
+        intro="say_word"
+        refs={{ phraseId: phrase.id }}
         sound={mission.sound}
         onRecord={onRecord}
         onAdvance={onAdvance}

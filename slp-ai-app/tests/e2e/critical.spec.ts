@@ -867,3 +867,81 @@ test.describe('Voice order', () => {
     await expect(page.getByTestId('avatar-coach')).toHaveAttribute('data-model-voice', 'device');
   });
 });
+
+test.describe('Clinical hierarchy', () => {
+  async function setLaviLevel(page: import('@playwright/test').Page, level: string) {
+    await page.goto('/');
+    await page.getByTestId('open-clinician').click();
+    await page.getByTestId('pin-input').fill('2468');
+    await page.getByTestId('pin-submit').click();
+    await page.getByTestId('clinician-sound-s').click();
+    await page.getByTestId('target-level').selectOption(level);
+    await page.getByTestId('target-save').click();
+    await expect
+      .poll(async () => {
+        const rows = await readStore<{ childId: string; sound: string; currentStage: string }>(page, 'clinicianConfigs');
+        return rows.find((r) => r.childId === 'lavi' && r.sound === 's')?.currentStage;
+      })
+      .toBe(level);
+    await page.goto('/');
+    await page.getByTestId('select-lavi').click();
+    await page.getByTestId('lavi-sound-s').click();
+    await page.getByTestId('world-start').click();
+  }
+
+  // Skip steps until the given step shows (the skip button can be briefly
+  // absent while a step settles, so wait for one or the other).
+  async function skipUntil(page: import('@playwright/test').Page, testId: string) {
+    for (let i = 0; i < 20; i++) {
+      const target = page.getByTestId(testId);
+      const skip = page.getByTestId('skip-step');
+      await expect(target.or(skip).first()).toBeVisible();
+      if (await target.isVisible()) return;
+      await skip.click();
+      await page.waitForTimeout(300);
+    }
+  }
+
+  test('31. Syllable, phrase and conversation levels practise real syllables, phrases and a tallied story', async ({ page }) => {
+    test.setTimeout(120_000); // three missions in one flow
+    await freshHome(page);
+
+    // Syllable level: after the sound warm-up come nonsense syllables, rated like words.
+    await setLaviLevel(page, 'syllable');
+    await page.getByTestId('skip-step').click();
+    await expect(page.getByTestId('syllable-step')).toBeVisible();
+    await expect(page.getByTestId('syllable-text')).toHaveText(/^ס/);
+    await recordAndSave(page);
+    await page.getByTestId('rating-independent').click();
+    await expect
+      .poll(async () => (await readStore<{ promptType: string; syllableId?: string }>(page, 'attempts')).filter((a) => a.promptType === 'syllable' && a.syllableId).length)
+      .toBe(1);
+
+    // Phrase level: after the word warm-up come two-to-three-word phrases.
+    await setLaviLevel(page, 'phrase');
+    await skipUntil(page, 'phrase-step');
+    await expect(page.getByTestId('phrase-step')).toBeVisible();
+    expect((await page.getByTestId('phrase-text').innerText()).trim().split(/\s+/).length).toBeGreaterThanOrEqual(2);
+
+    // Conversation level: words and sentences, then a story read aloud. The
+    // parent taps target words (✓ once, ✗ twice); each mark is one production.
+    await setLaviLevel(page, 'conversation');
+    await skipUntil(page, 'story-step');
+    await expect(page.getByTestId('story-step')).toBeVisible();
+    const words = page.getByTestId('story-word');
+    expect(await words.count()).toBeGreaterThanOrEqual(8);
+    await words.nth(0).click();
+    await words.nth(1).click();
+    await words.nth(2).click();
+    await words.nth(2).click(); // second tap: not yet
+    await expect(words.nth(2)).toHaveAttribute('data-mark', 'not_yet');
+    await expect(page.getByTestId('story-tally')).toContainText('✓ 2');
+    await page.getByTestId('story-finish').click();
+    await expect
+      .poll(async () => {
+        const a = (await readStore<{ promptType: string; rating?: string; extraReps?: string[]; storyId?: string }>(page, 'attempts')).find((x) => x.promptType === 'story');
+        return a ? [a.rating, ...(a.extraReps ?? [])].sort().join(',') : '';
+      })
+      .toBe('independent,independent,not_yet');
+  });
+});

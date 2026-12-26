@@ -1,0 +1,696 @@
+[
+  {
+    "id": "s_phrase_1",
+    "sound": "s",
+    "text": "סוס גדול",
+    "textWithNikud": "סוּס גָּדוֹל",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_sus"
+    ]
+  },
+  {
+    "id": "s_phrase_2",
+    "sound": "s",
+    "text": "סל אדום",
+    "textWithNikud": "סַל אָדֹם",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_sal"
+    ]
+  },
+  {
+    "id": "s_phrase_3",
+    "sound": "s",
+    "text": "סבא טוב",
+    "textWithNikud": "סַבָּא טוֹב",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_saba"
+    ]
+  },
+  {
+    "id": "s_phrase_4",
+    "sound": "s",
+    "text": "עוד סבון",
+    "textWithNikud": "עוֹד סַבּוֹן",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_sabon"
+    ]
+  },
+  {
+    "id": "s_phrase_5",
+    "sound": "s",
+    "text": "כוס קטנה",
+    "textWithNikud": "כּוֹס קְטַנָּה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_kos"
+    ]
+  },
+  {
+    "id": "s_phrase_6",
+    "sound": "s",
+    "text": "פנס לבן",
+    "textWithNikud": "פָּנָס לָבָן",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_panas"
+    ]
+  },
+  {
+    "id": "s_phrase_7",
+    "sound": "s",
+    "text": "קופסה גדולה",
+    "textWithNikud": "קֻפְסָה גְּדוֹלָה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_kufsa"
+    ]
+  },
+  {
+    "id": "s_phrase_8",
+    "sound": "s",
+    "text": "מסרק ורוד",
+    "textWithNikud": "מַסְרֵק וָרֹד",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_masrek"
+    ]
+  },
+  {
+    "id": "s_phrase_9",
+    "sound": "s",
+    "text": "אוטובוס כחול",
+    "textWithNikud": "אוֹטוֹבּוּס כָּחֹל",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": []
+  },
+  {
+    "id": "s_phrase_10",
+    "sound": "s",
+    "text": "ספסל בגינה",
+    "textWithNikud": "סַפְסָל בַּגִּנָּה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_safsal"
+    ]
+  },
+  {
+    "id": "s_phrase_11",
+    "sound": "s",
+    "text": "סיר מלא מרק",
+    "textWithNikud": "סִיר מָלֵא מָרָק",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_sir"
+    ]
+  },
+  {
+    "id": "s_phrase_12",
+    "sound": "s",
+    "text": "מסיבה לסבתא",
+    "textWithNikud": "מְסִבָּה לְסַבְתָּא",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "s_mesiba"
+    ]
+  },
+  {
+    "id": "sh_phrase_1",
+    "sound": "sh",
+    "text": "שמש גדולה",
+    "textWithNikud": "שֶׁמֶשׁ גְּדוֹלָה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shemesh"
+    ]
+  },
+  {
+    "id": "sh_phrase_2",
+    "sound": "sh",
+    "text": "שוקו חם",
+    "textWithNikud": "שׁוֹקוֹ חַם",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shoko"
+    ]
+  },
+  {
+    "id": "sh_phrase_3",
+    "sound": "sh",
+    "text": "שועל קטן",
+    "textWithNikud": "שׁוּעָל קָטָן",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shual"
+    ]
+  },
+  {
+    "id": "sh_phrase_4",
+    "sound": "sh",
+    "text": "שיר יפה",
+    "textWithNikud": "שִׁיר יָפֶה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shir"
+    ]
+  },
+  {
+    "id": "sh_phrase_5",
+    "sound": "sh",
+    "text": "עוד שוקולד",
+    "textWithNikud": "עוֹד שׁוֹקוֹלָד",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shokolad"
+    ]
+  },
+  {
+    "id": "sh_phrase_6",
+    "sound": "sh",
+    "text": "שעון חדש",
+    "textWithNikud": "שָׁעוֹן חָדָשׁ",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shaon",
+      "sh_hadash"
+    ]
+  },
+  {
+    "id": "sh_phrase_7",
+    "sound": "sh",
+    "text": "שבלול על השטיח",
+    "textWithNikud": "שַׁבְּלוּל עַל הַשָּׁטִיחַ",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_shablul",
+      "sh_shtiah"
+    ]
+  },
+  {
+    "id": "sh_phrase_8",
+    "sound": "sh",
+    "text": "דבש מתוק",
+    "textWithNikud": "דְּבַשׁ מָתוֹק",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_dvash"
+    ]
+  },
+  {
+    "id": "sh_phrase_9",
+    "sound": "sh",
+    "text": "נחש ארוך",
+    "textWithNikud": "נָחָשׁ אָרֹךְ",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_nachash"
+    ]
+  },
+  {
+    "id": "sh_phrase_10",
+    "sound": "sh",
+    "text": "קשת בענן",
+    "textWithNikud": "קֶשֶׁת בֶּעָנָן",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_keshet"
+    ]
+  },
+  {
+    "id": "sh_phrase_11",
+    "sound": "sh",
+    "text": "מברשת שיניים",
+    "textWithNikud": "מִבְרֶשֶׁת שִׁנַּיִם",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_mivreshet"
+    ]
+  },
+  {
+    "id": "sh_phrase_12",
+    "sound": "sh",
+    "text": "משקפיים חדשים",
+    "textWithNikud": "מִשְׁקָפַיִם חֲדָשִׁים",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "sh_mishkafaim"
+    ]
+  },
+  {
+    "id": "ts_phrase_1",
+    "sound": "ts",
+    "text": "צב קטן",
+    "textWithNikud": "צָב קָטָן",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzav"
+    ]
+  },
+  {
+    "id": "ts_phrase_2",
+    "sound": "ts",
+    "text": "ציפור כחולה",
+    "textWithNikud": "צִפּוֹר כְּחֻלָּה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzipor"
+    ]
+  },
+  {
+    "id": "ts_phrase_3",
+    "sound": "ts",
+    "text": "צל גדול",
+    "textWithNikud": "צֵל גָּדוֹל",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzel"
+    ]
+  },
+  {
+    "id": "ts_phrase_4",
+    "sound": "ts",
+    "text": "צלחת מלאה",
+    "textWithNikud": "צַלַּחַת מְלֵאָה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzalahat"
+    ]
+  },
+  {
+    "id": "ts_phrase_5",
+    "sound": "ts",
+    "text": "צב על העץ",
+    "textWithNikud": "צָב עַל הָעֵץ",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzav",
+      "ts_etz"
+    ]
+  },
+  {
+    "id": "ts_phrase_6",
+    "sound": "ts",
+    "text": "עץ ירוק",
+    "textWithNikud": "עֵץ יָרֹק",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_etz"
+    ]
+  },
+  {
+    "id": "ts_phrase_7",
+    "sound": "ts",
+    "text": "ביצה גדולה",
+    "textWithNikud": "בֵּיצָה גְּדוֹלָה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_beytsa"
+    ]
+  },
+  {
+    "id": "ts_phrase_8",
+    "sound": "ts",
+    "text": "עוד צעצוע",
+    "textWithNikud": "עוֹד צַעֲצוּעַ",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tzaatzua"
+    ]
+  },
+  {
+    "id": "ts_phrase_9",
+    "sound": "ts",
+    "text": "קוץ חד",
+    "textWithNikud": "קוֹץ חַד",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_kotz"
+    ]
+  },
+  {
+    "id": "ts_phrase_10",
+    "sound": "ts",
+    "text": "חץ ארוך",
+    "textWithNikud": "חֵץ אָרֹךְ",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_hetz"
+    ]
+  },
+  {
+    "id": "ts_phrase_11",
+    "sound": "ts",
+    "text": "מצלמה קטנה",
+    "textWithNikud": "מַצְלֵמָה קְטַנָּה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_matzlema"
+    ]
+  },
+  {
+    "id": "ts_phrase_12",
+    "sound": "ts",
+    "text": "צנון אדום",
+    "textWithNikud": "צְנוֹן אָדֹם",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ts_tznon"
+    ]
+  },
+  {
+    "id": "ch_phrase_1",
+    "sound": "ch",
+    "text": "צ׳יטה מהירה",
+    "textWithNikud": "צִ׳יטָה מְהִירָה",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_chita"
+    ]
+  },
+  {
+    "id": "ch_phrase_2",
+    "sound": "ch",
+    "text": "צ׳ופר קטן",
+    "textWithNikud": "צ׳וּפָּר קָטָן",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_chupar"
+    ]
+  },
+  {
+    "id": "ch_phrase_3",
+    "sound": "ch",
+    "text": "צ׳ילי חריף",
+    "textWithNikud": "צִ׳ילִי חָרִיף",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_chili"
+    ]
+  },
+  {
+    "id": "ch_phrase_4",
+    "sound": "ch",
+    "text": "צ׳לו גדול",
+    "textWithNikud": "צֶ׳לוֹ גָּדוֹל",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_cello"
+    ]
+  },
+  {
+    "id": "ch_phrase_5",
+    "sound": "ch",
+    "text": "צ׳ארלי הכלב",
+    "textWithNikud": "צ׳אַרְלִי הַכֶּלֶב",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_charlie"
+    ]
+  },
+  {
+    "id": "ch_phrase_6",
+    "sound": "ch",
+    "text": "צ׳יוואווה קטנה",
+    "textWithNikud": "צִ׳יוּאָווָה קְטַנָּה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 1,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_chihuahua"
+    ]
+  },
+  {
+    "id": "ch_phrase_7",
+    "sound": "ch",
+    "text": "צ׳ארלי והצ׳יטה",
+    "textWithNikud": "צ׳אַרְלִי וְהַצִ׳יטָה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 2,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_charlie",
+      "ch_chita"
+    ]
+  },
+  {
+    "id": "ch_phrase_8",
+    "sound": "ch",
+    "text": "עוד קטשופ",
+    "textWithNikud": "עוֹד קֶטְשׁוּפּ",
+    "ageBands": [
+      "3-4",
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_ketchup"
+    ]
+  },
+  {
+    "id": "ch_phrase_9",
+    "sound": "ch",
+    "text": "קוצ׳י־קוצ׳י לתינוק",
+    "textWithNikud": "קוּצִ׳י־קוּצִ׳י לַתִּינוֹק",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_kuchi"
+    ]
+  },
+  {
+    "id": "ch_phrase_10",
+    "sound": "ch",
+    "text": "ריצ׳רץ׳ אדום",
+    "textWithNikud": "רִיצְ׳רָץ׳ אָדֹם",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_richrach"
+    ]
+  },
+  {
+    "id": "ch_phrase_11",
+    "sound": "ch",
+    "text": "צ׳יק־צ׳ק הביתה",
+    "textWithNikud": "צִ׳יק־צַ׳ק הַבַּיְתָה",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": [
+      "ch_chikchak"
+    ]
+  },
+  {
+    "id": "ch_phrase_12",
+    "sound": "ch",
+    "text": "פנצ׳ר בגלגל",
+    "textWithNikud": "פַּנְצֶ׳ר בַּגַּלְגַּל",
+    "ageBands": [
+      "7-9"
+    ],
+    "difficulty": 3,
+    "clinicianApproved": false,
+    "wordIds": []
+  }
+]

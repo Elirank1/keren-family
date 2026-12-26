@@ -1,6 +1,8 @@
+import { PROMPT_LABEL } from './levels';
 import { repo } from '@/db/repo';
 import { countProductions } from './practice-phase';
 import type {
+  PromptType,
   AttemptRating,
   ChildId,
   InterventionMode,
@@ -14,7 +16,7 @@ export interface SoundReport {
   total: number;
   baseline: number;
   byPosition: Record<WordPosition, number>;
-  byPromptType: { isolated_sound: number; word: number; sentence: number };
+  byPromptType: Record<PromptType, number>;
   // Clinician-set context (never inferred). undefined when no profile exists.
   interventionMode?: InterventionMode;
   practiceLevel?: PracticeLevel;
@@ -52,7 +54,7 @@ function emptySoundReport(sound: TargetSound): SoundReport {
     total: 0,
     baseline: 0,
     byPosition: { initial: 0, medial: 0, final: 0 },
-    byPromptType: { isolated_sound: 0, word: 0, sentence: 0 },
+    byPromptType: { isolated_sound: 0, syllable: 0, word: 0, phrase: 0, sentence: 0, story: 0 },
   };
 }
 
@@ -96,7 +98,7 @@ export async function computeClinicalReport(childId: ChildId): Promise<ClinicalR
       recentNotes.push({
         createdAt: a.createdAt,
         sound: a.sound,
-        label: w?.text ?? (a.sentenceId ? 'משפט' : 'הצליל לבד'),
+        label: w?.text ?? (a.promptType === 'isolated_sound' ? 'הצליל לבד' : PROMPT_LABEL[a.promptType]),
         note: a.parentNote.trim(),
       });
     }

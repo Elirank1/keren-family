@@ -2,12 +2,16 @@ import childrenJson from './children.json';
 import soundsJson from './sounds.json';
 import wordsJson from './words.json';
 import sentencesJson from './sentences.json';
+import phrasesJson from './phrases.json';
+import storiesJson from './stories.json';
 import rewardsJson from './rewards.json';
 import missionsJson from './missions.json';
 import type {
   ChildProfile,
   ContrastItem,
+  PracticePhrase,
   PracticeSentence,
+  PracticeStory,
   PracticeWord,
   RewardDef,
   SoundDef,
@@ -19,6 +23,9 @@ export const seedChildren = childrenJson as ChildProfile[];
 export const seedSounds = soundsJson as SoundDef[];
 export const seedWords = wordsJson as PracticeWord[];
 export const seedSentences = sentencesJson as PracticeSentence[];
+export const seedPhrases = phrasesJson as PracticePhrase[];
+export const seedStories = storiesJson as PracticeStory[];
+export { seedSyllables } from './syllables';
 export const seedRewards = rewardsJson as RewardDef[];
 
 export interface LaviMissionMeta {
@@ -135,4 +142,5 @@ export const seedContrastItems: ContrastItem[] = [
 // see db/seed.ts for the merge policy.
 // v2: activate all four target sounds (s/sh/ts/ch) for existing installs.
 // v3: seed the provisional contrast library (disabled) for the intervention layer.
-export const SEED_VERSION = 6;
+// v7: phrase and story levels (new tables, add-only).
+export const SEED_VERSION = 7;

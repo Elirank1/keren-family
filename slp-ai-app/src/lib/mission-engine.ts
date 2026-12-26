@@ -6,17 +6,27 @@ import type {
   InterventionMode,
   MissionRequest,
   MissionStep,
+  PracticePhrase,
   PracticeSentence,
+  PracticeStory,
+  PracticeSyllable,
   PracticeWord,
   WordPosition,
 } from './types';
 import type { LaviMissionMeta, NivMissionMeta } from '@/content';
 import { makeRng, seededShuffle } from './rng';
 import { uid, nowIso } from './ids';
+import { targetWords } from './targets';
 
 export interface MissionEngineInput extends MissionRequest {
   words: PracticeWord[];
   sentences: PracticeSentence[];
+  /** Syllable level content (generated). */
+  syllables?: PracticeSyllable[];
+  /** Phrase level content. */
+  phrases?: PracticePhrase[];
+  /** Conversation level: stories the reading child reads aloud. */
+  stories?: PracticeStory[];
   laviMeta?: LaviMissionMeta;
   nivMeta?: NivMissionMeta;
   avoidWords: string[];
@@ -218,6 +228,40 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
     const pushWords = (ws: PracticeWord[]) => {
       for (const w of ws) steps.push({ id: uid('step'), kind: 'word', promptType: 'word', wordId: w.id, reps });
     };
+    const live = <T extends { sound: string; enabled?: boolean; ageBands?: AgeBand[] }>(xs: T[] | undefined) =>
+      (xs ?? []).filter((x) => x.sound === input.sound && (x.enabled ?? true) && (!x.ageBands || x.ageBands.includes(input.ageBand)));
+    const pushSyllables = (n: number) => {
+      // Mix positions (start, middle, end); a clinician's focus position gets half.
+      const pool = live(input.syllables);
+      const byPos = (p: WordPosition) => seededShuffle(pool.filter((x) => x.position === p), rng);
+      const order: WordPosition[] = input.focusPosition
+        ? [input.focusPosition, ...POSITION_ORDER.filter((p) => p !== input.focusPosition)]
+        : ['initial', 'final', 'medial'];
+      const queues = order.map(byPos);
+      const quota = input.focusPosition ? [Math.ceil(n / 2), Math.floor(n / 4), n - Math.ceil(n / 2) - Math.floor(n / 4)] : [Math.ceil(n * 0.4), Math.ceil(n * 0.35), n];
+      const picked: PracticeSyllable[] = [];
+      queues.forEach((q, i) => {
+        for (const x of q) {
+          if (picked.length >= n || picked.filter((y) => y.position === order[i]).length >= quota[i]!) break;
+          picked.push(x);
+        }
+      });
+      for (const x of picked) steps.push({ id: uid('step'), kind: 'syllable', promptType: 'syllable', syllableId: x.id, reps });
+      return picked.length;
+    };
+    const pushPhrases = (n: number) => {
+      const pool = seededShuffle(live(input.phrases), rng).slice(0, n);
+      for (const x of pool) steps.push({ id: uid('step'), kind: 'phrase', promptType: 'phrase', phraseId: x.id, reps });
+      return pool.length;
+    };
+    const pushStory = () => {
+      const story = seededShuffle(live(input.stories), rng)[0];
+      if (!story) return false;
+      // Every target word read aloud is one production, tallied by the parent.
+      const n = story.sentences.reduce((k, s) => k + targetWords(s.textWithNikud ?? s.text, input.sound).length, 0);
+      steps.push({ id: uid('step'), kind: 'story', promptType: 'story', storyId: story.id, reps: Math.max(1, n) });
+      return true;
+    };
     const pushSentences = (n: number, sReps: number) => {
       for (const x of orderedSentences.slice(0, n)) {
         steps.push({ id: uid('step'), kind: 'sentence', promptType: 'sentence', sentenceId: x.id, reps: sReps });
@@ -232,17 +276,31 @@ export function generateMission(input: MissionEngineInput): GeneratedMission {
       // The sound alone, in blocks (the warm-up above is the first block).
       for (let k = 0; k < 4; k++) warmup();
     } else if (stage === 'syllable') {
-      // No syllable content yet: the sound alone, then the shortest words.
-      warmup();
-      pushWords([...selected].sort((x, y) => x.text.length - y.text.length).slice(0, 7));
+      // Nonsense syllables (sound + vowel), at the start, end and middle; a few
+      // of the shortest real words close the session as a bridge to the word level.
+      const shortest = [...selected].sort((x, y) => x.text.length - y.text.length);
+      if (pushSyllables(8) === 0) {
+        // No syllable content (older callers): the sound alone, then short words.
+        warmup();
+        pushWords(shortest.slice(0, 7));
+      } else pushWords(shortest.slice(0, 2));
     } else if (stage === 'word') {
       pushWords(selected);
       pushSentences(1, 2); // one challenge sentence, as before
     } else if (stage === 'phrase') {
-      pushWords(selected.slice(0, 8));
+      // A few words to warm the sound up, then short phrases, then one sentence.
+      const hasPhrases = live(input.phrases).length > 0;
+      pushWords(selected.slice(0, hasPhrases ? 4 : 8));
+      pushPhrases(6);
+      pushSentences(hasPhrases ? 1 : 2, 3);
+    } else if (stage === 'conversation' && (input.stories ?? []).length) {
+      // Carryover: words and sentences warm up connected speech, then a story
+      // read aloud, every target word tallied by the parent.
+      pushWords(selected.slice(0, 4));
       pushSentences(2, 3);
+      if (!pushStory()) pushSentences(2, 3);
     } else {
-      // sentence / conversation: fewer single words, more connected speech.
+      // sentence: fewer single words, more connected speech.
       pushWords(selected.slice(0, 5));
       pushSentences(4, 3);
     }

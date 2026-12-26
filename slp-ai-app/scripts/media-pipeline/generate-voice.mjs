@@ -70,6 +70,12 @@ const STYLE = {
   sentence:
     'You are a warm Israeli speech therapist. Read this Hebrew sentence slowly and clearly, ' +
     'in standard Israeli pronunciation, for a child to repeat:',
+  syllable:
+    'You are a warm Israeli speech therapist. Say this short Hebrew nonsense syllable once, slowly and very clearly, ' +
+    'exactly as written, with no word before or after it:',
+  phrase:
+    'You are a warm Israeli speech therapist. Say this short Hebrew phrase slowly and very clearly, ' +
+    'in standard Israeli pronunciation, so a child can copy it. Say it once, nothing else:',
   line: 'You are a cheerful, warm coach for a young Israeli child. Say this in Hebrew, with energy and a smile:',
   lineEn:
     'You are a cheerful, warm coach for a young child who is learning English. ' +
@@ -106,6 +112,18 @@ function buildJobs() {
     const say = s.textWithNikud || s.text;
     const hint = s.ttsHint ? ` (${s.ttsHint})` : '';
     jobs.push({ key: `sentence:${s.id}`, kind: 'sentence', sound: s.sound, text: s.text, prompt: `${STYLE.sentence} ${say}${hint}` });
+  }
+  // Syllables (generated in src/content/syllables.ts; a copy is kept next to
+  // this script and a unit test keeps it in sync). The latin hint pins the vowel.
+  const syllables = JSON.parse(readFileSync(join(ROOT, 'scripts/media-pipeline/syllables.json'), 'utf8'));
+  for (const x of syllables) {
+    jobs.push({ key: `syllable:${x.id}`, kind: 'syllable', sound: x.sound, text: x.text, prompt: `${STYLE.syllable} ${x.text} (pronounced "${x.latin}")` });
+  }
+  const phrases = JSON.parse(readFileSync(join(ROOT, 'src/content/phrases.json'), 'utf8'));
+  for (const p of phrases) {
+    const say = p.textWithNikud || p.text;
+    const hint = p.ttsHint ? ` (${p.ttsHint})` : '';
+    jobs.push({ key: `phrase:${p.id}`, kind: 'phrase', sound: p.sound, text: p.text, prompt: `${STYLE.phrase} ${say}${hint}` });
   }
   for (const [id, l] of Object.entries(lines)) {
     jobs.push({ key: `line:${id}`, kind: 'line', text: l.text, prompt: `${STYLE.line} ${l.speak}` });

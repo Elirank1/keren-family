@@ -20,6 +20,8 @@ import type {
   RecordingAttempt,
   TargetSound,
   WeeklyFocus,
+  PracticePhrase,
+  PracticeStory,
 } from '@/lib/types';
 
 // A neutral, un-inferred default plan: mode 'unset' so the app runs only its
@@ -68,6 +70,18 @@ export const repo = {
   },
   async getSentencesBySound(sound: TargetSound): Promise<PracticeSentence[]> {
     return db.sentences.where('sound').equals(sound).toArray();
+  },
+  async getPhrasesBySound(sound: TargetSound): Promise<PracticePhrase[]> {
+    return db.phrases.where('sound').equals(sound).toArray();
+  },
+  async getStoriesBySound(sound: TargetSound): Promise<PracticeStory[]> {
+    return db.stories.where('sound').equals(sound).toArray();
+  },
+  async getPhrase(id: string): Promise<PracticePhrase | undefined> {
+    return db.phrases.get(id);
+  },
+  async getStory(id: string): Promise<PracticeStory | undefined> {
+    return db.stories.get(id);
   },
 
   async getClinicianConfigs(childId: ChildId): Promise<ClinicianSoundConfig[]> {
@@ -162,6 +176,23 @@ export const repo = {
     patch: Partial<Pick<PracticeSentence, 'clinicianApproved' | 'enabled' | 'textWithNikud'>>,
   ): Promise<void> {
     await db.sentences.update(id, patch);
+  },
+
+  // ---------- Phrases and stories (clinician review) ----------
+  async getAllPhrases(): Promise<PracticePhrase[]> {
+    return db.phrases.toArray();
+  },
+  async updatePhrase(
+    id: string,
+    patch: Partial<Pick<PracticePhrase, 'clinicianApproved' | 'enabled' | 'textWithNikud'>>,
+  ): Promise<void> {
+    await db.phrases.update(id, patch);
+  },
+  async getAllStories(): Promise<PracticeStory[]> {
+    return db.stories.toArray();
+  },
+  async updateStory(id: string, patch: Partial<Pick<PracticeStory, 'clinicianApproved' | 'enabled'>>): Promise<void> {
+    await db.stories.update(id, patch);
   },
 
   // ---------- Audio blobs ----------

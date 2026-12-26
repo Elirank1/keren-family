@@ -27,7 +27,9 @@ export type ClinicalStage =
   | 'sentence'
   | 'conversation';
 
-export type PromptType = 'isolated_sound' | 'word' | 'sentence';
+// What the child produces. The ladder sound → syllable → word → phrase →
+// sentence → story (conversation level) is measurable at every rung.
+export type PromptType = 'isolated_sound' | 'syllable' | 'word' | 'phrase' | 'sentence' | 'story';
 
 // NOTE (product boundary): these are *manual* self/parent ratings of how an
 // attempt felt. They are deliberately NOT an automatic correctness judgment.
@@ -90,6 +92,43 @@ export interface PracticeSentence {
   enabled?: boolean;
   /** Pronunciation note for the voice generator only (e.g. צ׳ is "ch"). */
   ttsHint?: string;
+}
+
+/** A nonsense syllable for the syllable level (CV, VC, VCV). Generated, not edited. */
+export interface PracticeSyllable {
+  id: string;
+  sound: TargetSound;
+  /** With nikud, as shown and spoken (e.g. סָה). */
+  text: string;
+  shape: 'CV' | 'VC' | 'VCV';
+  position: WordPosition;
+  /** Latin reading for the voice generator (e.g. "sa"). */
+  latin: string;
+}
+
+/** A 2–3 word phrase for the phrase level (e.g. סוּס גָּדוֹל). */
+export interface PracticePhrase {
+  id: string;
+  sound: TargetSound;
+  text: string;
+  textWithNikud?: string;
+  ageBands: AgeBand[];
+  difficulty: 1 | 2 | 3;
+  clinicianApproved: boolean;
+  enabled?: boolean;
+  wordIds?: string[];
+  ttsHint?: string;
+}
+
+/** A short story the reading child reads aloud (conversation / carryover level). */
+export interface PracticeStory {
+  id: string;
+  sound: TargetSound;
+  title: string;
+  ageBands: AgeBand[];
+  clinicianApproved: boolean;
+  enabled?: boolean;
+  sentences: { text: string; textWithNikud?: string }[];
 }
 
 export interface ClinicianSoundConfig {
@@ -222,6 +261,9 @@ export type MissionStepKind =
   | 'listen_choose'
   | 'say_three'
   | 'contrast'
+  | 'syllable'
+  | 'phrase'
+  | 'story'
   | 'completion';
 
 export interface MissionStep {
@@ -230,6 +272,9 @@ export interface MissionStep {
   promptType?: PromptType;
   wordId?: string;
   sentenceId?: string;
+  syllableId?: string;
+  phraseId?: string;
+  storyId?: string;
   // For Niv's listen_choose: ids of distractor words.
   choiceWordIds?: string[];
   // For 'contrast' (minimal-pairs / integrated only): the clinician-approved
@@ -279,7 +324,11 @@ export interface RecordingAttempt {
   sound: TargetSound;
   wordId?: string;
   sentenceId?: string;
+  syllableId?: string;
+  phraseId?: string;
+  storyId?: string;
   promptType: PromptType;
+  /** '' when there is no audio (dropped by retention, or a story tallied without recording). */
   recordingBlobId: string;
   mimeType: string;
   durationMs: number;

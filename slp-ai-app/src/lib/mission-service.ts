@@ -1,7 +1,7 @@
 import { computePracticePhase } from './practice-phase';
 import { repo } from '@/db/repo';
 import { generateMission } from './mission-engine';
-import { getMissionMeta } from '@/content';
+import { getMissionMeta, seedSyllables } from '@/content';
 import type { ChildId, GeneratedMission, TargetSound } from './types';
 
 // Build + persist a mission for a child and sound, honoring the clinician
@@ -11,11 +11,13 @@ export async function buildAndSaveMission(
   sound: TargetSound,
   seed?: string,
 ): Promise<GeneratedMission> {
-  const [child, words, sentences, config, weeklyFocus, target, enabledContrastItems] =
+  const [child, words, sentences, phrases, stories, config, weeklyFocus, target, enabledContrastItems] =
     await Promise.all([
       repo.getChild(childId),
       repo.getWords(),
       repo.getSentencesBySound(sound),
+      repo.getPhrasesBySound(sound),
+      repo.getStoriesBySound(sound),
       repo.getClinicianConfig(childId, sound),
       repo.getWeeklyFocus(childId),
       repo.getClinicalTarget(childId, sound),
@@ -68,6 +70,9 @@ export async function buildAndSaveMission(
     seed,
     words,
     sentences,
+    syllables: seedSyllables,
+    phrases,
+    stories,
     laviMeta,
     nivMeta,
     avoidWords: config?.avoidWords ?? [],

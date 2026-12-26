@@ -1,0 +1,314 @@
+[
+ {
+  "id": "s_cv_a",
+  "sound": "s",
+  "text": "סָה",
+  "latin": "sa"
+ },
+ {
+  "id": "s_cv_i",
+  "sound": "s",
+  "text": "סִי",
+  "latin": "si"
+ },
+ {
+  "id": "s_cv_u",
+  "sound": "s",
+  "text": "סוּ",
+  "latin": "su"
+ },
+ {
+  "id": "s_cv_e",
+  "sound": "s",
+  "text": "סֶה",
+  "latin": "se"
+ },
+ {
+  "id": "s_cv_o",
+  "sound": "s",
+  "text": "סוֹ",
+  "latin": "so"
+ },
+ {
+  "id": "s_vc_a",
+  "sound": "s",
+  "text": "אַס",
+  "latin": "as"
+ },
+ {
+  "id": "s_vc_i",
+  "sound": "s",
+  "text": "אִיס",
+  "latin": "is"
+ },
+ {
+  "id": "s_vc_u",
+  "sound": "s",
+  "text": "אוּס",
+  "latin": "us"
+ },
+ {
+  "id": "s_vc_e",
+  "sound": "s",
+  "text": "אֶס",
+  "latin": "es"
+ },
+ {
+  "id": "s_vc_o",
+  "sound": "s",
+  "text": "אוֹס",
+  "latin": "os"
+ },
+ {
+  "id": "s_vcv_a",
+  "sound": "s",
+  "text": "אַסָה",
+  "latin": "asa"
+ },
+ {
+  "id": "s_vcv_i",
+  "sound": "s",
+  "text": "אִיסִי",
+  "latin": "isi"
+ },
+ {
+  "id": "s_vcv_u",
+  "sound": "s",
+  "text": "אוּסוּ",
+  "latin": "usu"
+ },
+ {
+  "id": "sh_cv_a",
+  "sound": "sh",
+  "text": "שָׁה",
+  "latin": "sha"
+ },
+ {
+  "id": "sh_cv_i",
+  "sound": "sh",
+  "text": "שִׁי",
+  "latin": "shi"
+ },
+ {
+  "id": "sh_cv_u",
+  "sound": "sh",
+  "text": "שׁוּ",
+  "latin": "shu"
+ },
+ {
+  "id": "sh_cv_e",
+  "sound": "sh",
+  "text": "שֶׁה",
+  "latin": "she"
+ },
+ {
+  "id": "sh_cv_o",
+  "sound": "sh",
+  "text": "שׁוֹ",
+  "latin": "sho"
+ },
+ {
+  "id": "sh_vc_a",
+  "sound": "sh",
+  "text": "אַשׁ",
+  "latin": "ash"
+ },
+ {
+  "id": "sh_vc_i",
+  "sound": "sh",
+  "text": "אִישׁ",
+  "latin": "ish"
+ },
+ {
+  "id": "sh_vc_u",
+  "sound": "sh",
+  "text": "אוּשׁ",
+  "latin": "ush"
+ },
+ {
+  "id": "sh_vc_e",
+  "sound": "sh",
+  "text": "אֶשׁ",
+  "latin": "esh"
+ },
+ {
+  "id": "sh_vc_o",
+  "sound": "sh",
+  "text": "אוֹשׁ",
+  "latin": "osh"
+ },
+ {
+  "id": "sh_vcv_a",
+  "sound": "sh",
+  "text": "אַשָׁה",
+  "latin": "asha"
+ },
+ {
+  "id": "sh_vcv_i",
+  "sound": "sh",
+  "text": "אִישִׁי",
+  "latin": "ishi"
+ },
+ {
+  "id": "sh_vcv_u",
+  "sound": "sh",
+  "text": "אוּשׁוּ",
+  "latin": "ushu"
+ },
+ {
+  "id": "ts_cv_a",
+  "sound": "ts",
+  "text": "צָה",
+  "latin": "tsa"
+ },
+ {
+  "id": "ts_cv_i",
+  "sound": "ts",
+  "text": "צִי",
+  "latin": "tsi"
+ },
+ {
+  "id": "ts_cv_u",
+  "sound": "ts",
+  "text": "צוּ",
+  "latin": "tsu"
+ },
+ {
+  "id": "ts_cv_e",
+  "sound": "ts",
+  "text": "צֶה",
+  "latin": "tse"
+ },
+ {
+  "id": "ts_cv_o",
+  "sound": "ts",
+  "text": "צוֹ",
+  "latin": "tso"
+ },
+ {
+  "id": "ts_vc_a",
+  "sound": "ts",
+  "text": "אַץ",
+  "latin": "ats"
+ },
+ {
+  "id": "ts_vc_i",
+  "sound": "ts",
+  "text": "אִיץ",
+  "latin": "its"
+ },
+ {
+  "id": "ts_vc_u",
+  "sound": "ts",
+  "text": "אוּץ",
+  "latin": "uts"
+ },
+ {
+  "id": "ts_vc_e",
+  "sound": "ts",
+  "text": "אֶץ",
+  "latin": "ets"
+ },
+ {
+  "id": "ts_vc_o",
+  "sound": "ts",
+  "text": "אוֹץ",
+  "latin": "ots"
+ },
+ {
+  "id": "ts_vcv_a",
+  "sound": "ts",
+  "text": "אַצָה",
+  "latin": "atsa"
+ },
+ {
+  "id": "ts_vcv_i",
+  "sound": "ts",
+  "text": "אִיצִי",
+  "latin": "itsi"
+ },
+ {
+  "id": "ts_vcv_u",
+  "sound": "ts",
+  "text": "אוּצוּ",
+  "latin": "utsu"
+ },
+ {
+  "id": "ch_cv_a",
+  "sound": "ch",
+  "text": "צָ׳ה",
+  "latin": "cha"
+ },
+ {
+  "id": "ch_cv_i",
+  "sound": "ch",
+  "text": "צִ׳י",
+  "latin": "chi"
+ },
+ {
+  "id": "ch_cv_u",
+  "sound": "ch",
+  "text": "צ׳וּ",
+  "latin": "chu"
+ },
+ {
+  "id": "ch_cv_e",
+  "sound": "ch",
+  "text": "צֶ׳ה",
+  "latin": "che"
+ },
+ {
+  "id": "ch_cv_o",
+  "sound": "ch",
+  "text": "צ׳וֹ",
+  "latin": "cho"
+ },
+ {
+  "id": "ch_vc_a",
+  "sound": "ch",
+  "text": "אַץ׳",
+  "latin": "ach"
+ },
+ {
+  "id": "ch_vc_i",
+  "sound": "ch",
+  "text": "אִיץ׳",
+  "latin": "ich"
+ },
+ {
+  "id": "ch_vc_u",
+  "sound": "ch",
+  "text": "אוּץ׳",
+  "latin": "uch"
+ },
+ {
+  "id": "ch_vc_e",
+  "sound": "ch",
+  "text": "אֶץ׳",
+  "latin": "ech"
+ },
+ {
+  "id": "ch_vc_o",
+  "sound": "ch",
+  "text": "אוֹץ׳",
+  "latin": "och"
+ },
+ {
+  "id": "ch_vcv_a",
+  "sound": "ch",
+  "text": "אַצָ׳ה",
+  "latin": "acha"
+ },
+ {
+  "id": "ch_vcv_i",
+  "sound": "ch",
+  "text": "אִיצִ׳י",
+  "latin": "ichi"
+ },
+ {
+  "id": "ch_vcv_u",
+  "sound": "ch",
+  "text": "אוּצ׳וּ",
+  "latin": "uchu"
+ }
+]
