@@ -105,3 +105,117 @@ export function safeName(input: string, fallback = 'item'): string {
   const cleaned = input.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
   return cleaned || fallback;
 }
+
+// ---------- Reader ----------
+// Reads the archives createZip() writes (store method) and also deflated
+// archives (method 8), so a backup a parent unzipped and re-zipped on a computer
+// still restores. Deflate needs DecompressionStream ('deflate-raw'), present in
+// Safari 16.4+, Chrome 80+ and Node 21+. ZIP64 is not supported (the writer never
+// produces it).
+
+export interface ZipReadEntry {
+  name: string;
+  data: Uint8Array;
+}
+
+export class ZipFormatError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ZipFormatError';
+  }
+}
+
+async function inflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new ZipFormatError('deflate not supported on this device');
+  }
+  const source = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+  const reader = source
+    .pipeThrough(new DecompressionStream('deflate-raw' as CompressionFormat) as unknown as TransformStream<Uint8Array, Uint8Array>)
+    .getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
+// Parse a ZIP archive from raw bytes. Every entry's CRC-32 is verified so a
+// truncated or damaged file is refused instead of half-read.
+export async function readZip(bytes: Uint8Array): Promise<ZipReadEntry[]> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 22 || view.getUint32(0, true) !== 0x04034b50) {
+    throw new ZipFormatError('not a zip archive');
+  }
+  // The end-of-central-directory record sits in the last 22 bytes + comment.
+  let eocd = -1;
+  const minPos = Math.max(0, bytes.length - 22 - 0xffff);
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new ZipFormatError('end of central directory not found');
+  const count = view.getUint16(eocd + 10, true);
+  const cdOffset = view.getUint32(eocd + 16, true);
+  if (cdOffset >= bytes.length) throw new ZipFormatError('bad central directory offset');
+
+  const decoder = new TextDecoder();
+  const entries: ZipReadEntry[] = [];
+  let p = cdOffset;
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > bytes.length || view.getUint32(p, true) !== 0x02014b50) {
+      throw new ZipFormatError('bad central directory entry');
+    }
+    const flags = view.getUint16(p + 8, true);
+    const method = view.getUint16(p + 10, true);
+    const crc = view.getUint32(p + 16, true);
+    const compSize = view.getUint32(p + 20, true);
+    const size = view.getUint32(p + 24, true);
+    const nameLen = view.getUint16(p + 28, true);
+    const extraLen = view.getUint16(p + 30, true);
+    const commentLen = view.getUint16(p + 32, true);
+    const localOffset = view.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+
+    if (flags & 0x1) throw new ZipFormatError('encrypted entries are not supported');
+    if (name.endsWith('/')) continue; // directory entry
+
+    if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) {
+      throw new ZipFormatError('bad local header');
+    }
+    const localNameLen = view.getUint16(localOffset + 26, true);
+    const localExtraLen = view.getUint16(localOffset + 28, true);
+    const start = localOffset + 30 + localNameLen + localExtraLen;
+    if (start + compSize > bytes.length) throw new ZipFormatError('truncated entry');
+    const raw = bytes.subarray(start, start + compSize);
+
+    let data: Uint8Array;
+    if (method === 0) data = raw;
+    else if (method === 8) data = await inflateRaw(raw);
+    else throw new ZipFormatError(`unsupported compression method ${method}`);
+
+    if (data.length !== size || crc32(data) !== crc) {
+      throw new ZipFormatError(`checksum mismatch in ${name}`);
+    }
+    entries.push({ name, data });
+  }
+  return entries;
+}
