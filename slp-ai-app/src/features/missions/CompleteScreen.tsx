@@ -71,7 +71,7 @@ export default function CompleteScreen() {
   if (!data || !childId) {
     return (
       <div dir="rtl" className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
-        <button onClick={() => navigate('/')} className="rounded-2xl bg-indigo-500 px-6 py-3 font-bold">
+        <button onClick={() => navigate('/')} className="rounded-2xl bg-indigo-600 px-6 py-3 font-bold">
           חזרה לבית
         </button>
       </div>

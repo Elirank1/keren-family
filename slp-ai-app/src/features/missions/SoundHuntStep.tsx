@@ -112,7 +112,7 @@ export function SoundHuntStep({ step, words, mission, onAdvance }: SoundHuntStep
         <SoundBadge sound={mission.sound} size="sm" />
       </div>
       <p className="text-base font-bold text-emerald-900/80">לוחצים על תמונה ומקשיבים</p>
-      <div className="flex gap-1.5" aria-label={`נמצאו ${found} מתוך ${total}`} data-testid="hunt-stars">
+      <div className="flex gap-1.5" role="img" aria-label={`נמצאו ${found} מתוך ${total}`} data-testid="hunt-stars">
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={`text-3xl transition ${i < found ? 'scale-110' : 'opacity-25 grayscale'}`} aria-hidden="true">
             ⭐

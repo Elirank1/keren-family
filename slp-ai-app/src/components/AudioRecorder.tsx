@@ -267,7 +267,7 @@ function Playback({ url, theme }: { url: string; theme: 'arena' | 'garden' }) {
           else a.pause();
         }}
         aria-label={playing ? 'עצירה' : 'להקשיב להקלטה שלי'}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-white transition active:scale-90 ${arena ? 'bg-indigo-500' : 'bg-emerald-500'}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-white transition active:scale-90 ${arena ? 'bg-indigo-600' : 'bg-emerald-500'}`}
       >
         {playing ? '⏸' : '▶'}
       </button>

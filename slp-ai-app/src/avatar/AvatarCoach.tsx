@@ -229,7 +229,7 @@ export const AvatarCoach = forwardRef<
             aria-label="תראה ותשמע שוב"
             title="תראה ותשמע שוב"
             className={`flex h-12 items-center gap-1 rounded-full px-3 text-sm font-black shadow-lg transition active:scale-95 disabled:opacity-50 ${
-              arena ? 'bg-indigo-500 text-white ring-2 ring-cyan-300/50' : 'bg-emerald-500 text-white'
+              arena ? 'bg-indigo-600 text-white ring-2 ring-cyan-300/50' : 'bg-emerald-500 text-white'
             }`}
           >
             👄 שוב

@@ -185,6 +185,7 @@ function Page({
               <div
                 data-testid="album-sticker"
                 data-earned="false"
+                role="img"
                 aria-label="מקום למדבקה"
                 className={`flex aspect-square w-full items-center justify-center rounded-3xl border-[3px] border-dashed ${
                   arena ? 'border-white/20 bg-white/[0.03] text-white/30' : 'border-amber-300/80 bg-amber-50/70 text-amber-300'

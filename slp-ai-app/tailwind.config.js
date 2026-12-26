@@ -11,7 +11,7 @@ export default {
         arena: {
           bg: '#0f172a',
           surface: '#1e293b',
-          accent: '#6366f1',
+          accent: '#4f46e5', // indigo-600: white text passes WCAG AA (6.3:1)
           glow: '#22d3ee',
           energy: '#f59e0b',
         },
