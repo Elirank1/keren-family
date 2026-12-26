@@ -23,7 +23,7 @@ const SOUND_CUES: Record<TargetSound, { verbal: string; visual: string }> = {
   ch: { verbal: 'פיצוץ קצר: צ׳!', visual: '💥 פיצוץ' },
 };
 
-function defaultClinicianConfig(
+export function defaultClinicianConfig(
   childId: ChildId,
   sound: TargetSound,
 ): ClinicianSoundConfig {

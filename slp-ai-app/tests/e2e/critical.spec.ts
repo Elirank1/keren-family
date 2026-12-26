@@ -945,3 +945,119 @@ test.describe('Clinical hierarchy', () => {
       .toBe('independent,independent,not_yet');
   });
 });
+
+test.describe('Backup', () => {
+  test('29. Export a full backup, lose the data, restore it from the file', async ({ page }) => {
+    await freshHome(page);
+
+    // A known practice row with a recording, written straight into the app DB.
+    await page.evaluate(async () => {
+      await new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('slp-ai');
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction(['attempts', 'sessions', 'audioBlobs'], 'readwrite');
+          tx.objectStore('audioBlobs').put({
+            id: 'blob_e2e',
+            data: new Uint8Array([11, 22, 33, 44, 55]).buffer,
+            mimeType: 'audio/webm',
+            kind: 'attempt',
+            createdAt: '2026-12-01T10:00:00.000Z',
+          });
+          tx.objectStore('attempts').put({
+            id: 'attempt_e2e',
+            childId: 'lavi',
+            sound: 's',
+            promptType: 'word',
+            wordId: 's_sus',
+            recordingBlobId: 'blob_e2e',
+            mimeType: 'audio/webm',
+            durationMs: 900,
+            rating: 'independent',
+            sessionId: 'session_e2e',
+            createdAt: '2026-12-01T10:00:00.000Z',
+          });
+          tx.objectStore('sessions').put({
+            id: 'session_e2e',
+            childId: 'lavi',
+            sound: 's',
+            missionId: 'mission_e2e',
+            startedAt: '2026-12-01T09:58:00.000Z',
+            completedAt: '2026-12-01T10:02:00.000Z',
+            attemptIds: ['attempt_e2e'],
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+        open.onerror = () => reject(open.error);
+      });
+    });
+
+    await page.getByTestId('open-parent').click();
+    await page.getByTestId('pin-input').fill('2468');
+    await page.getByTestId('pin-submit').click();
+    await page.getByTestId('nav-export').click();
+
+    // Never backed up: a gentle reminder; after the export it reads "today".
+    await expect(page.getByTestId('backup-reminder')).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('export-zip').click(),
+    ]);
+    const zipPath = await download.path();
+    expect(zipPath).toBeTruthy();
+    await expect(page.getByTestId('backup-age')).toContainText('היום');
+    await expect(page.getByTestId('backup-reminder')).toHaveCount(0);
+
+    // The data is lost (Safari storage cleared).
+    await page.evaluate(async () => {
+      await new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('slp-ai');
+        open.onsuccess = () => {
+          const tx = open.result.transaction(['attempts', 'sessions', 'audioBlobs'], 'readwrite');
+          for (const s of ['attempts', 'sessions', 'audioBlobs']) tx.objectStore(s).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+        open.onerror = () => reject(open.error);
+      });
+    });
+    expect(await readStore(page, 'attempts')).toHaveLength(0);
+
+    // A foreign file is refused with a clear message.
+    await page.getByTestId('restore-file').setInputFiles({ name: 'notes.zip', mimeType: 'application/zip', buffer: Buffer.from('not a backup') });
+    await expect(page.getByTestId('restore-error')).toBeVisible();
+    await expect(page.getByTestId('restore-preview')).toHaveCount(0);
+
+    // Restore: preview first, nothing written until confirmed.
+    await page.getByTestId('restore-file').setInputFiles(zipPath!);
+    await expect(page.getByTestId('restore-preview')).toBeVisible();
+    await expect(page.getByTestId('restore-preview')).toContainText('1 ניסיונות');
+    await expect(page.getByTestId('restore-preview')).toContainText('1 הקלטות');
+    expect(await readStore(page, 'attempts')).toHaveLength(0);
+
+    await page.getByTestId('restore-mode-replace').check();
+    await expect(page.getByTestId('restore-replace-warning')).toBeVisible();
+    await page.getByTestId('restore-mode-merge').check();
+    await page.getByTestId('restore-confirm').click();
+    await expect(page.getByTestId('restore-result')).toBeVisible();
+    await expect(page.getByTestId('restore-result')).toContainText('1 ניסיונות');
+
+    const attempts = await readStore<{ id: string; rating?: string; recordingBlobId: string }>(page, 'attempts');
+    expect(attempts.find((a) => a.id === 'attempt_e2e')?.rating).toBe('independent');
+    const sessions = await readStore<{ id: string }>(page, 'sessions');
+    expect(sessions.some((s) => s.id === 'session_e2e')).toBe(true);
+    const bytes = await page.evaluate(async () => {
+      return new Promise<number[]>((resolve, reject) => {
+        const open = indexedDB.open('slp-ai');
+        open.onsuccess = () => {
+          const req = open.result.transaction('audioBlobs').objectStore('audioBlobs').get('blob_e2e');
+          req.onsuccess = () => resolve(req.result ? Array.from(new Uint8Array(req.result.data)) : []);
+          req.onerror = () => reject(req.error);
+        };
+        open.onerror = () => reject(open.error);
+      });
+    });
+    expect(bytes).toEqual([11, 22, 33, 44, 55]);
+  });
+});
