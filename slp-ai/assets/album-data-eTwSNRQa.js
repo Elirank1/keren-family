@@ -1,0 +1,1 @@
+import{r as e}from"./index-wCh7bQBt.js";import{b as o}from"./stickers-DZ6GmoxV.js";async function s(t){return o(t,await e.getAllSessions())}const m=t=>t*37%9-4,r=t=>`slp.album.seen.${t}`;function u(t){try{return Number(localStorage.getItem(r(t))??0)||0}catch{return 0}}function c(t,a){try{localStorage.setItem(r(t),String(a))}catch{}}export{u as a,s as l,c as m,m as t};

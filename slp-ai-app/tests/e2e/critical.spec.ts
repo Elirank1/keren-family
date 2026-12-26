@@ -135,6 +135,9 @@ test.describe('SLP-AI critical flows', () => {
     // Lavi turn — record.
     await recordAndSave(page);
     await expect(page.getByTestId('siblings-home')).toBeVisible();
+    // A shared practice earns each brother a sticker, shown right away.
+    await expect(page.getByTestId('siblings-sticker-niv')).toBeVisible();
+    await expect(page.getByTestId('siblings-sticker-lavi')).toBeVisible();
 
     const attempts = await readStore<{ childId: string; sessionId?: string }>(page, 'attempts');
     expect(attempts.some((a) => a.childId === 'niv')).toBe(true);

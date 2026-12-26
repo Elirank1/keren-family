@@ -1,3 +1,6 @@
+import type { ChildId } from '@/lib/types';
+import { stickerForSession, type SessionSticker } from '@/lib/stickers';
+import { StickerView } from '@/features/album/StickerView';
 import { useNavigate } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { repo } from '@/db/repo';
@@ -28,6 +31,8 @@ export default function SiblingsToday() {
   const attemptIdsRef = useRef<string[]>([]);
   const [phase, setPhase] = useState<Phase>('intro');
   const [meter, setMeter] = useState(0); // 0..2 shared turns
+  // A shared practice earns each brother a sticker in his own album.
+  const [stickers, setStickers] = useState<{ childId: ChildId; s: SessionSticker }[]>([]);
 
   const { data, loading } = useAsync(async (): Promise<SiblingData | null> => {
     const enabled = await repo.getEnabledSounds('niv');
@@ -87,6 +92,13 @@ export default function SiblingsToday() {
       attemptIds: attemptIdsRef.current,
       participantChildIds: ['niv', 'lavi'],
     });
+    const all = await repo.getAllSessions();
+    setStickers(
+      (['lavi', 'niv'] as ChildId[]).flatMap((c) => {
+        const s = stickerForSession(c, all, sessionIdRef.current);
+        return s ? [{ childId: c, s }] : [];
+      }),
+    );
   };
 
   return (
@@ -212,6 +224,24 @@ export default function SiblingsToday() {
           </div>
           <h2 className="text-3xl font-black">סיימתם יחד!</h2>
           <p className="text-white/80">המד המשפחתי מלא. כל הכבוד לשניכם.</p>
+          {stickers.length > 0 && (
+            <div className="flex items-stretch justify-center gap-3" data-testid="siblings-stickers">
+              {stickers.map(({ childId: c, s: st }, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => navigate(`/${c}/album`)}
+                  data-testid={`siblings-sticker-${c}`}
+                  aria-label={`מדבקה חדשה ל${c === 'lavi' ? 'לביא' : 'ניב'}: ${st.sticker.label}. לאלבום`}
+                  className="flex min-w-[7.5rem] flex-col items-center gap-1 rounded-3xl bg-white/10 px-3 py-3 ring-1 ring-white/20 transition active:scale-95"
+                >
+                  <StickerView sticker={st.sticker} size={64} tilt={i ? 6 : -6} peel delay={0.3 + i * 0.35} />
+                  <span className="text-sm font-black">{c === 'lavi' ? '🦁 לביא' : '🐢 ניב'}</span>
+                  <span className="text-xs font-bold text-white/80"><bdi dir="ltr">+1</bdi> לאלבום</span>
+                </button>
+              ))}
+            </div>
+          )}
           <Button variant="primary" onClick={() => navigate('/')} data-testid="siblings-home">
             סיום 🏠
           </Button>
