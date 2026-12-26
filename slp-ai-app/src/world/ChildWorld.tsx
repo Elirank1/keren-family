@@ -17,6 +17,7 @@ import { loadWorldState, markWorldSeen, recommendedPlace } from './state';
 import { hasWebGL, prefersReducedMotion } from './webgl';
 import { MAX_LEVEL, type PlaceState } from './types';
 import { SecretButton } from '@/avatar/tongue/SoundSecret';
+import { AlbumButton } from '@/features/album/AlbumButton';
 
 // three.js + the scene live in their own chunk, fetched only when a child
 // opens their world (and precached by the service worker for offline use).
@@ -105,8 +106,13 @@ function WorldScreen({ childId }: { childId: ChildId }) {
           {arena ? '🦁 ' : '🌳 '}
           {manifest.name}
         </h1>
-        <div className={`pointer-events-auto rounded-2xl ${arena ? 'bg-slate-950/60' : 'bg-white/70'} backdrop-blur`}>
-          <MuteToggle theme={manifest.theme} />
+        {/* mute on top, the sticker album right under it: a column, so the top
+            bar stays one row wide even on a 375px phone */}
+        <div className="flex flex-col items-center gap-2">
+          <div className={`pointer-events-auto rounded-2xl ${arena ? 'bg-slate-950/60' : 'bg-white/70'} backdrop-blur`}>
+            <MuteToggle theme={manifest.theme} />
+          </div>
+          <AlbumButton childId={childId} className="pointer-events-auto" />
         </div>
       </header>
 

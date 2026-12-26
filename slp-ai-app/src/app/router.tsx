@@ -28,6 +28,14 @@ export const router = createHashRouter([
         path: '/niv/today',
         lazy: () => import('@/world/ChildWorld').then((m) => ({ element: <m.default childId="niv" /> })),
       },
+      {
+        path: '/lavi/album',
+        lazy: () => import('@/features/album/AlbumScreen').then((m) => ({ element: <m.default childId="lavi" /> })),
+      },
+      {
+        path: '/niv/album',
+        lazy: () => import('@/features/album/AlbumScreen').then((m) => ({ element: <m.default childId="niv" /> })),
+      },
       { path: '/siblings/today', lazy: page(() => import('@/features/sibling-mode/SiblingsToday')) },
       { path: '/practice/:childId/:missionId', lazy: page(() => import('@/features/missions/PracticeScreen')) },
       { path: '/complete/:childId/:sessionId', lazy: page(() => import('@/features/missions/CompleteScreen')) },

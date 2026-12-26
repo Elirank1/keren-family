@@ -11,6 +11,9 @@ import { Companion, cheerCompanion } from '@/avatar/Companion';
 import { countProductions } from '@/lib/practice-phase';
 import { WEEKLY_TARGET, weeklyProductions } from '@/lib/stats';
 import { Confetti, Medal } from '@/components/Reward';
+import { remainingText, stickerForSession, type SessionSticker } from '@/lib/stickers';
+import { StickerView } from '@/features/album/StickerView';
+import { tiltFor } from '@/features/album/album-data';
 import type { ChildId, RecordingAttempt, TargetSound } from '@/lib/types';
 
 const LETTER: Record<TargetSound, string> = { s: 'ס', sh: 'ש', ts: 'צ', ch: 'צ׳' };
@@ -33,7 +36,10 @@ export default function CompleteScreen() {
     );
     const all = await repo.getAttemptsByChild(childId);
     const mission = await repo.getMission(session.missionId);
+    // The sticker this session earned (derived: one per completed session).
+    const sticker = stickerForSession(childId, await repo.getAllSessions(), session.id);
     return {
+      sticker,
       session,
       steps: mission?.steps.length ?? 0,
       productions: countProductions(mine),
@@ -72,7 +78,7 @@ export default function CompleteScreen() {
     );
   }
 
-  const { session, productions, words, week, steps } = data;
+  const { session, productions, words, week, steps, sticker } = data;
   const sound = session.sound;
   const reward = seedRewards.find((r) => r.id === session.rewardId);
   const arena = childId === 'lavi';
@@ -117,6 +123,8 @@ export default function CompleteScreen() {
           <Stat theme={theme} big={1} label={arena ? 'מדליה חדשה' : 'כוכב חדש'} icon={arena ? '🏅' : '⭐'} />
         )}
       </div>
+
+      {sticker && <StickerEarned sticker={sticker} childId={childId} onOpen={() => navigate(`/${childId}/album`)} />}
 
       <div
         className={`reward-rise w-full rounded-3xl p-4 ${arena ? 'bg-white/5 ring-1 ring-white/10' : 'bg-white/80 shadow-sm'}`}
@@ -180,5 +188,62 @@ function Stat({ big, label, icon, theme }: { big: number; label: string; icon: s
       <span className={`reward-count text-4xl font-black ${arena ? 'text-cyan-300' : 'text-emerald-600'}`}>{big}</span>
       <span className={`text-sm font-bold ${arena ? 'text-slate-300' : 'text-slate-600'}`}>{label}</span>
     </div>
+  );
+}
+
+// The sticker this mission earned, peeling onto the screen. A sticker that
+// fills its page also brings the page's golden sticker with it, and the album
+// button grows into a full-width "see the full page" button.
+function StickerEarned({ sticker: earned, childId, onOpen }: { sticker: SessionSticker; childId: ChildId; onOpen: () => void }) {
+  const arena = childId === 'lavi';
+  const { sticker, page, completesPage } = earned;
+  const size = arena ? 64 : 76;
+  return (
+    <section
+      className={`reward-rise flex w-full flex-wrap items-center gap-3 rounded-3xl p-3 ${
+        completesPage
+          ? arena
+            ? 'bg-amber-400/15 ring-2 ring-amber-300/60'
+            : 'bg-amber-50 shadow-md ring-2 ring-amber-300'
+          : arena
+            ? 'bg-white/5 ring-1 ring-white/10'
+            : 'bg-white/80 shadow-sm'
+      }`}
+      style={{ animationDelay: '0.45s' }}
+      data-testid="complete-sticker"
+      data-sticker={sticker.id}
+      data-page-complete={completesPage}
+    >
+      <div className="flex shrink-0 items-center gap-2">
+        <StickerView sticker={sticker} size={size} tilt={tiltFor(sticker.ordinal)} peel delay={1.1} />
+        {completesPage && <StickerView sticker={page.golden} size={size} tilt={-6} peel delay={1.8} />}
+      </div>
+      <div className="min-w-0 flex-1 text-right">
+        <p className={`text-xl font-black leading-tight ${arena ? 'text-amber-300' : 'text-amber-600'}`} data-testid="complete-sticker-title">
+          {completesPage ? (
+            'דף שלם!'
+          ) : (
+            <>
+              {/* an isolated LTR run, so RTL text never turns "+1" into "1+" */}
+              <bdi dir="ltr">+1</bdi> למדבקות
+            </>
+          )}
+        </p>
+        <p className={`text-sm font-bold ${arena ? 'text-slate-300' : 'text-slate-600'}`}>
+          {completesPage ? (arena ? `מדבקת זהב: ${page.golden.label}` : page.golden.label) : remainingText(page.remaining)}
+        </p>
+      </div>
+      <button
+        onClick={onOpen}
+        data-testid="complete-album"
+        aria-label="לאלבום המדבקות"
+        className={`inline-flex shrink-0 items-center justify-center rounded-2xl font-black shadow transition active:scale-95 ${
+          completesPage ? 'min-h-12 basis-full gap-2 text-lg' : 'min-h-14 min-w-14 flex-col px-2 text-xs'
+        } ${arena ? 'bg-white/10 text-white ring-1 ring-white/20' : 'bg-amber-400 text-white'}`}
+      >
+        <span className="text-2xl leading-none" aria-hidden="true">📒</span>
+        {(arena || completesPage) && (completesPage ? (arena ? 'לדף המלא באלבום' : page.golden.emoji) : 'אלבום')}
+      </button>
+    </section>
   );
 }
