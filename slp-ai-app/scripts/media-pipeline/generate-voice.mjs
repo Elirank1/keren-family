@@ -5,7 +5,7 @@
 // Flags: --env <file>   .env holding GEMINI_API_KEY (default: ./.env, ../.env)
 //        --dry-run      list what would be generated; no key needed
 //        --limit <n>    generate at most n clips
-//        --only <kind>  sound | word | sentence | line
+//        --only <kind>  sound | syllable | word | phrase | sentence | line
 //        --voice <name> Gemini prebuilt voice (default Sulafat — warm)
 //        --model <id>   TTS model (default gemini-2.5-pro-preview-tts)
 //        --force        regenerate even when cached
